@@ -1,262 +1,608 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#101323">
-<title>CLAW MASTER | Plushie Collection Arcade</title>
+<title>CLAW MASTER | Ver.3.0</title>
 <style>
-:root{--bg:#101323;--panel:#1b2036;--panel2:#252c48;--cyan:#6ee7f2;--pink:#ff75b7;--gold:#ffd66b;--text:#f7f7ff;--muted:#aab1ca}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 50% 0,#293456 0,#101323 55%);color:var(--text);min-height:100vh;padding:18px 12px 28px;font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
-.wrap{max-width:760px;margin:auto}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 2px 16px}
-.brand{font-weight:1000;letter-spacing:2px;font-size:clamp(22px,5vw,32px);text-shadow:0 3px 0 #111}
-.brand span{color:var(--cyan)}
-.coins{background:#242b45;border:1px solid #414c70;border-radius:999px;padding:9px 14px;font-weight:900;white-space:nowrap;box-shadow:0 4px 0 #090c18}
-.sub{color:var(--muted);font-size:12px;letter-spacing:1px;margin:0 3px 12px}
-.machine{position:relative;background:linear-gradient(145deg,#8ea2c5,#34415f 35%,#1b2440 80%);border:5px solid #b8c8e8;border-radius:25px;padding:12px;box-shadow:0 10px 0 #11182b,0 18px 35px #0008;overflow:hidden}
-.machine:before{content:"";position:absolute;inset:7px;border:2px solid #ffffff55;border-radius:16px;pointer-events:none}
-.glass{height:360px;max-height:60vh;min-height:290px;position:relative;overflow:hidden;border-radius:13px;background:linear-gradient(#9de9ef 0%,#c9f4f0 45%,#f5d9ec 100%);border:5px solid #e2ecff;box-shadow:inset 0 0 22px #34415f66}
-.glass:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff7 0 8%,transparent 20% 75%,#fff3 90%);pointer-events:none}
-.back-stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 2px);background-size:43px 37px;opacity:.45}
-.prizes{position:absolute;bottom:17px;left:4%;right:4%;height:145px;display:flex;align-items:end;justify-content:space-around;gap:3px}
-.plush{font-size:clamp(42px,10vw,68px);filter:drop-shadow(0 7px 3px #26314a55);transform:translateY(0);transition:transform .35s;user-select:none}
-.plush:nth-child(2n){font-size:clamp(38px,9vw,60px)}
-.plush.won{transform:translateY(-24px) scale(1.18)}
-.claw-track{position:absolute;top:0;left:8%;right:8%;height:12px;background:#dce7ff;border-radius:20px;box-shadow:0 3px 0 #7183a9}
-.claw{position:absolute;top:10px;left:50%;width:62px;height:145px;transform:translateX(-50%);transition:left .18s ease;z-index:3;filter:drop-shadow(0 5px 3px #27324b66)}
-.cable{height:65px;width:5px;background:linear-gradient(90deg,#8793ad,#fff,#8793ad);margin:auto}
-.head{height:27px;width:48px;margin:auto;background:linear-gradient(#fff,#aab8d2);border:3px solid #687894;border-radius:12px 12px 8px 8px}
-.finger{position:absolute;top:87px;width:6px;height:45px;background:linear-gradient(90deg,#7888a5,#f3f6ff,#71809d);border-radius:9px;transform-origin:top}
-.f1{left:8px;transform:rotate(24deg)}
-.f2{left:28px}
-.f3{right:8px;transform:rotate(-24deg)}
-.claw.open .f1{transform:rotate(42deg)}
-.claw.open .f3{transform:rotate(-42deg)}
-.claw.down{transition:top .55s ease,left .18s ease}
-.machine-label{text-align:center;font-size:11px;letter-spacing:3px;color:#eaf2ff;margin:10px 0 0;font-weight:900}
-.controls{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:9px;margin:18px 0 10px}
-button{border:0;border-radius:14px;padding:14px 10px;font-weight:950;font-size:16px;color:#101323;background:linear-gradient(#fff,#cbd8f0);box-shadow:0 5px 0 #8291b2;touch-action:manipulation}
-button:active{transform:translateY(3px);box-shadow:0 2px 0 #8291b2}
-.drop{background:linear-gradient(#ff9bd0,#ff5eaa);box-shadow:0 5px 0 #a93470;color:#351128;font-size:18px}
-.secondary{background:linear-gradient(#394666,#242d49);box-shadow:0 5px 0 #12192d;color:white}
-button:disabled{opacity:.45}
-.note{text-align:center;color:var(--muted);font-size:12px;margin:9px 0 16px}
-.info{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{background:linear-gradient(145deg,#242c48,#171d31);border:1px solid #414c70;border-radius:16px;padding:13px;box-shadow:0 5px 14px #0003}
-.card h2{font-size:14px;margin:0 0 9px;color:var(--cyan);letter-spacing:1px}
-.card p{margin:4px 0;font-size:13px;color:#dce2f5}
-.collection{grid-column:1/-1}
-.items{display:flex;flex-wrap:wrap;gap:7px}
-.item{background:#303a5b;border:1px solid #526188;border-radius:10px;padding:6px 9px;font-size:13px}
-.empty{color:var(--muted);font-size:12px}
-.footer{color:#77819e;text-align:center;font-size:11px;margin:18px 0 0}
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:#fff;color:#20243a;padding:12px 18px;border-radius:999px;font-weight:900;box-shadow:0 8px 25px #0006;transition:.25s;z-index:10;max-width:90%;text-align:center}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(min-width:600px){.glass{height:420px}.prizes{height:175px}.plush{font-size:72px}}
+:root{--cyan:#6ee7f2;--pink:#ff70b5;--gold:#ffd66b;--bg:#101323;--panel:#202943}
+body{margin:0;padding:12px;background:radial-gradient(circle at top,#303d60,#101323 65%);color:#fff;font-family:system-ui,-apple-system,sans-serif}
+.app{max-width:850px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:15px}
+.logo{font-size:30px;font-weight:1000;letter-spacing:2px}
+.logo span{color:var(--cyan)}
+.tagline{font-size:10px;color:#aab4d0;letter-spacing:1px}
+.wallet{background:#252e49;padding:11px 14px;border:1px solid #48577c;border-radius:25px;font-weight:bold}
+nav{display:flex;gap:6px;overflow-x:auto;margin-bottom:15px;padding-bottom:5px}
+button{border:0;border-radius:11px;padding:12px;font-weight:900;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4}
+.tab{background:#303c5d;color:white;white-space:nowrap}
+.tab.active{background:var(--cyan);color:#101323}
+.page{display:none}
+.page.active{display:block}
+.machine{background:linear-gradient(145deg,#a8b8d5,#26334e);border:5px solid #e4edff;border-radius:20px;padding:10px;box-shadow:0 8px 0 #090e1c}
+.machine-title{display:flex;justify-content:space-between;font-size:11px;font-weight:1000;letter-spacing:2px;padding:5px}
+.lights{color:#ff8cbd}
+.glass{height:390px;position:relative;overflow:hidden;border:5px solid white;border-radius:12px;background:linear-gradient(#9ce7ef,#d5f4ec 55%,#f6d7e8)}
+.glass:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#fff3,transparent 30%,transparent 75%,#fff2);pointer-events:none}
+.rail{position:absolute;z-index:2;top:0;left:6%;right:6%;height:10px;background:#fff;border-radius:10px;box-shadow:0 3px 0 #8291b1}
+.claw{position:absolute;z-index:5;top:10px;left:50%;width:60px;height:150px;transform:translateX(-50%);transition:left .55s ease,top .6s ease}
+.wire{width:5px;height:65px;background:linear-gradient(90deg,#7788a5,#fff,#7788a5);margin:auto}
+.head{width:48px;height:27px;background:linear-gradient(#fff,#9aa9c5);border:3px solid #61718d;border-radius:9px;margin:auto}
+.fingers{position:relative;height:45px}
+.finger{position:absolute;top:0;width:7px;height:42px;background:#7889a7;border-radius:8px;transform-origin:top;transition:.25s}
+.left-finger{left:7px;transform:rotate(28deg)}
+.mid-finger{left:27px}
+.right-finger{right:7px;transform:rotate(-28deg)}
+.claw.closed .left-finger{transform:rotate(5deg)}
+.claw.closed .right-finger{transform:rotate(-5deg)}
+.claw.open .left-finger{transform:rotate(50deg)}
+.claw.open .right-finger{transform:rotate(-50deg)}
+.carry{position:absolute;top:130px;left:50%;transform:translateX(-50%);font-size:35px;opacity:0;white-space:nowrap}
+.carry.show{opacity:1}
+.prizes{position:absolute;z-index:2;bottom:23px;left:2%;right:2%;height:145px;display:flex;align-items:flex-end;justify-content:space-around;gap:2px}
+.prize{flex:1;min-width:0;text-align:center;transition:.25s}
+.prize span{display:block;font-size:clamp(30px,8vw,54px);line-height:1.2;filter:drop-shadow(0 4px 2px #3335)}
+.prize small{display:block;font-size:9px;color:#26334e;font-weight:1000;white-space:nowrap}
+.prize.gone{opacity:0}
+.prize.selected{transform:translateY(-8px) scale(1.1)}
+.chute{position:absolute;z-index:4;right:0;bottom:0;width:105px;height:90px;background:linear-gradient(145deg,#647795,#26334e);border-left:4px solid white;border-top:4px solid white;border-radius:12px 0 0 0;text-align:center;padding:5px}
+.chute-label{font-size:10px;font-weight:bold}
+.hole{background:#101323;border-radius:6px;margin:5px;height:30px;color:var(--cyan);padding:5px}
+.tray{font-size:23px}
+.machine-bottom{display:flex;justify-content:space-between;gap:5px;padding:10px 3px 0;font-size:12px;font-weight:bold}
+.controls{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;margin:17px 0 8px}
+.move{background:#dce7ff;color:#17213a;box-shadow:0 4px 0 #8291b1}
+.move.holding{background:var(--cyan)}
+.drop{background:linear-gradient(#ff9bd0,#ff5da8);color:#351128;font-size:18px;box-shadow:0 4px 0 #a83c75}
+.help{text-align:center;color:#aab4d0;font-size:12px}
+.sound{text-align:center;margin:12px}
+.sound button{background:#303c5d;color:white;margin:3px}
+.panel{background:linear-gradient(145deg,#242e4b,#171e32);border:1px solid #465477;border-radius:14px;padding:14px;margin:12px 0}
+.panel h2{color:var(--cyan);font-size:16px;margin:0 0 10px}
+.panel p{font-size:13px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.item{background:#303c5d;padding:10px;border-radius:10px;text-align:center;border:1px solid #506087}
+.item span{font-size:34px;display:block}
+.item b,.item small{display:block}
+.item small{font-size:11px;color:#c4cee5;margin-top:4px}
+.entry{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#303c5d;padding:11px;border-radius:10px;margin:8px 0;font-size:13px}
+.entry small{color:#c4cee5}
+.entry button,.action{background:var(--cyan);color:#101323}
+.news{background:#303c5d;padding:12px;border-left:4px solid var(--pink);border-radius:8px;margin:10px 0}
+.news time{font-size:11px;color:var(--gold)}
+.news h3{font-size:14px;margin:5px 0}
+.news p{font-size:13px;line-height:1.6;margin:5px 0}
+.muted{color:#aab4d0;font-size:12px}
+.popup{position:absolute;z-index:10;top:40%;left:50%;transform:translate(-50%,-50%);font-size:25px;font-weight:1000;text-shadow:0 3px 8px black;white-space:nowrap;opacity:0;pointer-events:none}
+.popup.show{animation:pop 1.3s ease}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-20%) scale(.5)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-100%) scale(.9)}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:white;color:#17213a;padding:12px 18px;border-radius:30px;font-weight:bold;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+footer{text-align:center;color:#9ca9c4;font-size:11px;padding:20px}
+@media(max-width:430px){.glass{height:350px}.logo{font-size:25px}.controls{gap:5px}.controls button{padding:12px 4px;font-size:12px}.panel{padding:11px}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header class="top">
-<div class="brand">CLAW <span>MASTER</span></div>
-<div class="coins">🪙 <span id="coins">20</span></div>
+<div class="app">
+<header>
+ <div>
+  <div class="logo">CLAW <span>MASTER</span></div>
+  <div class="tagline">TOY COLLECTION ARCADE / VER.3.0</div>
+ </div>
+ <div class="wallet">🪙 <b id="coins">100</b>　💎 <b id="gems">0</b></div>
 </header>
-<p class="sub">PLUSHIE COLLECTION ARCADE / VER. 1.0</p>
 
-<main class="machine">
-<div class="glass" id="glass">
-<div class="back-stars"></div>
-<div class="claw-track"></div>
-<div class="claw" id="claw">
-<div class="cable"></div>
-<div class="head"></div>
-<i class="finger f1"></i>
-<i class="finger f2"></i>
-<i class="finger f3"></i>
-</div>
-<div class="prizes" id="prizes">
-<div class="plush" data-name="くま" data-rarity="N">🐻</div>
-<div class="plush" data-name="うさぎ" data-rarity="R">🐰</div>
-<div class="plush" data-name="かえる" data-rarity="N">🐸</div>
-<div class="plush" data-name="ねこ" data-rarity="SR">🐱</div>
-<div class="plush" data-name="ユニコーン" data-rarity="SSR">🦄</div>
-<div class="plush" data-name="ドラゴン" data-rarity="SR">🐲</div>
-</div>
-</div>
-<div class="machine-label">★ PRIZE CATCHER ★</div>
-</main>
+<nav>
+ <button class="tab active" data-page="play">🎮 プレイ</button>
+ <button class="tab" data-page="collection">🎁 図鑑</button>
+ <button class="tab" data-page="shop">🏬 ショップ</button>
+ <button class="tab" data-page="missions">📋 ミッション</button>
+ <button class="tab" data-page="news">📢 お知らせ</button>
+</nav>
 
-<section class="controls">
-<button class="secondary" id="left">◀ LEFT</button>
-<button class="drop" id="drop">DROP! 🕹️</button>
-<button class="secondary" id="right">RIGHT ▶</button>
+<section class="page active" id="play">
+ <div class="machine">
+  <div class="machine-title"><span>★ CLAW MASTER ★</span><span class="lights">● ● ●</span></div>
+  <div class="glass">
+   <div class="rail"></div>
+   <div class="claw" id="claw">
+    <div class="wire"></div>
+    <div class="head"></div>
+    <div class="fingers">
+     <i class="finger left-finger"></i>
+     <i class="finger mid-finger"></i>
+     <i class="finger right-finger"></i>
+    </div>
+    <div class="carry" id="carry"></div>
+   </div>
+   <div class="prizes" id="prizes"></div>
+   <div class="popup" id="popup"></div>
+   <div class="chute">
+    <div class="chute-label">景品獲得口</div>
+    <div class="hole">▼</div>
+    <div class="tray" id="tray"></div>
+   </div>
+  </div>
+  <div class="machine-bottom">
+   <span id="machineName">🌈 はじめての台</span>
+   <span>1 PLAY 🪙 <b id="cost">5</b></span>
+  </div>
+ </div>
+ <div class="controls">
+  <button class="move" id="left">◀ LEFT</button>
+  <button class="drop" id="drop">DROP! 🕹️</button>
+  <button class="move" id="right">RIGHT ▶</button>
+ </div>
+ <p class="help">左右を長押しで連続移動！景品に合わせてDROP！</p>
+ <div class="sound">
+  <button id="bgm">🎵 BGM OFF</button>
+  <button id="sound">🔊 SOUND ON</button>
+ </div>
+ <div class="panel stats">
+  <div><h2>🎯 PLAY DATA</h2>プレイ <b id="plays">0</b> 回<br>獲得 <b id="wins">0</b> 個</div>
+  <div><h2>✨ COLLECTION</h2><b id="found">0</b> / 24 種類<br><span id="status">景品を狙おう！</span></div>
+ </div>
 </section>
-<p class="note">左右でアームを動かして DROP！ 1プレイ 🪙 5コイン</p>
 
-<section class="info">
-<div class="card">
-<h2>🎯 PLAY INFO</h2>
-<p>成功すると景品ゲット！</p>
-<p>N +2 / R +5</p>
-<p>SR +12 / SSR +30</p>
-</div>
-<div class="card">
-<h2>✨ RARITY</h2>
-<p>N：55% R：27%</p>
-<p>SR：14% SSR：4%</p>
-<p id="status">準備OK！</p>
-</div>
-<div class="card collection">
-<h2>🎁 COLLECTION <span id="count">(0)</span></h2>
-<div class="items" id="collection">
-<span class="empty">まだ景品がないよ。最初の1個をゲットしよう！</span>
-</div>
-</div>
+<section class="page" id="collection">
+ <div class="panel">
+  <h2>🎁 景品図鑑</h2>
+  <p class="muted">いろんなおもちゃを集めよう！</p>
+  <div class="grid" id="book"></div>
+ </div>
 </section>
-<p class="footer">CLAW MASTER • Have fun collecting!</p>
+
+<section class="page" id="shop">
+ <div class="panel">
+  <h2>🏬 クレーン台ショップ</h2>
+  <div id="shopList"></div>
+ </div>
+</section>
+
+<section class="page" id="missions">
+ <div class="panel">
+  <h2>🎁 デイリーボーナス</h2>
+  <p>毎日30コインを受け取ろう！</p>
+  <button class="action" id="daily">30コイン受け取る</button>
+  <p id="dailyText" class="muted"></p>
+ </div>
+ <div class="panel">
+  <h2>📋 ミッション</h2>
+  <div id="missionList"></div>
+ </div>
+</section>
+
+<section class="page" id="news">
+ <div class="panel">
+  <h2>📢 開発者からのお知らせ</h2>
+  <div id="newsList"></div>
+ </div>
+</section>
+
+<footer>CLAW MASTER • HAVE FUN COLLECTING!</footer>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
 (()=>{
+"use strict";
 const $=id=>document.getElementById(id);
-let coins=20,position=50,busy=false,collection={};
-const claw=$('claw');
-const prizes=[...document.querySelectorAll('.plush')];
 
-let audioCtx=null;
-function sound(freq=500,duration=.09,type='sine',volume=.035){
+const prizes=[
+["くまのぬいぐるみ","🧸","N",3,25],
+["うさぎのぬいぐるみ","🐰","N",3,20],
+["ねこのぬいぐるみ","🐱","N",3,18],
+["ミニカー","🚗","N",3,17],
+["カラーボール","⚽","N",3,16],
+["ヨーヨー","🪀","N",3,15],
+["ロボットのおもちゃ","🤖","R",7,12],
+["恐竜フィギュア","🦖","R",7,11],
+["電車のおもちゃ","🚂","R",7,10],
+["ブロックセット","🧱","R",7,9],
+["パズル","🧩","R",7,8],
+["シャボン玉セット","🫧","R",7,7],
+["ゲームコントローラー","🎮","SR",15,5],
+["ヘッドホン","🎧","SR",15,4],
+["腕時計","⌚","SR",15,3],
+["カメラ","📷","SR",15,3],
+["ラジコンカー","🏎️","SR",15,2.5],
+["宇宙飛行士フィギュア","👨‍🚀","SR",15,2],
+["黄金の王冠","👑","SSR",35,1.5],
+["クリスタル","💎","SSR",35,1.2],
+["レアドラゴンフィギュア","🐉","SSR",35,1],
+["巨大テディベア","🧸","SSR",35,.8],
+["伝説のゲーム機","🕹️","UR",70,.4],
+["黄金ロボット","🤖","UR",70,.2]
+];
+
+const machines=[
+{id:"basic",name:"🌈 はじめての台",cost:5,price:0},
+{id:"candy",name:"🍬 キャンディ台",cost:10,price:250},
+{id:"night",name:"🌙 ナイト台",cost:20,price:700}
+];
+
+const fresh=()=>({
+coins:100,gems:0,plays:0,wins:0,
+collection:{},unlocked:["basic"],
+machine:"basic",lastDaily:"",claimed:[]
+});
+
+const today=()=>new Date().toLocaleDateString("sv-SE");
+let data;
+
 try{
-audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
-const o=audioCtx.createOscillator();
-const g=audioCtx.createGain();
-o.type=type;
-o.frequency.value=freq;
-g.gain.value=volume;
-o.connect(g);
-g.connect(audioCtx.destination);
-o.start();
-g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
-o.stop(audioCtx.currentTime+duration);
-}catch(e){}
+ data={...fresh(),...JSON.parse(
+  localStorage.getItem("clawMaster30")||
+  localStorage.getItem("clawMaster25")||
+  localStorage.getItem("clawMaster24")||
+  "{}"
+ )};
+}catch{data=fresh();}
+
+data.collection=data.collection||{};
+data.unlocked=data.unlocked||["basic"];
+data.claimed=data.claimed||[];
+
+let position=50;
+let busy=false;
+let hold=null;
+let display=[];
+let ctx=null;
+let soundOn=true;
+let bgmOn=false;
+let bgmTimer=null;
+let note=0;
+
+const melody=[523,659,784,659,587,698,880,698,523,659,784,1047,880,784,659,587];
+
+function audio(){
+ if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();
+ if(ctx.state==="suspended")ctx.resume();
 }
 
-function toast(msg){
-$('toast').textContent=msg;
-$('toast').classList.add('show');
-setTimeout(()=>$('toast').classList.remove('show'),1800);
+function tone(f=500,d=.12,type="sine",v=.04){
+ if(!soundOn)return;
+ try{
+  audio();
+  const o=ctx.createOscillator();
+  const g=ctx.createGain();
+  o.type=type;
+  o.frequency.value=f;
+  g.gain.setValueAtTime(v,ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d);
+  o.connect(g);g.connect(ctx.destination);
+  o.start();o.stop(ctx.currentTime+d);
+ }catch(e){}
 }
 
-function render(){
-$('coins').textContent=coins;
-$('count').textContent='('+Object.values(collection).reduce((a,b)=>a+b,0)+')';
-$('collection').innerHTML='';
-if(!Object.keys(collection).length){
-$('collection').innerHTML='<span class="empty">まだ景品がないよ。最初の1個をゲットしよう！</span>';
-return;
+function save(){
+ localStorage.setItem("clawMaster30",JSON.stringify(data));
+ render();
 }
-for(const [name,n] of Object.entries(collection)){
-const el=document.createElement('span');
-el.className='item';
-el.textContent=name+' × '+n;
-$('collection').append(el);
+
+function toast(s){
+ $("toast").textContent=s;
+ $("toast").classList.add("show");
+ setTimeout(()=>$("toast").classList.remove("show"),1800);
 }
+
+function currentMachine(){
+ return machines.find(m=>m.id===data.machine)||machines[0];
+}
+
+function choosePrize(){
+ const mult=data.machine==="night"?2:data.machine==="candy"?1.4:1;
+ const weights=prizes.map(p=>p[4]*(p[2]==="N"?1:mult));
+ let n=Math.random()*weights.reduce((a,b)=>a+b,0);
+ for(let i=0;i<prizes.length;i++){
+  n-=weights[i];
+  if(n<=0)return prizes[i];
+ }
+ return prizes[0];
+}
+
+function makeDisplay(){
+ display=Array.from({length:6},choosePrize);
+ $("prizes").innerHTML="";
+ display.forEach(p=>{
+  const el=document.createElement("div");
+  el.className="prize";
+  const emoji=document.createElement("span");
+  emoji.textContent=p[1];
+  const name=document.createElement("small");
+  name.textContent=p[0];
+  el.append(emoji,name);
+  $("prizes").append(el);
+ });
 }
 
 function move(d){
-if(busy)return;
-position=Math.max(10,Math.min(90,position+d));
-claw.style.left=position+'%';
-sound(330+position*3,.045,'triangle',.018);
+ if(busy)return;
+ position=Math.max(7,Math.min(93,position+d));
+ $("claw").style.left=position+"%";
+ tone(380+position,.05,"triangle",.015);
 }
 
-$('left').onclick=()=>move(-8);
-$('right').onclick=()=>move(8);
-
-function rarity(){
-const n=Math.random()*100;
-return n<55?'N':n<82?'R':n<96?'SR':'SSR';
+function stopHold(){
+ if(hold){clearInterval(hold);hold=null;}
+ $("left").classList.remove("holding");
+ $("right").classList.remove("holding");
 }
 
-function pick(){
-const r=rarity();
-let candidates=prizes.filter(p=>p.dataset.rarity===r);
-if(!candidates.length)candidates=prizes;
-return candidates[Math.floor(Math.random()*candidates.length)];
+function startHold(d,id){
+ if(busy||hold)return;
+ audio();
+ $(id).classList.add("holding");
+ move(d);
+ hold=setInterval(()=>move(d),75);
+}
+
+["left","right"].forEach(id=>{
+ const b=$(id);
+ const d=id==="left"?-3:3;
+ b.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  if(busy)return;
+  b.setPointerCapture(e.pointerId);
+  startHold(d,id);
+ });
+ ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>{
+  b.addEventListener(ev,stopHold);
+ });
+});
+
+function finishTurn(){
+ $("carry").textContent="";
+ $("carry").classList.remove("show");
+ $("claw").classList.remove("open","closed");
+ $("claw").style.top="10px";
+ $("claw").style.left=position+"%";
+ busy=false;
+ ["left","right","drop"].forEach(id=>$(id).disabled=false);
+ makeDisplay();
+ save();
 }
 
 function drop(){
-if(busy)return;
-if(coins<5){
-toast('コインが足りないよ！');
-sound(130,.2,'square');
-return;
+ if(busy)return;
+ stopHold();
+
+ const cost=currentMachine().cost;
+ if(data.coins<cost){
+  toast("コインが足りないよ！");
+  tone(150,.2,"sawtooth");
+  return;
+ }
+
+ audio();
+ data.coins-=cost;
+ data.plays++;
+ busy=true;
+ ["left","right","drop"].forEach(id=>$(id).disabled=true);
+
+ const index=Math.max(0,Math.min(5,Math.round((position-7)/17.2)));
+ const target=display[index];
+ const targetX=7+index*17.2;
+ const aligned=Math.abs(position-targetX)<13;
+ const claw=$("claw");
+ const targetEl=$("prizes").children[index];
+
+ targetEl.classList.add("selected");
+ $("status").textContent="アーム下降中…";
+ claw.classList.add("open");
+ claw.style.top="178px";
+ tone(190,.4,"triangle");
+
+ setTimeout(()=>{
+  claw.classList.remove("open");
+  claw.classList.add("closed");
+  $("status").textContent="景品をキャッチ！";
+  tone(600,.12,"square");
+
+  setTimeout(()=>{
+   const caught=aligned&&Math.random()<.82;
+
+   if(caught){
+    targetEl.classList.add("gone");
+    $("carry").textContent=target[1];
+    $("carry").classList.add("show");
+   }
+
+   claw.style.top="10px";
+
+   setTimeout(()=>{
+    if(!caught){
+     $("status").textContent="景品をつかめなかった！";
+     toast("おしい！もう一度挑戦！");
+     tone(210,.25,"sawtooth");
+     setTimeout(finishTurn,550);
+     return;
+    }
+
+    $("status").textContent="獲得口へ運搬中！";
+    claw.style.left="91%";
+
+    setTimeout(()=>{
+     claw.style.top="215px";
+     $("status").textContent="獲得口に到着！";
+
+     setTimeout(()=>{
+      $("carry").classList.remove("show");
+      $("carry").textContent="";
+      $("tray").textContent=target[1];
+
+      data.collection[target[0]]=(data.collection[target[0]]||0)+1;
+      data.wins++;
+      data.coins+=target[3];
+
+      if(target[2]==="SSR"||target[2]==="UR")data.gems++;
+
+      $("popup").textContent=target[1]+" "+target[0]+" GET!";
+      $("popup").classList.remove("show");
+      void $("popup").offsetWidth;
+      $("popup").classList.add("show");
+
+      $("status").textContent=target[0]+"を獲得！ +"+target[3]+"コイン";
+
+      tone(660,.15,"square");
+      setTimeout(()=>tone(880,.2,"square"),150);
+      setTimeout(()=>tone(1100,.25,"triangle"),300);
+
+      setTimeout(()=>{
+       $("tray").textContent="";
+       finishTurn();
+      },850);
+     },420);
+    },600);
+   },600);
+  },550);
+ },600);
 }
 
-coins-=5;
-render();
-busy=true;
-$('drop').disabled=true;
-$('left').disabled=true;
-$('right').disabled=true;
+$("drop").onclick=drop;
 
-const target=pick();
-const index=prizes.indexOf(target);
-const targetPos=10+(index/(prizes.length-1))*80;
-const aligned=Math.abs(position-targetPos)<17;
-
-claw.classList.add('down','open');
-claw.style.top='175px';
-sound(260,.18,'triangle');
-
-setTimeout(()=>{
-claw.classList.remove('open');
-sound(420,.12);
-
-setTimeout(()=>{
-claw.style.top='10px';
-
-setTimeout(()=>{
-if(aligned&&Math.random()<.78){
-target.classList.add('won');
-const name=target.dataset.name;
-collection[name]=(collection[name]||0)+1;
-const reward={N:2,R:5,SR:12,SSR:30}[target.dataset.rarity];
-coins+=reward;
-toast('GET!! '+name+' '+target.textContent+' / +'+reward+'コイン');
-sound(740,.15);
-setTimeout(()=>target.classList.remove('won'),700);
-}else{
-toast(aligned?'おしい！もう少し！':'アームが届かなかった！');
-sound(180,.22,'triangle');
-}
-
-claw.classList.remove('down');
-busy=false;
-$('drop').disabled=false;
-$('left').disabled=false;
-$('right').disabled=false;
-render();
-$('status').textContent='次のチャレンジへ！';
-},580);
-},350);
-},580);
-}
-
-$('drop').onclick=drop;
-
-document.addEventListener('keydown',e=>{
-if(e.key==='ArrowLeft')move(-6);
-if(e.key==='ArrowRight')move(6);
-if(e.code==='Space'){
-e.preventDefault();
-drop();
-}
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowLeft")move(-4);
+ if(e.key==="ArrowRight")move(4);
+ if(e.code==="Space"){
+  e.preventDefault();
+  drop();
+ }
 });
 
+document.querySelectorAll(".tab").forEach(b=>{
+ b.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));
+  document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===b.dataset.page));
+ };
+});
+
+function render(){
+ $("coins").textContent=data.coins;
+ $("gems").textContent=data.gems;
+ $("plays").textContent=data.plays;
+ $("wins").textContent=data.wins;
+ $("found").textContent=Object.keys(data.collection).length;
+ $("cost").textContent=currentMachine().cost;
+ $("machineName").textContent=currentMachine().name;
+
+ $("book").innerHTML=prizes.map(p=>{
+  const n=data.collection[p[0]]||0;
+  return `<div class="item">
+   <span>${n?p[1]:"❔"}</span>
+   <b>${n?p[0]:"？？？"}</b>
+   <small>${p[2]} / ${n?"×"+n:"未発見"}</small>
+  </div>`;
+ }).join("");
+
+ $("shopList").innerHTML=machines.map(m=>{
+  const unlocked=data.unlocked.includes(m.id);
+  const action=unlocked?
+   (data.machine===m.id?"使用中":`<button data-use="${m.id}">使う</button>`):
+   `<button data-buy="${m.id}">🪙 ${m.price}</button>`;
+  return `<div class="entry">
+   <span><b>${m.name}</b><br><small>1プレイ ${m.cost}コイン</small></span>
+   ${action}
+  </div>`;
+ }).join("");
+
+ document.querySelectorAll("[data-buy]").forEach(b=>{
+  b.onclick=()=>{
+   const m=machines.find(x=>x.id===b.dataset.buy);
+   if(data.coins<m.price){toast("コインが足りない！");return;}
+   data.coins-=m.price;
+   data.unlocked.push(m.id);
+   data.machine=m.id;
+   toast(m.name+"を解放！");
+   save();
+  };
+ });
+
+ document.querySelectorAll("[data-use]").forEach(b=>{
+  b.onclick=()=>{data.machine=b.dataset.use;save();};
+ });
+
+ const count=Object.keys(data.collection).length;
+ const tasks=[
+  ["play3","3回プレイ",data.plays>=3,20],
+  ["win1","景品を1個獲得",data.wins>=1,25],
+  ["collect5","5種類を発見",count>=5,50]
+ ];
+
+ $("missionList").innerHTML=tasks.map(t=>{
+  const claimed=data.claimed.includes(t[0]);
+  const action=claimed?"受取済":t[2]?
+   `<button data-claim="${t[0]}" data-reward="${t[3]}">受け取る</button>`:
+   "未達成";
+  return `<div class="entry">
+   <span>${t[1]}<br><small>報酬 +${t[3]}コイン</small></span>
+   ${action}
+  </div>`;
+ }).join("");
+
+ document.querySelectorAll("[data-claim]").forEach(b=>{
+  b.onclick=()=>{
+   data.claimed.push(b.dataset.claim);
+   data.coins+=Number(b.dataset.reward);
+   toast("ミッション報酬GET！");
+   save();
+  };
+ });
+
+ $("daily").disabled=data.lastDaily===today();
+ $("dailyText").textContent=data.lastDaily===today()?"今日は受け取り済み":"毎日1回受け取れるよ！";
+}
+
+$("daily").onclick=()=>{
+ if(data.lastDaily===today())return;
+ data.lastDaily=today();
+ data.coins+=30;
+ toast("デイリーボーナス +30！");
+ tone(800);
+ save();
+};
+
+$("bgm").onclick=()=>{
+ if(bgmOn){
+  bgmOn=false;
+  clearInterval(bgmTimer);
+  $("bgm").textContent="🎵 BGM OFF";
+  return;
+ }
+ audio();
+ bgmOn=true;
+ $("bgm").textContent="🎵 BGM ON";
+ const tick=()=>{
+  if(!bgmOn)return;
+  const f=melody[note++%melody.length];
+  tone(f,.2,"square",.015);
+ };
+ tick();
+ bgmTimer=setInterval(tick,280);
+};
+
+$("sound").onclick=()=>{
+ soundOn=!soundOn;
+ $("sound").textContent=soundOn?"🔊 SOUND ON":"🔇 SOUND OFF";
+ if(soundOn)tone(700);
+};
+
+const news=[
+["2026-12-05","CLAW MASTER Ver.3.0 公開！","おもちゃ景品を24種類に増やしました！"],
+["2026-12-05","景品獲得口をアップデート","景品がアームについて獲得口まで移動する演出を搭載！"],
+["2026-12-05","コレクション拡張","ぬいぐるみ、ミニカー、ロボット、ゲーム用品などが登場！"]
+];
+
+$("newsList").innerHTML=news.map(n=>
+ `<article class="news"><time>${n[0]}</time><h3>${n[1]}</h3><p>${n[2]}</p></article>`
+).join("");
+
+makeDisplay();
 render();
 })();
 </script>
