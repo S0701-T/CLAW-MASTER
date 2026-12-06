@@ -1,0 +1,313 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLAW MASTER | ADMIN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d19;color:#fff;font-family:Arial,sans-serif;padding:20px}
+h1{color:#48eaff;text-align:center}
+h2{color:#48eaff;font-size:19px}
+.panel{background:#141e31;border:1px solid #29415d;border-radius:15px;padding:17px;margin:15px auto;max-width:600px}
+input,textarea,select,button{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #40536d;background:#0b1424;color:white;font-size:15px}
+button{background:#087fa8;border:0;font-weight:bold;cursor:pointer}
+button.danger{background:#b83250}
+button.green{background:#16865b}
+.small{color:#a9bad0;font-size:12px}
+.stat{display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #34445b}
+#admin{display:none}
+</style>
+</head>
+<body>
+
+<h1>⚙ CLAW MASTER ADMIN</h1>
+
+<div class="panel" id="login">
+<h2>管理者ログイン</h2>
+<input id="password" type="password" placeholder="管理者コード">
+<button onclick="login()">ログイン</button>
+<p id="loginMessage" class="small"></p>
+</div>
+
+<div id="admin">
+
+<div class="panel">
+<h2>📊 ゲーム情報</h2>
+<div class="stat"><span>コイン</span><b id="coins">0</b></div>
+<div class="stat"><span>ジェム</span><b id="gems">0</b></div>
+<div class="stat"><span>プレイ回数</span><b id="plays">0</b></div>
+<div class="stat"><span>獲得回数</span><b id="wins">0</b></div>
+<button onclick="refresh()">更新</button>
+</div>
+
+<div class="panel">
+<h2>💰 コイン・ジェム管理</h2>
+<label>変更する数</label>
+<input id="amount" type="number" min="1" value="100">
+<button class="green" onclick="changeMoney('coins',1)">コインを追加</button>
+<button class="danger" onclick="changeMoney('coins',-1)">コインを減らす</button>
+<button class="green" onclick="changeMoney('gems',1)">ジェムを追加</button>
+<button class="danger" onclick="changeMoney('gems',-1)">ジェムを減らす</button>
+</div>
+
+<div class="panel">
+<h2>🧸 景品を追加</h2>
+<input id="prizeName" placeholder="景品の名前">
+<input id="prizeEmoji" placeholder="絵文字（例：🧸）">
+<select id="prizeRarity">
+<option value="N">N</option>
+<option value="R">R</option>
+<option value="SR">SR</option>
+<option value="SSR">SSR</option>
+<option value="UR">UR</option>
+</select>
+<label>景品画像（任意）</label>
+<input id="prizeImage" type="file" accept="image/*">
+<button class="green" onclick="addPrize()">景品を追加</button>
+<p class="small">※景品を追加しても、ゲーム側がカスタム景品表示に対応している必要があるよ。</p>
+<div id="prizeList"></div>
+</div>
+
+<div class="panel">
+<h2>🎰 景品確率の設定</h2>
+<label>BASIC</label>
+<input id="rateBasic" type="number" min="0" max="100" value="100">
+<label>CANDY</label>
+<input id="rateCandy" type="number" min="0" max="100" value="100">
+<label>NIGHT</label>
+<input id="rateNight" type="number" min="0" max="100" value="100">
+<button onclick="saveRates()">確率設定を保存</button>
+<p class="small">※この値は設定データとして保存されるよ。ゲーム側がこの設定を読み込む処理を持っている必要があるよ。</p>
+</div>
+
+<div class="panel">
+<h2>📢 お知らせ管理</h2>
+<input id="newsTitle" placeholder="お知らせのタイトル">
+<textarea id="newsBody" placeholder="お知らせの内容" rows="4"></textarea>
+<button class="green" onclick="addNews()">お知らせを追加</button>
+<div id="newsList"></div>
+</div>
+
+<div class="panel">
+<h2>⚠ データ管理</h2>
+<button class="danger" onclick="resetData()">ゲームデータを初期化</button>
+<p class="small">初期化すると、このブラウザに保存されたゲームデータが消えるよ。</p>
+</div>
+
+</div>
+
+<script>
+const KEY="clawMasterSave";
+const RATE="clawMasterRates";
+const NEWS="clawMasterNews";
+const ADMIN_CODE="CM7X4P9K";
+
+function getData(){
+ try{
+  return JSON.parse(localStorage.getItem(KEY)) || {
+   coins:100,gems:0,plays:0,wins:0,
+   customPrizes:[],collection:[]
+  };
+ }catch(e){
+  return {coins:100,gems:0,plays:0,wins:0,customPrizes:[],collection:[]};
+ }
+}
+
+function saveData(data){
+ localStorage.setItem(KEY,JSON.stringify(data));
+}
+
+function login(){
+ if(document.getElementById("password").value===ADMIN_CODE){
+  document.getElementById("login").style.display="none";
+  document.getElementById("admin").style.display="block";
+  refresh();
+ }else{
+  document.getElementById("loginMessage").textContent="管理者コードが違います。";
+ }
+}
+
+function refresh(){
+ const d=getData();
+ document.getElementById("coins").textContent=d.coins??0;
+ document.getElementById("gems").textContent=d.gems??0;
+ document.getElementById("plays").textContent=d.plays??0;
+ document.getElementById("wins").textContent=d.wins??0;
+ showPrizes();
+ showNews();
+ loadRates();
+}
+
+function changeMoney(type,sign){
+ const amount=Number(document.getElementById("amount").value);
+ if(!Number.isSafeInteger(amount)||amount<=0){
+  alert("1以上の整数を入力してね");
+  return;
+ }
+ const d=getData();
+ d[type]=Math.max(0,(Number(d[type])||0)+amount*sign);
+ saveData(d);
+ refresh();
+}
+
+function addPrize(){
+ const name=document.getElementById("prizeName").value.trim();
+ const emoji=document.getElementById("prizeEmoji").value.trim()||"🧸";
+ const rarity=document.getElementById("prizeRarity").value;
+ const file=document.getElementById("prizeImage").files[0];
+
+ if(!name){
+  alert("景品の名前を入力してね");
+  return;
+ }
+
+ const d=getData();
+ if((Number(d.coins)||0)<500){
+  alert("景品追加には500コイン必要だよ");
+  return;
+ }
+
+ function finish(image){
+  d.coins-=500;
+  if(!Array.isArray(d.customPrizes))d.customPrizes=[];
+  d.customPrizes.push({
+   id:"custom_"+Date.now(),
+   name:name,
+   emoji:emoji,
+   rarity:rarity,
+   image:image||""
+  });
+  saveData(d);
+  document.getElementById("prizeName").value="";
+  document.getElementById("prizeEmoji").value="";
+  document.getElementById("prizeImage").value="";
+  refresh();
+  alert("景品を追加したよ！");
+ }
+
+ if(file){
+  const reader=new FileReader();
+  reader.onload=()=>finish(reader.result);
+  reader.onerror=()=>alert("画像を読み込めなかったよ");
+  reader.readAsDataURL(file);
+ }else{
+  finish("");
+ }
+}
+
+function showPrizes(){
+ const d=getData();
+ const list=document.getElementById("prizeList");
+ list.innerHTML="<h3>登録済み景品</h3>";
+
+ (d.customPrizes||[]).forEach((p,i)=>{
+  const item=document.createElement("div");
+  item.className="stat";
+  const name=document.createElement("span");
+  name.textContent=(p.name||"景品")+" ["+(p.rarity||"N")+"]";
+  const del=document.createElement("button");
+  del.textContent="削除";
+  del.className="danger";
+  del.style.width="75px";
+  del.onclick=()=>deletePrize(i);
+  item.append(name,del);
+  list.appendChild(item);
+ });
+
+ if(!(d.customPrizes||[]).length){
+  list.innerHTML+="<p class='small'>登録済み景品はありません。</p>";
+ }
+}
+
+function deletePrize(index){
+ if(!confirm("この景品を削除する？"))return;
+ const d=getData();
+ d.customPrizes.splice(index,1);
+ saveData(d);
+ refresh();
+}
+
+function loadRates(){
+ let r={basic:100,candy:100,night:100};
+ try{
+  r=Object.assign(r,JSON.parse(localStorage.getItem(RATE)||"{}"));
+ }catch(e){}
+ document.getElementById("rateBasic").value=r.basic;
+ document.getElementById("rateCandy").value=r.candy;
+ document.getElementById("rateNight").value=r.night;
+}
+
+function saveRates(){
+ const r={
+  basic:Number(document.getElementById("rateBasic").value),
+  candy:Number(document.getElementById("rateCandy").value),
+  night:Number(document.getElementById("rateNight").value)
+ };
+ if(Object.values(r).some(v=>!Number.isFinite(v)||v<0||v>100)){
+  alert("0〜100の数字を入力してね");
+  return;
+ }
+ localStorage.setItem(RATE,JSON.stringify(r));
+ alert("確率設定を保存したよ！");
+}
+
+function addNews(){
+ const title=document.getElementById("newsTitle").value.trim();
+ const body=document.getElementById("newsBody").value.trim();
+ if(!title||!body){
+  alert("タイトルと内容を入力してね");
+  return;
+ }
+ let news=[];
+ try{news=JSON.parse(localStorage.getItem(NEWS)||"[]")}catch(e){}
+ if(!Array.isArray(news))news=[];
+ news.unshift({
+  id:"news_"+Date.now(),
+  title:title,
+  body:body,
+  date:new Date().toLocaleDateString("ja-JP")
+ });
+ localStorage.setItem(NEWS,JSON.stringify(news));
+ document.getElementById("newsTitle").value="";
+ document.getElementById("newsBody").value="";
+ showNews();
+ alert("お知らせを追加したよ！");
+}
+
+function showNews(){
+ let news=[];
+ try{news=JSON.parse(localStorage.getItem(NEWS)||"[]")}catch(e){}
+ if(!Array.isArray(news))news=[];
+ const list=document.getElementById("newsList");
+ list.innerHTML="<h3>登録済みお知らせ</h3>";
+ news.forEach((n,i)=>{
+  const item=document.createElement("div");
+  item.className="stat";
+  const title=document.createElement("span");
+  title.textContent=n.title||"お知らせ";
+  const del=document.createElement("button");
+  del.textContent="削除";
+  del.className="danger";
+  del.style.width="75px";
+  del.onclick=()=>{
+   news.splice(i,1);
+   localStorage.setItem(NEWS,JSON.stringify(news));
+   showNews();
+  };
+  item.append(title,del);
+  list.appendChild(item);
+ });
+ if(!news.length)list.innerHTML+="<p class='small'>お知らせはありません。</p>";
+}
+
+function resetData(){
+ if(!confirm("本当にゲームデータを初期化する？"))return;
+ localStorage.removeItem(KEY);
+ refresh();
+ alert("ゲームデータを初期化したよ");
+}
+</script>
+</body>
+</html>
