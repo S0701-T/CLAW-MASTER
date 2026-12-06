@@ -49,11 +49,30 @@ label{font-size:12px;color:#b9cbe5}.row{display:flex;gap:8px}.row>*{flex:1}
 .gate{max-width:410px;padding:25px;border:1px solid var(--cyan);border-radius:20px;background:#111a33;box-shadow:0 0 25px #00eaff44}
 .gate h1{color:var(--cyan)}footer{text-align:center;color:#7183a3;font-size:10px;padding:20px}
 @media(max-width:430px){.grid{grid-template-columns:repeat(2,1fr)}.machine{height:350px}}
+
+#authGate{position:fixed;inset:0;z-index:30;background:#080b1b;display:grid;place-items:center;padding:18px;overflow:auto}
+.auth-card{width:min(100%,430px);padding:22px;border:1px solid var(--cyan);border-radius:20px;background:linear-gradient(145deg,#172443,#10182e);box-shadow:0 0 28px #00eaff22}
+.auth-card h1{margin:0 0 8px;text-align:center;color:var(--cyan);letter-spacing:2px}
+.auth-card .sub{text-align:center;color:#a9bad5;font-size:12px;line-height:1.7}
+.auth-card button{width:100%;margin:5px 0}.auth-error{color:#ff9ba9;font-size:12px;min-height:20px;line-height:1.5}
+#accountBar{font-size:11px;color:#b8cbe6;text-align:right}
+
 </style>
 </head>
 <body>
+<div id="authGate">
+ <div class="auth-card">
+  <h1>CLAW MASTER</h1><p class="sub">プレイヤーアカウント<br>新規登録またはログインして遊ぼう！</p>
+  <label>ユーザー名（新規登録時）</label><input id="authUsername" maxlength="20" placeholder="ゲーム内で表示する名前">
+  <label>メールアドレス</label><input id="authEmail" type="email" autocomplete="email" placeholder="メールアドレス">
+  <label>パスワード（8文字以上）</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="8文字以上">
+  <button class="primary" id="signupBtn">新規アカウント作成</button><button id="loginBtn">ログイン</button>
+  <div class="auth-error" id="authError"></div>
+  <p class="sub">確認メールが届いた場合は、メール内のリンクを開いてからログインしてね。</p>
+ </div>
+</div>
 <div id="installGate"><div class="gate"><h1>CLAW MASTER</h1><h2>ホーム画面に追加してね！</h2><p class="notice">Safariの共有ボタン →「ホーム画面に追加」→ 追加したアイコンから起動！</p><p class="notice">※ホーム画面起動の検出は端末・ブラウザによって異なる場合があるよ。</p></div></div>
-<header><div class="logo">CLAW MASTER</div><div class="wallet"><span id="coinDisplay">🪙 100</span><br><span id="gemDisplay">💎 0</span></div></header>
+<header><div><div class="logo">CLAW MASTER</div><div id="accountBar"></div></div><div class="wallet"><span id="coinDisplay">🪙 100</span><br><span id="gemDisplay">💎 0</span><br><button id="logoutBtn" style="padding:5px 9px;font-size:10px">ログアウト</button></div></header>
 <main>
 <nav class="tabs">
 <button class="active" data-tab="play">🎮 PLAY</button><button data-tab="collection">📚 図鑑</button><button data-tab="create">✨ 景品作成</button><button data-tab="shop">🛒 SHOP</button><button data-tab="missions">🏆 ミッション</button><button data-tab="news">📢 お知らせ</button>
@@ -74,8 +93,13 @@ label{font-size:12px;color:#b9cbe5}.row{display:flex;gap:8px}.row>*{flex:1}
 <section id="news" class="page"><div class="panel"><h2>📢 開発者からのお知らせ</h2><div id="newsContent" class="notice">現在お知らせはありません。</div></div></section>
 </main>
 <footer>CLAW MASTER © S.T.GAMES</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const KEY="clawMasterSave",RATE="clawMasterRates",NEWS="clawMasterNews";
+const SUPABASE_URL="https://jrrnhrdxogiudlkdzwia.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="PASTE_YOUR_SB_PUBLISHABLE_KEY_HERE";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const NEWS="clawMasterNews";
+function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}}
 const $=id=>document.getElementById(id);
 const defaults=[
 ["p1","ピンクベア","🧸","N"],["p2","ブルーうさぎ","🐰","N"],["p3","ひよこ","🐥","N"],
@@ -84,14 +108,44 @@ const defaults=[
 ["p10","宇宙ねこ","🐈","SSR"],["p11","レインボーくま","🌈","SSR"],["p12","伝説のたまご","🥚","UR"],
 ["p13","スライム","🟢","N"],["p14","メロンソーダ","🍈","R"],["p15","流れ星","🌠","UR"]
 ].map(([id,name,emoji,rarity])=>({id,name,emoji,rarity}));
-function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}}
-let data=read(KEY,{});data.coins=Number(data.coins??100);data.gems=Number(data.gems??0);data.plays=Number(data.plays??0);data.wins=Number(data.wins??0);data.collection=Array.isArray(data.collection)?data.collection:[];data.customPrizes=Array.isArray(data.customPrizes)?data.customPrizes:[];
-let machine="basic",x=50,busy=false,slots=[];
+let user=null,data=null,machine="basic",x=50,busy=false,slots=[];
 const costs={basic:5,candy:10,night:20};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){say("保存容量が足りないかも。画像を小さくしてね。")}}
-function update(){ $("coinDisplay").textContent="🪙 "+data.coins.toLocaleString();$("gemDisplay").textContent="💎 "+data.gems.toLocaleString();$("plays").textContent=data.plays;$("wins").textContent=data.wins;$("missionPlay").textContent=Math.min(1,data.plays);$("missionWin").textContent=Math.min(1,data.wins); }
+function authMessage(t){$("authError").textContent=t}
+function showAuth(){ $("authGate").style.display="grid";document.querySelector("main").style.display="none";document.querySelector("header").style.display="none";document.querySelector("footer").style.display="none"}
+function showGame(){ $("authGate").style.display="none";document.querySelector("main").style.display="block";document.querySelector("header").style.display="flex";document.querySelector("footer").style.display="block"}
+function normalizeProfile(r){return {id:r.id,player_id:r.player_id,username:r.username,coins:+r.coins,gems:+r.gems,plays:+r.plays,wins:+r.wins,collection:Array.isArray(r.collection)?r.collection:[],customPrizes:Array.isArray(r.custom_prizes)?r.custom_prizes:[]}}
+async function loadProfile(){
+ const {data:r,error}=await sb.from("profiles").select("*").eq("id",user.id).single();
+ if(error)throw error;data=normalizeProfile(r);$("accountBar").textContent=data.username+" · "+data.player_id;
+ update();renderCollection();renderMachine();renderNews();
+}
+async function signup(){
+ const username=$("authUsername").value.trim(),email=$("authEmail").value.trim(),password=$("authPassword").value;
+ if(username.length<2||username.length>20){authMessage("ユーザー名は2〜20文字で入力してね");return}
+ if(!email||password.length<8){authMessage("メールアドレスと8文字以上のパスワードを入力してね");return}
+ $("signupBtn").disabled=true;authMessage("アカウント作成中...");
+ const {data:r,error}=await sb.auth.signUp({email,password,options:{data:{username}}});$("signupBtn").disabled=false;
+ if(error){authMessage(error.message);return}
+ if(!r.session){authMessage("確認メールを送ったよ。メール内のリンクを開いてからログインしてね。");return}
+ user=r.user;try{await loadProfile();showGame()}catch(e){authMessage("プロフィール作成待ちかも。少し待ってログインし直してね。")}
+}
+async function login(){
+ const email=$("authEmail").value.trim(),password=$("authPassword").value;
+ if(!email||!password){authMessage("メールアドレスとパスワードを入力してね");return}
+ $("loginBtn").disabled=true;authMessage("ログイン中...");
+ const {data:r,error}=await sb.auth.signInWithPassword({email,password});$("loginBtn").disabled=false;
+ if(error){authMessage("ログインできなかったよ。メール確認と入力内容を確認してね。");return}
+ user=r.user;try{await loadProfile();showGame()}catch(e){authMessage("プレイヤーデータを読み込めないよ。SQL設定を確認してね。")}
+}
+async function logout(){await sb.auth.signOut();user=null;data=null;showAuth()}
+$("signupBtn").onclick=signup;$("loginBtn").onclick=login;$("logoutBtn").onclick=logout;
+function update(){
+ $("coinDisplay").textContent="🪙 "+data.coins.toLocaleString();$("gemDisplay").textContent="💎 "+data.gems.toLocaleString();
+ $("plays").textContent=data.plays;$("wins").textContent=data.wins;$("missionPlay").textContent=Math.min(1,data.plays);$("missionWin").textContent=Math.min(1,data.wins);
+}
 function say(t){$("status").textContent=t}
 function allPrizes(){return defaults.concat(data.customPrizes)}
+function renderPrize(el,p){el.innerHTML="";if(p.image){const img=document.createElement("img");img.src=p.image;img.alt=p.name;el.appendChild(img)}else{const em=document.createElement("span");em.className="emoji";em.textContent=p.emoji||"🎁";el.appendChild(em)}const sm=document.createElement("small");sm.textContent=p.rarity+" · "+p.name;el.appendChild(sm)}
 function renderMachine(){
  const area=$("prizeArea");area.innerHTML="";slots=[];
  const pool=allPrizes();
@@ -111,20 +165,28 @@ function beep(freq=500){try{const c=new (AudioContext||webkitAudioContext)(),o=c
 function getRates(){return {...{basic:48,candy:58,night:68},...read(RATE,{})}}
 function slotIndex(){const positions=[14,32,50,68,86];return positions.reduce((best,p,i)=>Math.abs(p-x)<Math.abs(positions[best]-x)?i:best,0)}
 async function drop(){
- if(busy)return;if(data.coins<costs[machine]){say("コインが足りないよ！");return}
- busy=true;$("drop").disabled=true;data.coins-=costs[machine];data.plays++;save();update();
- const i=slotIndex(),p=slots[i],el=$("prizeArea").children[i],claw=$("claw");
- el.classList.add("selected");claw.classList.add("closed");say("クレーン下降中...");beep(400);
- await wait(600);claw.style.top="195px";await wait(600);say("景品をキャッチ！");beep(700);
- await wait(300);claw.style.top="29px";await wait(650);
- const rate=getRates()[machine]??48,success=Math.random()<rate/100;
- if(success){
-  el.classList.remove("selected");el.classList.add("captured");await wait(500);
-  data.collection.push({id:p.id,name:p.name,rarity:p.rarity,emoji:p.emoji,image:p.image||null,gotAt:Date.now()});
-  data.wins++;const reward=Math.round(({N:3,R:6,SR:12,SSR:25,UR:60}[p.rarity]||3)*({basic:1,candy:1.4,night:2}[machine]));
-  data.coins+=reward;say("🎉 "+p.name+" GET！ +"+reward+"コイン");beep(950);renderCollection();await wait(450);renderMachine();
- }else{el.classList.remove("selected");say("おしい！もう一回チャレンジ！");beep(180)}
- claw.classList.remove("closed");claw.style.top="29px";busy=false;$("drop").disabled=false;save();update();
+ if(busy)return;busy=true;$("drop").disabled=true;
+ const claw=$("claw"),area=$("prizeArea");
+ try{
+  say("サーバーでプレイを確認中...");
+  const {data:r,error}=await sb.rpc("play_game",{p_machine:machine});
+  if(error)throw error;
+  data.coins=+r.coins;data.gems=+r.gems;data.plays=+r.plays;data.wins=+r.wins;data.collection=Array.isArray(r.collection)?r.collection:[];
+  update();renderCollection();
+  let idx=slotIndex();
+  if(r.success&&r.prize){
+   const found=slots.findIndex(p=>p.id===r.prize.id);
+   if(found>=0)idx=found;
+   else{slots[idx]=r.prize;renderPrize(area.children[idx],r.prize)}
+  }
+  const positions=[14,32,50,68,86];x=positions[idx];claw.style.left=x+"%";
+  const el=area.children[idx];el.classList.add("selected");claw.classList.add("closed");
+  say("クレーン下降中...");beep(400);await wait(600);claw.style.top="195px";await wait(600);
+  say("景品をキャッチ！");beep(700);await wait(300);claw.style.top="29px";await wait(650);
+  if(r.success&&r.prize){el.classList.remove("selected");el.classList.add("captured");say("🎉 "+r.prize.name+" GET！ +"+r.reward+"コイン");beep(950);await wait(500);renderMachine()}
+  else{el.classList.remove("selected");say("おしい！もう一回チャレンジ！");beep(180)}
+ }catch(e){say(e.message||"通信エラー。ログイン状態を確認してね。")}
+ finally{claw.classList.remove("closed");claw.style.top="29px";busy=false;$("drop").disabled=false;update()}
 }
 $("drop").onclick=drop;
 document.querySelectorAll("[data-machine]").forEach(b=>b.onclick=()=>{if(busy)return;machine=b.dataset.machine;document.querySelectorAll("[data-machine]").forEach(x=>x.classList.toggle("active",x===b));say(machine.toUpperCase()+" マシンに変更！")});
@@ -139,18 +201,33 @@ function renderNews(){
  if(!list.length){root.textContent="現在お知らせはありません。";return}
  list.forEach(n=>{const div=document.createElement("div");div.style.cssText="padding:10px 0;border-bottom:1px solid #ffffff22";const h=document.createElement("b");h.textContent=n.title;const p=document.createElement("p");p.textContent=n.body;const d=document.createElement("small");d.textContent=n.date||"";div.append(h,p,d);root.appendChild(div)});
 }
-$("createBtn").onclick=()=>{
+$("createBtn").onclick=async()=>{
  const name=$("customName").value.trim(),file=$("customImage").files[0],rarity=$("customRarity").value;
  if(!name||!file){alert("名前と画像を入力してね！");return}
  if(!file.type.startsWith("image/")){alert("画像ファイルを選んでね");return}
  if(data.coins<500){alert("500コイン必要だよ！");return}
- const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas"),s=Math.min(1,450/Math.max(img.width,img.height));c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);const item={id:"custom-"+Date.now(),name,rarity,image:c.toDataURL("image/jpeg",.75),emoji:"🎁"};data.coins-=500;data.customPrizes.push(item);save();update();renderMachine();$("customName").value="";$("customImage").value="";alert("オリジナル景品を作成したよ！")};img.onerror=()=>alert("画像を読み込めなかったよ");img.src=reader.result};reader.readAsDataURL(file);
+ const btn=$("createBtn");btn.disabled=true;
+ try{
+  const reader=new FileReader();const raw=await new Promise((res,rej)=>{reader.onload=()=>res(reader.result);reader.onerror=rej;reader.readAsDataURL(file)});
+  const img=new Image();img.src=raw;await new Promise((res,rej)=>{img.onload=res;img.onerror=rej});
+  const c=document.createElement("canvas"),s=Math.min(1,450/Math.max(img.width,img.height));c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  const {data:r,error}=await sb.rpc("create_custom_prize",{p_name:name,p_rarity:rarity,p_image:c.toDataURL("image/jpeg",.65)});
+  if(error)throw error;data.coins=+r.coins;data.customPrizes=r.custom_prizes||[];update();renderMachine();$("customName").value="";$("customImage").value="";alert("オリジナル景品を作成したよ！");
+ }catch(e){alert(e.message||"景品を作成できなかったよ")}finally{btn.disabled=false}
 };
-$("daily").onclick=()=>{const today=new Date().toDateString();if(localStorage.getItem("clawDaily")==today){alert("今日のボーナスは受け取り済み！");return}localStorage.setItem("clawDaily",today);data.coins+=30;save();update();alert("30コインGET！")};
-function init(){
- update();renderCollection();renderMachine();renderNews();
+$("daily").onclick=async()=>{
+ const btn=$("daily");btn.disabled=true;
+ try{const {data:r,error}=await sb.rpc("claim_daily_bonus");if(error)throw error;data.coins=+r.coins;update();alert("30コインGET！")}
+ catch(e){alert(e.message||"ボーナスを受け取れなかったよ")}finally{btn.disabled=false}
+};
+async function init(){
  const standalone=window.navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches;
  if(!standalone)$("installGate").style.display="grid";
+ if(SUPABASE_PUBLISHABLE_KEY==="PASTE_YOUR_SB_PUBLISHABLE_KEY_HERE"){showAuth();authMessage("SupabaseのPublishable keyをコードに設定してね。");return}
+ const {data:r}=await sb.auth.getSession();
+ if(r.session){user=r.session.user;try{await loadProfile();showGame()}catch(e){showAuth();authMessage("プロフィールを読み込めないよ。SQL設定を確認してね。")}}
+ else showAuth();
+ sb.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){user=null;data=null;showAuth()}});
 }
 init();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
