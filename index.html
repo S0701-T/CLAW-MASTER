@@ -1,566 +1,158 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#080b1b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CLAW MASTER">
 <link rel="manifest" href="manifest.json">
-<title>CLAW MASTER</title>
-
+<link rel="apple-touch-icon" href="icon.svg">
+<title>CLAW MASTER | S.T.GAMES</title>
 <style>
-:root {
-  --cyan:#00eaff;
-  --pink:#ff36c7;
-  --bg:#080b1b;
-  --panel:#141b35;
-  --gold:#ffd45c;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;background:radial-gradient(circle at top,#18264c,#080b1b 65%);
-  color:white;font-family:Arial,sans-serif;min-height:100vh;
-}
-button,input,select{font:inherit}
-button{
-  border:1px solid #3d5c88;background:#202d50;color:white;
-  border-radius:12px;padding:11px 14px;cursor:pointer;
-}
-button:active{transform:scale(.97)}
-button.primary{background:linear-gradient(100deg,#007d9b,#5632a9);border:0}
-button:disabled{opacity:.4}
-header{
-  padding:14px 16px;display:flex;justify-content:space-between;
-  align-items:center;border-bottom:1px solid #26375b;
-  position:sticky;top:0;background:#080b1bee;z-index:5;
-}
-.logo{font-weight:1000;letter-spacing:2px;color:var(--cyan);text-shadow:0 0 12px var(--cyan)}
-.wallet{font-size:13px;text-align:right;line-height:1.8}
-main{max-width:760px;margin:auto;padding:14px}
-.panel{
-  background:linear-gradient(145deg,#172342,#10172c);
-  border:1px solid #30466d;border-radius:18px;padding:15px;margin-bottom:14px;
-  box-shadow:0 8px 28px #0005;
-}
-h2{font-size:17px;margin:0 0 12px}
-.tabs{display:flex;gap:7px;overflow-x:auto;padding:4px 0 12px}
-.tabs button{white-space:nowrap;font-size:12px}
-.tabs button.active{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 10px #00eaff44}
+:root{--bg:#080b1b;--panel:#141e39;--line:#30466d;--cyan:#00eaff;--pink:#ff39c8;--gold:#ffd45c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b2c52 0,#080b1b 65%);color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{background:#253657;color:white;border:1px solid #49618a;border-radius:11px;padding:11px 14px;cursor:pointer}button:disabled{opacity:.4}
+button.primary{background:linear-gradient(100deg,#007d9b,#6535ae);border:0}
+header{position:sticky;top:0;z-index:5;background:#080b1bee;border-bottom:1px solid #284263;padding:12px 15px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:1000;letter-spacing:2px;color:var(--cyan);text-shadow:0 0 12px #00eaff88}
+.wallet{text-align:right;font-size:13px;line-height:1.8}
+main{max-width:780px;margin:auto;padding:13px}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding:3px 0 12px}
+.tabs button{white-space:nowrap;font-size:12px}.tabs button.active{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 12px #00eaff33}
 .page{display:none}.page.active{display:block}
-.machine-select{display:flex;gap:8px;margin-bottom:12px}
-.machine-select button{flex:1;font-size:12px}
-.machine-select button.active{border-color:var(--gold);color:var(--gold)}
-.machine{
-  position:relative;height:390px;overflow:hidden;border:4px solid #627da7;
-  border-radius:18px;background:linear-gradient(#101c3a,#24365a 65%,#10172d);
-  box-shadow:inset 0 0 25px #0009,0 0 18px #00d9ff22;
-}
-.machine:before{
-  content:"";position:absolute;inset:0;
-  background:repeating-linear-gradient(90deg,transparent 0 24%,#ffffff08 25%,transparent 26%);
-  pointer-events:none;
-}
-.rail{position:absolute;top:25px;left:5%;width:90%;height:7px;background:#9db7d9;box-shadow:0 0 10px #fff}
-.claw{
-  position:absolute;top:30px;left:50%;width:72px;height:125px;
-  transform:translateX(-50%);transition:left .12s linear;z-index:3;
-}
-.cable{height:60px;width:5px;background:#c4d5e8;margin:auto}
-.claw-head{height:17px;width:48px;background:#d7e7f7;border-radius:8px;margin:auto;box-shadow:0 0 9px white}
-.prong{
-  position:absolute;top:75px;width:5px;height:48px;background:#d9e9ff;
-  transform-origin:top;border-radius:5px;
-}
-.prong.left{left:12px;transform:rotate(25deg)}
-.prong.middle{left:34px;top:82px;height:42px}
-.prong.right{right:12px;transform:rotate(-25deg)}
-.claw.closed .prong.left{transform:rotate(5deg)}
-.claw.closed .prong.right{transform:rotate(-5deg)}
-.prize-area{
-  position:absolute;left:4%;right:4%;bottom:38px;height:155px;
-  display:flex;align-items:end;justify-content:space-around;gap:5px;
-  border-bottom:5px solid #839bbd;
-}
-.prize{
-  width:18%;height:95px;max-width:75px;border-radius:18px 18px 12px 12px;
-  background:linear-gradient(145deg,#ffb7e9,#9d4fc9);
-  display:flex;align-items:center;justify-content:center;flex-direction:column;
-  font-size:35px;border:2px solid #ffffff99;box-shadow:0 5px 8px #0008;
-  position:relative;transition:transform .6s,opacity .6s;
-}
-.prize small{font-size:9px;color:#24163a;font-weight:bold}
-.prize.selected{outline:3px solid var(--gold);filter:brightness(1.2)}
-.prize.captured{transform:translate(0,190px) scale(.3);opacity:0}
-.chute{
-  position:absolute;bottom:0;right:5px;width:70px;height:35px;
-  background:#050914;border:2px solid #829bbd;border-bottom:0;border-radius:10px 10px 0 0;
-  text-align:center;font-size:10px;padding-top:8px;color:var(--cyan);
-}
-.machine-controls{display:flex;justify-content:center;gap:9px;margin-top:13px;flex-wrap:wrap}
-.machine-controls button{min-width:76px}
-.status{text-align:center;color:#a9c6ed;font-size:12px;min-height:20px;margin-top:8px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.item{
-  background:#202b49;border:1px solid #3c5076;border-radius:12px;
-  padding:10px;text-align:center;min-width:0;
-}
-.item img{width:100%;height:75px;object-fit:contain;border-radius:8px}
-.item .emoji{font-size:35px;height:75px;display:grid;place-items:center}
-.item strong{font-size:12px;display:block;overflow-wrap:anywhere}
-.item small{color:#a9bad5;font-size:10px}
-input,select{
-  width:100%;padding:11px;border-radius:10px;border:1px solid #40577f;
-  background:#0c1429;color:white;margin:6px 0 12px;
-}
-label{font-size:12px;color:#b9cbe5}
-.notice{font-size:12px;color:#b9cbe5;line-height:1.7}
-.statrow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #ffffff15;font-size:13px}
-footer{text-align:center;color:#687b9d;font-size:10px;padding:25px}
-#installGate{
-  position:fixed;inset:0;z-index:99;background:#080b1b;
-  display:none;place-items:center;padding:22px;text-align:center;
-}
-.gatebox{max-width:400px;border:1px solid var(--cyan);border-radius:22px;padding:25px;box-shadow:0 0 25px #00eaff55}
-.gatebox h1{color:var(--cyan)}
-@media(max-width:420px){
-  .machine{height:360px}.prize{font-size:28px;height:80px}
-  .grid{grid-template-columns:repeat(2,1fr)}
-}
+.panel{background:linear-gradient(145deg,#172443,#10182e);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:13px;box-shadow:0 8px 24px #0004}
+h2{font-size:17px;margin:0 0 12px}.muted,.notice{color:#a9bad5;font-size:12px;line-height:1.7}
+.machine-select{display:flex;gap:7px;margin-bottom:12px}.machine-select button{flex:1;font-size:11px}.machine-select button.active{border-color:var(--gold);color:var(--gold)}
+.machine{height:370px;position:relative;overflow:hidden;border:4px solid #7892b7;border-radius:17px;background:linear-gradient(#111e3d,#24385c 65%,#11182d);box-shadow:inset 0 0 25px #0008}
+.rail{position:absolute;top:23px;left:5%;width:90%;height:7px;background:#d3e4fa;box-shadow:0 0 10px white}
+.claw{position:absolute;top:29px;left:50%;width:72px;height:125px;transform:translateX(-50%);transition:left .1s linear;z-index:3}
+.cable{height:57px;width:5px;background:#d2e5fa;margin:auto}.head{width:48px;height:17px;background:#e5f2ff;border-radius:8px;margin:auto}
+.prong{position:absolute;top:72px;width:5px;height:48px;background:#dcecff;border-radius:5px;transform-origin:top}
+.prong.l{left:12px;transform:rotate(25deg)}.prong.m{left:34px;top:80px;height:40px}.prong.r{right:12px;transform:rotate(-25deg)}
+.claw.closed .prong.l{transform:rotate(5deg)}.claw.closed .prong.r{transform:rotate(-5deg)}
+.prize-area{position:absolute;left:4%;right:4%;bottom:37px;height:150px;display:flex;align-items:end;justify-content:space-around;gap:5px;border-bottom:5px solid #829bbd}
+.prize{width:18%;max-width:76px;height:91px;border-radius:18px 18px 12px 12px;background:linear-gradient(145deg,#ffb7e9,#9d4fc9);display:flex;align-items:center;justify-content:center;flex-direction:column;border:2px solid #ffffff99;box-shadow:0 5px 8px #0008;transition:transform .5s,opacity .5s;overflow:hidden}
+.prize img{width:100%;height:65px;object-fit:contain}.prize .emoji{font-size:34px}.prize small{font-size:9px;color:#24163a;font-weight:bold;text-align:center}
+.prize.selected{outline:3px solid var(--gold)}.prize.captured{transform:translateY(180px) scale(.3);opacity:0}
+.chute{position:absolute;bottom:0;right:5px;width:72px;height:34px;background:#050914;border:2px solid #829bbd;border-bottom:0;border-radius:9px 9px 0 0;text-align:center;padding-top:8px;font-size:10px;color:var(--cyan)}
+.controls{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}.controls button{min-width:78px}
+.status{text-align:center;min-height:23px;color:#a9d9ee;font-size:12px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.item{background:#202d4b;border:1px solid #3c5076;border-radius:12px;padding:9px;text-align:center;min-width:0}
+.item img{width:100%;height:75px;object-fit:contain}.item .emoji{height:75px;display:grid;place-items:center;font-size:34px}
+.item strong{display:block;font-size:12px;overflow-wrap:anywhere}.item small{font-size:10px;color:#a9bad5}
+input,select,textarea{width:100%;padding:11px;margin:6px 0 12px;border:1px solid #40577f;border-radius:9px;background:#0b142a;color:white}
+label{font-size:12px;color:#b9cbe5}.row{display:flex;gap:8px}.row>*{flex:1}
+#installGate{display:none;position:fixed;inset:0;z-index:20;background:#080b1b;place-items:center;padding:20px;text-align:center}
+.gate{max-width:410px;padding:25px;border:1px solid var(--cyan);border-radius:20px;background:#111a33;box-shadow:0 0 25px #00eaff44}
+.gate h1{color:var(--cyan)}footer{text-align:center;color:#7183a3;font-size:10px;padding:20px}
+@media(max-width:430px){.grid{grid-template-columns:repeat(2,1fr)}.machine{height:350px}}
 </style>
 </head>
-
 <body>
-
-<div id="installGate">
-  <div class="gatebox">
-    <h1>CLAW MASTER</h1>
-    <p>NEON ARCADE GAME</p>
-    <h2>ホーム画面から起動してね！</h2>
-    <p class="notice">
-      ① Safariの共有ボタンを押す<br>
-      ②「ホーム画面に追加」を選ぶ<br>
-      ③ 追加されたアイコンから起動！
-    </p>
-    <p class="notice">ホーム画面から起動するとゲームが開くよ。</p>
-  </div>
-</div>
-
-<header>
-  <div class="logo">CLAW MASTER</div>
-  <div class="wallet">
-    <span id="coins">🪙 100</span><br>
-    <span id="gems">💎 0</span>
-  </div>
-</header>
-
+<div id="installGate"><div class="gate"><h1>CLAW MASTER</h1><h2>ホーム画面に追加してね！</h2><p class="notice">Safariの共有ボタン →「ホーム画面に追加」→ 追加したアイコンから起動！</p><p class="notice">※ホーム画面起動の検出は端末・ブラウザによって異なる場合があるよ。</p></div></div>
+<header><div class="logo">CLAW MASTER</div><div class="wallet"><span id="coinDisplay">🪙 100</span><br><span id="gemDisplay">💎 0</span></div></header>
 <main>
-  <div class="tabs">
-    <button class="active" data-tab="play">🎮 PLAY</button>
-    <button data-tab="collection">📚 図鑑</button>
-    <button data-tab="create">✨ 景品作成</button>
-    <button data-tab="shop">🛒 SHOP</button>
-    <button data-tab="missions">🏆 ミッション</button>
-    <button data-tab="news">📢 お知らせ</button>
-  </div>
-
-  <section id="play" class="page active">
-    <div class="panel">
-      <h2>マシンを選択</h2>
-      <div class="machine-select">
-        <button class="active" data-machine="basic">BASIC<br>5 COINS</button>
-        <button data-machine="candy">CANDY<br>10 COINS</button>
-        <button data-machine="night">NIGHT<br>20 COINS</button>
-      </div>
-      <div class="machine" id="machine">
-        <div class="rail"></div>
-        <div class="claw" id="claw">
-          <div class="cable"></div>
-          <div class="claw-head"></div>
-          <div class="prong left"></div>
-          <div class="prong middle"></div>
-          <div class="prong right"></div>
-        </div>
-        <div class="prize-area" id="prizeArea"></div>
-        <div class="chute">獲得口</div>
-      </div>
-      <div class="machine-controls">
-        <button id="leftBtn">◀ LEFT</button>
-        <button class="primary" id="dropBtn">▼ DROP</button>
-        <button id="rightBtn">RIGHT ▶</button>
-      </div>
-      <div class="status" id="status">左右に動かして景品を狙おう！</div>
-      <p class="notice">ボタン長押しで連続移動。景品の真上でDROP！</p>
-    </div>
-    <div class="panel">
-      <h2>プレイ情報</h2>
-      <div class="statrow"><span>プレイ回数</span><b id="plays">0</b></div>
-      <div class="statrow"><span>獲得景品</span><b id="wins">0</b></div>
-      <div class="statrow"><span>現在のマシン</span><b id="machineName">BASIC</b></div>
-    </div>
-  </section>
-
-  <section id="collection" class="page">
-    <div class="panel">
-      <h2>📚 コレクション図鑑</h2>
-      <p class="notice">獲得した景品がここに登録されるよ！</p>
-      <div class="grid" id="collectionGrid"></div>
-    </div>
-  </section>
-
-  <section id="create" class="page">
-    <div class="panel">
-      <h2>✨ オリジナル景品を作ろう！</h2>
-      <p class="notice">好きな画像と名前で、自分だけの景品を追加できるよ。</p>
-      <label>景品の名前</label>
-      <input id="customName" maxlength="24" placeholder="例：オリジナルくん">
-      <label>景品の画像</label>
-      <input id="customImage" type="file" accept="image/*">
-      <label>レア度</label>
-      <select id="customRarity">
-        <option>N</option><option>R</option><option>SR</option>
-        <option>SSR</option><option>UR</option>
-      </select>
-      <p>作成費用：<b style="color:var(--gold)">🪙 500コイン</b></p>
-      <button class="primary" id="createBtn">景品を作成する</button>
-      <p class="notice">画像はこの端末のブラウザ内に保存されるよ。ブラウザのデータを消すと失われる場合があるよ。</p>
-    </div>
-  </section>
-
-  <section id="shop" class="page">
-    <div class="panel">
-      <h2>🛒 SHOP</h2>
-      <div class="item">
-        <div class="emoji">💎</div>
-        <strong>ジェム</strong>
-        <small>ゲーム内機能は今後追加予定</small>
-      </div>
-      <p class="notice">このバージョンでは実際の課金・購入は行わないよ。</p>
-      <button id="dailyBtn" class="primary">🎁 デイリーボーナスを受け取る（30コイン）</button>
-    </div>
-  </section>
-
-  <section id="missions" class="page">
-    <div class="panel">
-      <h2>🏆 ミッション</h2>
-      <div class="statrow"><span>1回プレイする</span><b id="missionPlay">0 / 1</b></div>
-      <div class="statrow"><span>景品を1個獲得する</span><b id="missionWin">0 / 1</b></div>
-      <p class="notice">ミッション報酬は今後追加予定だよ！</p>
-    </div>
-  </section>
-
-  <section id="news" class="page">
-    <div class="panel">
-      <h2>📢 開発者からのお知らせ</h2>
-      <p><b>CLAW MASTERへようこそ！</b></p>
-      <p class="notice">自分だけの景品を作って、図鑑をコンプリートしよう！</p>
-      <p class="notice">アップデート情報はここに追加されるよ。</p>
-    </div>
-  </section>
+<nav class="tabs">
+<button class="active" data-tab="play">🎮 PLAY</button><button data-tab="collection">📚 図鑑</button><button data-tab="create">✨ 景品作成</button><button data-tab="shop">🛒 SHOP</button><button data-tab="missions">🏆 ミッション</button><button data-tab="news">📢 お知らせ</button>
+</nav>
+<section id="play" class="page active">
+<div class="panel"><h2>マシン選択</h2><div class="machine-select">
+<button class="active" data-machine="basic">BASIC<br>5 COINS</button><button data-machine="candy">CANDY<br>10 COINS</button><button data-machine="night">NIGHT<br>20 COINS</button>
+</div>
+<div class="machine"><div class="rail"></div><div class="claw" id="claw"><div class="cable"></div><div class="head"></div><div class="prong l"></div><div class="prong m"></div><div class="prong r"></div></div><div class="prize-area" id="prizeArea"></div><div class="chute">獲得口</div></div>
+<div class="controls"><button id="left">◀ LEFT</button><button class="primary" id="drop">▼ DROP</button><button id="right">RIGHT ▶</button></div>
+<div class="status" id="status">左右に動かして景品を狙おう！</div><p class="notice">ボタン長押しで移動。景品の真上でDROP！</p></div>
+<div class="panel"><h2>プレイ情報</h2><div class="row"><div>プレイ回数：<b id="plays">0</b></div><div>獲得数：<b id="wins">0</b></div></div></div>
+</section>
+<section id="collection" class="page"><div class="panel"><h2>📚 コレクション図鑑</h2><div class="grid" id="collectionGrid"></div></div></section>
+<section id="create" class="page"><div class="panel"><h2>✨ オリジナル景品作成</h2><p class="notice">画像と名前を登録して景品にしよう！作成費用は1個500コイン。</p><label>景品名</label><input id="customName" maxlength="24" placeholder="景品の名前"><label>画像</label><input id="customImage" type="file" accept="image/*"><label>レア度</label><select id="customRarity"><option>N</option><option>R</option><option>SR</option><option>SSR</option><option>UR</option></select><button class="primary" id="createBtn">500コインで作成</button></div></section>
+<section id="shop" class="page"><div class="panel"><h2>🛒 SHOP</h2><p class="notice">デイリーボーナスは1日1回、30コイン！</p><button class="primary" id="daily">🎁 30コイン受け取る</button><p class="notice">この版では実際の課金・購入はありません。</p></div></section>
+<section id="missions" class="page"><div class="panel"><h2>🏆 ミッション</h2><p>プレイする：<b id="missionPlay">0</b> / 1</p><p>景品を獲得する：<b id="missionWin">0</b> / 1</p><p class="notice">ミッション報酬は今後追加予定！</p></div></section>
+<section id="news" class="page"><div class="panel"><h2>📢 開発者からのお知らせ</h2><div id="newsContent" class="notice">現在お知らせはありません。</div></div></section>
 </main>
-
 <footer>CLAW MASTER © S.T.GAMES</footer>
-
 <script>
-const $ = id => document.getElementById(id);
-
-const defaultPrizes = [
-  {id:"p1",name:"ピンクベア",emoji:"🧸",rarity:"N"},
-  {id:"p2",name:"ブルーうさぎ",emoji:"🐰",rarity:"N"},
-  {id:"p3",name:"ひよこ",emoji:"🐥",rarity:"N"},
-  {id:"p4",name:"ねこ",emoji:"🐱",rarity:"R"},
-  {id:"p5",name:"いぬ",emoji:"🐶",rarity:"R"},
-  {id:"p6",name:"パンダ",emoji:"🐼",rarity:"R"},
-  {id:"p7",name:"ドラゴン",emoji:"🐉",rarity:"SR"},
-  {id:"p8",name:"ユニコーン",emoji:"🦄",rarity:"SR"},
-  {id:"p9",name:"きらきらスター",emoji:"⭐",rarity:"SR"},
-  {id:"p10",name:"宇宙ねこ",emoji:"🐈",rarity:"SSR"},
-  {id:"p11",name:"レインボーくま",emoji:"🌈",rarity:"SSR"},
-  {id:"p12",name:"伝説のたまご",emoji:"🥚",rarity:"UR"},
-  {id:"p13",name:"スライム",emoji:"🟢",rarity:"N"},
-  {id:"p14",name:"メロンソーダ",emoji:"🍈",rarity:"R"},
-  {id:"p15",name:"流れ星",emoji:"🌠",rarity:"UR"}
-];
-
-let saved = {};
-try { saved = JSON.parse(localStorage.getItem("clawMasterSave") || "{}"); } catch(e) {}
-
-let coins = Number(saved.coins ?? 100);
-let gems = Number(saved.gems ?? 0);
-let plays = Number(saved.plays ?? 0);
-let wins = Number(saved.wins ?? 0);
-let collection = Array.isArray(saved.collection) ? saved.collection : [];
-let customPrizes = Array.isArray(saved.customPrizes) ? saved.customPrizes : [];
-let machineType = "basic";
-let clawX = 50;
-let busy = false;
-let audioOn = true;
-
-const costs = {basic:5,candy:10,night:20};
-const multipliers = {basic:1,candy:1.4,night:2};
-let prizesOnMachine = [];
-
-function save(){
-  try {
-    localStorage.setItem("clawMasterSave",JSON.stringify({
-      coins,gems,plays,wins,collection,customPrizes
-    }));
-  } catch(e) {
-    setStatus("保存容量がいっぱいかも！画像を減らしてみてね");
-  }
-}
-function updateWallet(){
-  $("coins").textContent="🪙 "+coins;
-  $("gems").textContent="💎 "+gems;
-  $("plays").textContent=plays;
-  $("wins").textContent=wins;
-  $("missionPlay").textContent=Math.min(plays,1)+" / 1";
-  $("missionWin").textContent=Math.min(wins,1)+" / 1";
-}
-function setStatus(t){$("status").textContent=t}
-function allPrizes(){return [...defaultPrizes,...customPrizes]}
-
+const KEY="clawMasterSave",RATE="clawMasterRates",NEWS="clawMasterNews";
+const $=id=>document.getElementById(id);
+const defaults=[
+["p1","ピンクベア","🧸","N"],["p2","ブルーうさぎ","🐰","N"],["p3","ひよこ","🐥","N"],
+["p4","ねこ","🐱","R"],["p5","いぬ","🐶","R"],["p6","パンダ","🐼","R"],
+["p7","ドラゴン","🐉","SR"],["p8","ユニコーン","🦄","SR"],["p9","きらきらスター","⭐","SR"],
+["p10","宇宙ねこ","🐈","SSR"],["p11","レインボーくま","🌈","SSR"],["p12","伝説のたまご","🥚","UR"],
+["p13","スライム","🟢","N"],["p14","メロンソーダ","🍈","R"],["p15","流れ星","🌠","UR"]
+].map(([id,name,emoji,rarity])=>({id,name,emoji,rarity}));
+function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}}
+let data=read(KEY,{});data.coins=Number(data.coins??100);data.gems=Number(data.gems??0);data.plays=Number(data.plays??0);data.wins=Number(data.wins??0);data.collection=Array.isArray(data.collection)?data.collection:[];data.customPrizes=Array.isArray(data.customPrizes)?data.customPrizes:[];
+let machine="basic",x=50,busy=false,slots=[];
+const costs={basic:5,candy:10,night:20};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){say("保存容量が足りないかも。画像を小さくしてね。")}}
+function update(){ $("coinDisplay").textContent="🪙 "+data.coins.toLocaleString();$("gemDisplay").textContent="💎 "+data.gems.toLocaleString();$("plays").textContent=data.plays;$("wins").textContent=data.wins;$("missionPlay").textContent=Math.min(1,data.plays);$("missionWin").textContent=Math.min(1,data.wins); }
+function say(t){$("status").textContent=t}
+function allPrizes(){return defaults.concat(data.customPrizes)}
 function renderMachine(){
-  const area=$("prizeArea");
-  area.innerHTML="";
-  const pool=allPrizes();
-  prizesOnMachine=[];
-  for(let i=0;i<5;i++){
-    const p=pool[Math.floor(Math.random()*pool.length)];
-    const instance={...p,instanceId:"slot-"+i};
-    prizesOnMachine.push(instance);
-    const el=document.createElement("div");
-    el.className="prize";
-    el.dataset.slot=i;
-    if(p.image){
-      const img=document.createElement("img");
-      img.src=p.image;img.alt=p.name;
-      img.style.cssText="width:100%;height:68px;object-fit:contain";
-      el.appendChild(img);
-    }else{
-      const emoji=document.createElement("span");
-      emoji.textContent=p.emoji || "🎁";
-      el.appendChild(emoji);
-    }
-    const small=document.createElement("small");
-    small.textContent=p.rarity+" · "+p.name;
-    el.appendChild(small);
-    area.appendChild(el);
-  }
+ const area=$("prizeArea");area.innerHTML="";slots=[];
+ const pool=allPrizes();
+ for(let i=0;i<5;i++){
+  const p=pool[Math.floor(Math.random()*pool.length)];slots.push(p);
+  const el=document.createElement("div");el.className="prize";
+  if(p.image){const img=document.createElement("img");img.src=p.image;img.alt=p.name;el.appendChild(img)}
+  else{const emoji=document.createElement("span");emoji.className="emoji";emoji.textContent=p.emoji||"🎁";el.appendChild(emoji)}
+  const small=document.createElement("small");small.textContent=p.rarity+" · "+p.name;el.appendChild(small);area.appendChild(el);
+ }
 }
-function moveClaw(x){
-  if(busy)return;
-  clawX=Math.max(8,Math.min(92,x));
-  $("claw").style.left=clawX+"%";
-}
-function moveBy(amount){moveClaw(clawX+amount)}
-function holdButton(button,amount){
-  let interval=null;
-  const start=()=>{if(interval)return;moveBy(amount);interval=setInterval(()=>moveBy(amount),100)};
-  const stop=()=>{clearInterval(interval);interval=null};
-  button.addEventListener("pointerdown",e=>{e.preventDefault();start()});
-  ["pointerup","pointerleave","pointercancel"].forEach(ev=>button.addEventListener(ev,stop));
-}
-holdButton($("leftBtn"),-4);
-holdButton($("rightBtn"),4);
-
-function playSound(freq=500,duration=.09){
-  if(!audioOn)return;
-  try{
-    const ctx=new (window.AudioContext||window.webkitAudioContext)();
-    const osc=ctx.createOscillator(),gain=ctx.createGain();
-    osc.frequency.value=freq;osc.type="sine";
-    gain.gain.setValueAtTime(.07,ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);
-    osc.connect(gain);gain.connect(ctx.destination);
-    osc.start();osc.stop(ctx.currentTime+duration);
-    osc.onended=()=>ctx.close();
-  }catch(e){}
-}
-function rarityReward(r){
-  return ({N:3,R:6,SR:12,SSR:25,UR:60})[r]||3;
-}
-function choosePrizeIndex(){
-  // クレーンの位置に最も近い景品スロットを選ぶ
-  const positions=[14,32,50,68,86];
-  let best=0,dist=Infinity;
-  positions.forEach((pos,i)=>{
-    const d=Math.abs(pos-clawX);
-    if(d<dist){dist=d;best=i}
-  });
-  return best;
-}
+function move(v){if(!busy){x=Math.max(9,Math.min(91,x+v));$("claw").style.left=x+"%"}}
+function hold(id,v){let timer=null;const b=$(id);const start=e=>{e.preventDefault();if(timer)return;move(v);timer=setInterval(()=>move(v),100)};const stop=()=>{clearInterval(timer);timer=null};b.addEventListener("pointerdown",start);["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,stop))}
+hold("left",-4);hold("right",4);
+function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+function beep(freq=500){try{const c=new (AudioContext||webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;g.gain.value=.04;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.12);o.onended=()=>c.close()}catch(e){}}
+function getRates(){return {...{basic:48,candy:58,night:68},...read(RATE,{})}}
+function slotIndex(){const positions=[14,32,50,68,86];return positions.reduce((best,p,i)=>Math.abs(p-x)<Math.abs(positions[best]-x)?i:best,0)}
 async function drop(){
-  if(busy)return;
-  if(coins<costs[machineType]){
-    setStatus("コインが足りないよ！");
-    return;
-  }
-  coins-=costs[machineType];
-  plays++;
-  updateWallet();save();
-  busy=true;
-  $("dropBtn").disabled=true;
-  const claw=$("claw");
-  const index=choosePrizeIndex();
-  const prize=prizesOnMachine[index];
-  const prizeEl=$("prizeArea").children[index];
-
-  // このスロットに表示されている景品そのものを掴む
-  prizeEl.classList.add("selected");
-  claw.classList.add("closed");
-  setStatus("クレーン下降中...");
-  playSound(420,.12);
-
-  await wait(650);
-  claw.style.top="205px";
-  await wait(550);
-  setStatus("景品をキャッチ！");
-  playSound(700,.15);
-  await wait(350);
-  claw.style.top="30px";
-  await wait(650);
-
-  const successChance={basic:.48,candy:.58,night:.68}[machineType];
-  const success=Math.random()<successChance;
-
-  if(success){
-    prizeEl.classList.remove("selected");
-    prizeEl.classList.add("captured");
-    await wait(550);
-    collection.push({
-      id:prize.id,
-      name:prize.name,
-      rarity:prize.rarity,
-      emoji:prize.emoji,
-      image:prize.image||null,
-      gotAt:Date.now()
-    });
-    wins++;
-    const reward=Math.round(rarityReward(prize.rarity)*multipliers[machineType]);
-    coins+=reward;
-    setStatus("🎉 "+prize.name+" GET！ +"+reward+"コイン");
-    playSound(950,.2);
-    updateCollection();
-    await wait(450);
-    renderMachine();
-  }else{
-    prizeEl.classList.remove("selected");
-    setStatus("おしい！もう一回チャレンジ！");
-    playSound(180,.2);
-  }
-  claw.classList.remove("closed");
-  claw.style.top="30px";
-  busy=false;
-  $("dropBtn").disabled=false;
-  updateWallet();save();
+ if(busy)return;if(data.coins<costs[machine]){say("コインが足りないよ！");return}
+ busy=true;$("drop").disabled=true;data.coins-=costs[machine];data.plays++;save();update();
+ const i=slotIndex(),p=slots[i],el=$("prizeArea").children[i],claw=$("claw");
+ el.classList.add("selected");claw.classList.add("closed");say("クレーン下降中...");beep(400);
+ await wait(600);claw.style.top="195px";await wait(600);say("景品をキャッチ！");beep(700);
+ await wait(300);claw.style.top="29px";await wait(650);
+ const rate=getRates()[machine]??48,success=Math.random()<rate/100;
+ if(success){
+  el.classList.remove("selected");el.classList.add("captured");await wait(500);
+  data.collection.push({id:p.id,name:p.name,rarity:p.rarity,emoji:p.emoji,image:p.image||null,gotAt:Date.now()});
+  data.wins++;const reward=Math.round(({N:3,R:6,SR:12,SSR:25,UR:60}[p.rarity]||3)*({basic:1,candy:1.4,night:2}[machine]));
+  data.coins+=reward;say("🎉 "+p.name+" GET！ +"+reward+"コイン");beep(950);renderCollection();await wait(450);renderMachine();
+ }else{el.classList.remove("selected");say("おしい！もう一回チャレンジ！");beep(180)}
+ claw.classList.remove("closed");claw.style.top="29px";busy=false;$("drop").disabled=false;save();update();
 }
-function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
-$("dropBtn").addEventListener("click",drop);
-
-document.querySelectorAll("[data-machine]").forEach(btn=>{
-  btn.addEventListener("click",()=>{
-    if(busy)return;
-    machineType=btn.dataset.machine;
-    document.querySelectorAll("[data-machine]").forEach(b=>b.classList.toggle("active",b===btn));
-    $("machineName").textContent=machineType.toUpperCase();
-    setStatus(machineType.toUpperCase()+" マシンに変更！");
-  });
-});
-
-document.querySelectorAll("[data-tab]").forEach(btn=>{
-  btn.addEventListener("click",()=>{
-    document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b===btn));
-    document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===btn.dataset.tab));
-  });
-});
-
-function updateCollection(){
-  const grid=$("collectionGrid");
-  grid.innerHTML="";
-  if(!collection.length){
-    grid.innerHTML='<p class="notice">まだ景品がないよ。プレイしてゲットしよう！</p>';
-    return;
-  }
-  collection.forEach(p=>{
-    const el=document.createElement("div");el.className="item";
-    if(p.image){
-      const img=document.createElement("img");img.src=p.image;img.alt=p.name;el.appendChild(img);
-    }else{
-      const emoji=document.createElement("div");emoji.className="emoji";emoji.textContent=p.emoji||"🎁";el.appendChild(emoji);
-    }
-    const name=document.createElement("strong");name.textContent=p.name;el.appendChild(name);
-    const rarity=document.createElement("small");rarity.textContent=p.rarity;el.appendChild(rarity);
-    grid.appendChild(el);
-  });
+$("drop").onclick=drop;
+document.querySelectorAll("[data-machine]").forEach(b=>b.onclick=()=>{if(busy)return;machine=b.dataset.machine;document.querySelectorAll("[data-machine]").forEach(x=>x.classList.toggle("active",x===b));say(machine.toUpperCase()+" マシンに変更！")});
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.tab));if(b.dataset.tab==="news")renderNews()});
+function renderCollection(){
+ const g=$("collectionGrid");g.innerHTML="";
+ if(!data.collection.length){g.textContent="まだ景品がないよ。プレイしてゲットしよう！";return}
+ data.collection.forEach(p=>{const el=document.createElement("div");el.className="item";if(p.image){const img=document.createElement("img");img.src=p.image;el.appendChild(img)}else{const em=document.createElement("div");em.className="emoji";em.textContent=p.emoji||"🎁";el.appendChild(em)}const n=document.createElement("strong");n.textContent=p.name;const r=document.createElement("small");r.textContent=p.rarity;el.append(n,r);g.appendChild(el)});
 }
-$("createBtn").addEventListener("click",()=>{
-  const name=$("customName").value.trim();
-  const file=$("customImage").files[0];
-  const rarity=$("customRarity").value;
-  if(!name||!file){alert("名前と画像を入力してね！");return}
-  if(!file.type.startsWith("image/")){alert("画像ファイルを選んでね！");return}
-  if(coins<500){alert("500コイン必要だよ！");return}
-
-  const reader=new FileReader();
-  reader.onload=()=>{
-    const img=new Image();
-    img.onload=()=>{
-      const canvas=document.createElement("canvas");
-      const max=500;
-      const scale=Math.min(1,max/Math.max(img.width,img.height));
-      canvas.width=Math.round(img.width*scale);
-      canvas.height=Math.round(img.height*scale);
-      canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
-      const data=canvas.toDataURL("image/jpeg",.78);
-      const item={
-        id:"custom-"+Date.now(),
-        name,rarity,image:data,emoji:"🎁"
-      };
-      coins-=500;
-      customPrizes.push(item);
-      save();updateWallet();
-      $("customName").value="";
-      $("customImage").value="";
-      alert("オリジナル景品を作成したよ！");
-      renderMachine();
-    };
-    img.onerror=()=>alert("画像を読み込めなかったよ");
-    img.src=reader.result;
-  };
-  reader.readAsDataURL(file);
-});
-
-$("dailyBtn").addEventListener("click",()=>{
-  const today=new Date().toDateString();
-  if(localStorage.getItem("clawDaily")==today){
-    alert("今日のボーナスは受け取り済みだよ！");
-    return;
-  }
-  localStorage.setItem("clawDaily",today);
-  coins+=30;updateWallet();save();
-  alert("🎁 30コインGET！");
-});
-
-function boot(){
-  updateWallet();
-  updateCollection();
-  renderMachine();
-  const standalone=window.navigator.standalone===true ||
-    window.matchMedia("(display-mode: standalone)").matches;
-  if(!standalone){
-    $("installGate").style.display="grid";
-  }
+function renderNews(){
+ const list=read(NEWS,[]);const root=$("newsContent");root.innerHTML="";
+ if(!list.length){root.textContent="現在お知らせはありません。";return}
+ list.forEach(n=>{const div=document.createElement("div");div.style.cssText="padding:10px 0;border-bottom:1px solid #ffffff22";const h=document.createElement("b");h.textContent=n.title;const p=document.createElement("p");p.textContent=n.body;const d=document.createElement("small");d.textContent=n.date||"";div.append(h,p,d);root.appendChild(div)});
 }
-boot();
-
-if("serviceWorker" in navigator){
-  window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
-  });
+$("createBtn").onclick=()=>{
+ const name=$("customName").value.trim(),file=$("customImage").files[0],rarity=$("customRarity").value;
+ if(!name||!file){alert("名前と画像を入力してね！");return}
+ if(!file.type.startsWith("image/")){alert("画像ファイルを選んでね");return}
+ if(data.coins<500){alert("500コイン必要だよ！");return}
+ const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas"),s=Math.min(1,450/Math.max(img.width,img.height));c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);const item={id:"custom-"+Date.now(),name,rarity,image:c.toDataURL("image/jpeg",.75),emoji:"🎁"};data.coins-=500;data.customPrizes.push(item);save();update();renderMachine();$("customName").value="";$("customImage").value="";alert("オリジナル景品を作成したよ！")};img.onerror=()=>alert("画像を読み込めなかったよ");img.src=reader.result};reader.readAsDataURL(file);
+};
+$("daily").onclick=()=>{const today=new Date().toDateString();if(localStorage.getItem("clawDaily")==today){alert("今日のボーナスは受け取り済み！");return}localStorage.setItem("clawDaily",today);data.coins+=30;save();update();alert("30コインGET！")};
+function init(){
+ update();renderCollection();renderMachine();renderNews();
+ const standalone=window.navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches;
+ if(!standalone)$("installGate").style.display="grid";
 }
+init();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
 </script>
-</body>
-</html>
+</body></html>
