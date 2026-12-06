@@ -96,7 +96,7 @@ label{font-size:12px;color:#b9cbe5}.row{display:flex;gap:8px}.row>*{flex:1}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://jrrnhrdxogiudlkdzwia.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY="PASTE_YOUR_SB_PUBLISHABLE_KEY_HERE";
+const SUPABASE_PUBLISHABLE_KEY="https://jrrnhrdxogiudlkdzwia.supabase.co/rest/v1/";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const NEWS="clawMasterNews";
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}}
