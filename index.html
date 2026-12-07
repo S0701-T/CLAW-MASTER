@@ -221,6 +221,49 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
 @media(max-width:700px){.home-menu{grid-template-columns:repeat(2,minmax(0,1fr))}.home-hero{min-height:260px}.orb-one{right:-35px;top:20%;width:170px;height:170px}.home-stats{gap:7px}.home-stat{padding:12px 9px}.tabs{overflow-x:auto}.tabs button{flex:0 0 auto}}
 @media(max-width:430px){.home-title{font-size:44px}.home-hero{padding:24px 20px}.home-stat small{font-size:8px}.home-stat b{font-size:18px}.home-menu-card{min-height:130px;padding:14px}}
 
+
+/* V5.3 · DEPTH-AXIS PERSPECTIVE CRANE */
+.machine{
+ perspective:1100px;
+ transform-style:preserve-3d;
+ background:
+  linear-gradient(180deg,#152e4d 0%,#1d4262 45%,#101c32 100%);
+}
+.machine:before{z-index:6}
+.machine:after{z-index:5;pointer-events:none}
+.machine .rail{z-index:4}
+.machine .claw{z-index:4;transform:translateX(-50%) translateZ(35px);transform-origin:top center}
+.machine .prize-area{
+ display:block;
+ left:7%;right:7%;bottom:42px;height:66%;
+ border:0;background:none;transform-style:preserve-3d;
+}
+.machine .prize-area:before{
+ content:"";position:absolute;inset:8% 0 0;
+ background:linear-gradient(180deg,#8fc9ed0a,#06132699);
+ border:1px solid #c9eaff22;border-radius:12px;
+ transform:rotateX(5deg);transform-origin:bottom;
+}
+.machine .prize{
+ position:absolute;bottom:8%;
+ left:1%;
+ width:17%;height:clamp(68px,10vw,112px);
+ transform-origin:center bottom;
+}
+.machine .prize.selected{z-index:3}
+.machine .prize.captured{transform:translateY(180px) scale(.25);opacity:0}
+.machine .chute{z-index:7}
+.axis-label{font-size:10px;letter-spacing:.16em;text-align:center;color:#b9dcf4;margin:12px 0 7px;font-weight:800}
+.crane-controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;touch-action:none}
+.crane-controls button{min-width:0!important;padding:12px 5px;font-size:10px;white-space:nowrap;touch-action:none;user-select:none;-webkit-user-select:none}
+.crane-controls #drop{font-size:12px}
+.position-readout{display:flex;justify-content:center;gap:18px;margin-top:8px;color:#b9eaff;font-size:10px;font-weight:800;letter-spacing:.12em}
+@media(max-width:430px){
+ .crane-controls{gap:5px}
+ .crane-controls button{padding:12px 2px;font-size:9px}
+ .machine .prize{height:70px}
+}
+
 </style>
 </head>
 
@@ -291,13 +334,17 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
 <div class="prize-area" id="prizeArea"></div>
 <div class="chute">獲得口</div>
 </div>
-<div class="controls">
-<button id="left">◀ LEFT</button>
+<div class="axis-label">X AXIS · 左右 / Y AXIS · 奥行き</div>
+<div class="controls crane-controls">
+<button id="left" aria-label="左へ">◀ LEFT</button>
+<button id="back" aria-label="奥へ">▲ BACK</button>
 <button class="primary" id="drop">▼ DROP</button>
-<button id="right">RIGHT ▶</button>
+<button id="front" aria-label="手前へ">▼ FRONT</button>
+<button id="right" aria-label="右へ">RIGHT ▶</button>
 </div>
-<div class="status" id="status">左右に動かして景品を狙おう！</div>
-<p class="notice">ボタン長押しで移動。景品の真上でDROP！</p>
+<div class="position-readout"><span id="xReadout">X 50</span><span id="yReadout">Y 50</span></div>
+<div class="status" id="status">左右と奥行きを操作して景品を狙おう！</div>
+<p class="notice">方向ボタンを長押しして位置を調整。狙いを定めたらDROP！</p>
 </div>
 <div class="panel">
 <h2>プレイ情報</h2>
@@ -376,7 +423,15 @@ const defaults=[
 ["p13","スライム","🟢","N"],["p14","メロンソーダ","🍈","R"],["p15","流れ星","🌠","UR"]
 ].map(([id,name,emoji,rarity])=>({id,name,emoji,rarity}));
 
-let user=null,data=null,machine="basic",x=50,busy=false,slots=[];
+let user=null,data=null,machine="basic",x=50,y=50,busy=false,slots=[];
+const slotDepths=[25,72,43,88,34];
+function updatePosition(){
+ const claw=$("claw");
+ claw.style.left=x+"%";
+ claw.style.top=(63+y*.48)+"px";
+ $("xReadout").textContent="X "+Math.round(x);
+ $("yReadout").textContent="Y "+Math.round(y);
+}
 const costs={basic:5,candy:10,night:20};
 
 function authMessage(t){$("authError").textContent=t}
@@ -487,6 +542,9 @@ function renderMachine(){
   slots.push(p);
   const el=document.createElement("div");
   el.className="prize";
+  el.style.left=(i*18+1)+"%";
+  el.style.bottom=(8+slotDepths[i]*.34)+"%";
+  el.style.transform="translateZ("+(slotDepths[i]*.45)+"px) scale("+(0.78+slotDepths[i]*.002)+")";
   if(p.image){
    const img=document.createElement("img");
    img.src=p.image;img.alt=p.name;el.appendChild(img);
@@ -498,29 +556,32 @@ function renderMachine(){
   small.textContent=p.rarity+" · "+p.name;
   el.appendChild(small);area.appendChild(el);
  }
+ updatePosition();
 }
 
-function move(v){
- if(!busy){
-  x=Math.max(9,Math.min(91,x+v));
-  $("claw").style.left=x+"%";
- }
+function move(axis,v){
+ if(busy)return;
+ if(axis==="x")x=Math.max(8,Math.min(92,x+v));
+ if(axis==="y")y=Math.max(8,Math.min(92,y+v));
+ updatePosition();
 }
 
-function hold(id,v){
+function hold(id,axis,v){
  let timer=null;
  const b=$(id);
  const start=e=>{
   e.preventDefault();
-  if(timer)return;
-  move(v);
-  timer=setInterval(()=>move(v),100);
+  if(timer||busy)return;
+  try{b.setPointerCapture(e.pointerId)}catch(_){}
+  move(axis,v);
+  timer=setInterval(()=>move(axis,v),90);
  };
  const stop=()=>{clearInterval(timer);timer=null};
  b.addEventListener("pointerdown",start);
- ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,stop));
+ ["pointerup","pointerleave","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,stop));
 }
-hold("left",-4);hold("right",4);
+hold("left","x",-3.5);hold("right","x",3.5);
+hold("back","y",-3.5);hold("front","y",3.5);
 
 function wait(ms){return new Promise(r=>setTimeout(r,ms))}
 
@@ -537,7 +598,15 @@ function beep(freq=500){
 
 function slotIndex(){
  const positions=[14,32,50,68,86];
- return positions.reduce((best,p,i)=>Math.abs(p-x)<Math.abs(positions[best]-x)?i:best,0);
+ return positions.reduce((best,p,i)=>{
+  const dx=(p-x)/1.15;
+  const dy=(slotDepths[i]-y);
+  const score=dx*dx+dy*dy;
+  const bestDx=(positions[best]-x)/1.15;
+  const bestDy=slotDepths[best]-y;
+  const bestScore=bestDx*bestDx+bestDy*bestDy;
+  return score<bestScore?i:best;
+ },0);
 }
 
 async function drop(){
@@ -563,17 +632,17 @@ async function drop(){
   }
 
   const positions=[14,32,50,68,86];
-  x=positions[idx];claw.style.left=x+"%";
+  x=positions[idx];y=slotDepths[idx];updatePosition();
   const el=area.children[idx];
   el.classList.add("selected");
   claw.classList.add("closed");
 
   say("クレーン下降中...");
   beep(400);await wait(600);
-  claw.style.top="195px";await wait(600);
+  claw.style.top="260px";await wait(600);
   say("景品をキャッチ！");
   beep(700);await wait(300);
-  claw.style.top="29px";await wait(650);
+  updatePosition();await wait(650);
 
   if(r.success&&r.prize){
    el.classList.remove("selected");
@@ -589,7 +658,7 @@ async function drop(){
   say(e.message||"通信エラー。ログイン状態を確認してね。");
  }finally{
   claw.classList.remove("closed");
-  claw.style.top="29px";
+  updatePosition();
   busy=false;$("drop").disabled=false;update();
  }
 }
