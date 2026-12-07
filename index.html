@@ -595,8 +595,8 @@ async function renderMachine(){
 
 function move(axis,v){
  if(busy)return;
- if(axis==="x")x=Math.max(motion.minX,Math.min(motion.maxX,x+v));
- if(axis==="y")y=Math.max(motion.minY,Math.min(motion.maxY,y+v));
+ if(axis==="x")x=Math.max(motion.minX,Math.min(motion.maxX,x+v*motion.step));
+ if(axis==="y")y=Math.max(motion.minY,Math.min(motion.maxY,y+v*motion.step));
  updatePosition();
 }
 
