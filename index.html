@@ -606,17 +606,20 @@ function beep(freq=500){
  }catch(e){}
 }
 
+function slotCenterPercent(i){
+ const machineEl=document.querySelector(".machine");
+ const prize=$("prizeArea").children[i];
+ if(!machineEl||!prize)return [14,32,50,68,86][i];
+ const machineRect=machineEl.getBoundingClientRect();
+ const prizeRect=prize.getBoundingClientRect();
+ const center=prizeRect.left+prizeRect.width/2;
+ return ((center-machineRect.left-machineEl.clientLeft)/machineEl.clientWidth)*100;
+}
+
 function slotIndex(){
- const positions=[14,32,50,68,86];
- return positions.reduce((best,p,i)=>{
-  const dx=(p-x)/1.15;
-  const dy=(slotDepths[i]-y);
-  const score=dx*dx+dy*dy;
-  const bestDx=(positions[best]-x)/1.15;
-  const bestDy=slotDepths[best]-y;
-  const bestScore=bestDx*bestDx+bestDy*bestDy;
-  return score<bestScore?i:best;
- },0);
+ const centers=slots.map((_,i)=>slotCenterPercent(i));
+ return centers.reduce((best,p,i)=>
+  Math.abs(p-x)<Math.abs(centers[best]-x)?i:best,0);
 }
 
 async function drop(){
@@ -640,8 +643,8 @@ async function drop(){
   data.collection=Array.isArray(r.collection)?r.collection:[];
   update();renderCollection();
 
-  const positions=[14,32,50,68,86];
-  x=positions[idx];y=slotDepths[idx];updatePosition();
+  // Move the claw to the measured visual center of the selected prize.
+  x=slotCenterPercent(idx);updatePosition();
   const el=area.children[idx];
   el.classList.add("selected");
   claw.classList.add("closed");
