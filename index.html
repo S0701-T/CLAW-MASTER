@@ -533,30 +533,40 @@ function renderPrize(el,p){
  el.appendChild(sm);
 }
 
-function renderMachine(){
+function renderMachineSlots(){
  const area=$("prizeArea");
- area.innerHTML="";slots=[];
- const pool=allPrizes();
- for(let i=0;i<5;i++){
-  const p=pool[Math.floor(Math.random()*pool.length)];
-  slots.push(p);
+ area.innerHTML="";
+ slots.forEach((p,i)=>{
   const el=document.createElement("div");
   el.className="prize";
   el.style.left=(i*18+1)+"%";
   el.style.bottom=(8+slotDepths[i]*.34)+"%";
   el.style.transform="translateZ("+(slotDepths[i]*.45)+"px) scale("+(0.78+slotDepths[i]*.002)+")";
-  if(p.image){
-   const img=document.createElement("img");
-   img.src=p.image;img.alt=p.name;el.appendChild(img);
-  }else{
-   const emoji=document.createElement("span");
-   emoji.className="emoji";emoji.textContent=p.emoji||"🎁";el.appendChild(emoji);
-  }
-  const small=document.createElement("small");
-  small.textContent=p.rarity+" · "+p.name;
-  el.appendChild(small);area.appendChild(el);
- }
+  renderPrize(el,p);
+  area.appendChild(el);
+ });
  updatePosition();
+}
+
+async function renderMachine(){
+ const requestedMachine=machine;
+ const area=$("prizeArea");
+ area.innerHTML="";
+ say("景品を読み込み中...");
+ try{
+  const {data:r,error}=await sb.rpc("get_machine_slots",{p_machine:requestedMachine});
+  if(error)throw error;
+  if(requestedMachine!==machine)return;
+  if(!Array.isArray(r)||r.length!==5)throw new Error("景品配置を読み込めなかったよ");
+  slots=r;
+  renderMachineSlots();
+  say("景品を狙ってみよう！");
+ }catch(e){
+  if(requestedMachine!==machine)return;
+  slots=[];
+  area.innerHTML='<div class="empty">景品を読み込めませんでした。再読み込みしてね。</div>';
+  say(e.message||"景品を読み込めませんでした");
+ }
 }
 
 function move(axis,v){
@@ -611,27 +621,24 @@ function slotIndex(){
 
 async function drop(){
  if(busy||!data)return;
+ if(slots.length!==5){
+  say("景品を読み込めていないよ。少し待って再読み込みしてね。");
+  return;
+ }
  busy=true;$("drop").disabled=true;
  const claw=$("claw"),area=$("prizeArea");
 
  try{
-  say("サーバーでプレイを確認中...");
-  const {data:r,error}=await sb.rpc("play_game",{p_machine:machine});
+  // Lock the selected slot before the request so the target cannot change mid-play.
+  const idx=slotIndex();
+  say("サーバーで狙った景品を確認中...");
+  const {data:r,error}=await sb.rpc("play_game",{p_machine:machine,p_slot:idx});
   if(error)throw error;
 
   data.coins=+r.coins;data.gems=+r.gems;
   data.plays=+r.plays;data.wins=+r.wins;
   data.collection=Array.isArray(r.collection)?r.collection:[];
   update();renderCollection();
-
-  // Keep the claw at the position the player actually targeted.
-  // The server result decides the prize, but must never redirect the claw
-  // to another slot that happens to contain the same prize.
-  let idx=slotIndex();
-  if(r.success&&r.prize){
-   slots[idx]=r.prize;
-   renderPrize(area.children[idx],r.prize);
-  }
 
   const positions=[14,32,50,68,86];
   x=positions[idx];y=slotDepths[idx];updatePosition();
@@ -650,9 +657,17 @@ async function drop(){
    el.classList.remove("selected");
    el.classList.add("captured");
    say("🎉 "+r.prize.name+" GET！ +"+r.reward+"コイン");
-   beep(950);await wait(500);renderMachine();
+   beep(950);await wait(500);
+   if(Array.isArray(r.slots)&&r.slots.length===5){
+    slots=r.slots;
+    renderMachineSlots();
+   }
   }else{
    el.classList.remove("selected");
+   if(Array.isArray(r.slots)&&r.slots.length===5){
+    slots=r.slots;
+    renderMachineSlots();
+   }
    say("おしい！もう一回チャレンジ！");
    beep(180);
   }
@@ -671,7 +686,7 @@ document.querySelectorAll("[data-machine]").forEach(b=>b.onclick=()=>{
  if(busy)return;
  machine=b.dataset.machine;
  document.querySelectorAll("[data-machine]").forEach(x=>x.classList.toggle("active",x===b));
- say(machine.toUpperCase()+" マシンに変更！");
+  renderMachine();
 });
 
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
