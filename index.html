@@ -75,6 +75,30 @@ footer{text-align:center;color:#7183a3;font-size:10px;padding:20px}
 .auth-error{color:#ff9ba9;font-size:12px;min-height:20px;line-height:1.5}
 #accountBar{font-size:11px;color:#b8cbe6}
 @media(max-width:430px){.grid{grid-template-columns:repeat(2,1fr)}.machine{height:350px}}
+
+/* LIQUID GLASS UI */
+:root{--bg:#070b18;--panel:rgba(255,255,255,.075);--line:rgba(210,230,255,.2);--cyan:#9beaff;--pink:#e3b7ff;--gold:#ffe7a6}
+body{background:radial-gradient(ellipse at 15% 0%,rgba(65,139,214,.32),transparent 42%),radial-gradient(ellipse at 90% 25%,rgba(154,105,226,.22),transparent 38%),linear-gradient(145deg,#050814,#10172b 55%,#090d1b);background-attachment:fixed}
+header{background:rgba(8,13,27,.58);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.15);box-shadow:0 8px 30px #0003}
+.logo{color:#d7f6ff;text-shadow:0 0 18px #74dfff88}
+button{background:linear-gradient(145deg,rgba(255,255,255,.19),rgba(255,255,255,.055));border:1px solid rgba(225,240,255,.27);border-top-color:rgba(255,255,255,.48);border-radius:15px;box-shadow:inset 0 1px 0 #ffffff22,0 7px 18px #0003;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:transform .18s,border-color .18s,background .18s}
+button:active{transform:scale(.97)}
+button.primary{background:linear-gradient(130deg,rgba(77,205,244,.62),rgba(149,105,237,.68));border:1px solid #c7f3ff66;box-shadow:inset 0 1px 0 #ffffff66,0 8px 24px #5ba8ff33}
+.tabs{padding:7px 2px 14px}
+.tabs button{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.13)}
+.tabs button.active{background:rgba(130,218,255,.15);border-color:rgba(160,232,255,.65);color:#d8f6ff;box-shadow:0 0 22px #7adfff22,inset 0 1px 0 #ffffff33}
+.panel{background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.045));border:1px solid rgba(220,239,255,.2);border-top-color:rgba(255,255,255,.36);border-radius:23px;box-shadow:0 18px 45px #0004,inset 0 1px 0 #ffffff18;backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%)}
+.machine{border:1px solid rgba(220,240,255,.5);border-radius:22px;background:linear-gradient(180deg,rgba(91,143,203,.25),rgba(18,31,59,.66)),radial-gradient(ellipse at 50% 0%,#8edfff33,transparent 65%);box-shadow:inset 0 1px 0 #ffffff55,inset 0 -20px 35px #0005,0 12px 30px #0004}
+.rail{background:linear-gradient(90deg,#91dfff,#fff,#a9c9ff);box-shadow:0 0 16px #a4e8ff}
+.prize{background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(156,192,255,.48));border:1px solid #ffffffbb;box-shadow:inset 0 1px 0 #fff,0 9px 17px #0005}
+.prize.selected{outline:2px solid #fff1b8;box-shadow:0 0 22px #ffe8a6aa}
+.item,.stat{background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.045));border:1px solid rgba(225,240,255,.16);border-radius:17px;box-shadow:inset 0 1px 0 #ffffff1c,0 8px 20px #0002;backdrop-filter:blur(14px)}
+input,select,textarea{background:rgba(5,12,27,.42);border:1px solid rgba(210,235,255,.24);border-radius:13px;box-shadow:inset 0 2px 9px #0003;color:#fff}
+input:focus,select:focus,textarea:focus{outline:1px solid #9beaff;box-shadow:0 0 0 3px #9beaff22}
+.auth-card{background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.055));border:1px solid #d4f4ff55;border-radius:28px;box-shadow:0 25px 70px #0008,inset 0 1px 0 #ffffff44;backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px)}
+.auth-card h1{color:#d9f8ff;text-shadow:0 0 18px #8de7ff77}
+.notice,.muted{color:#c0d0e8}
+
 </style>
 </head>
 
