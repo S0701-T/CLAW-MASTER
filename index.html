@@ -180,9 +180,9 @@ footer{letter-spacing:.16em;padding:30px 12px}
  height:145px;
  filter:drop-shadow(0 6px 7px #000b) drop-shadow(0 0 7px #53cfff55);
 }
-.claw .cable{
- width:9px;
- height:48px;
+ .claw .cable{
+ width:9px!important;
+ height:48px!important;
  border:1px solid #d8f4ff;
  border-radius:0 0 5px 5px;
  background:repeating-linear-gradient(180deg,#263c5b 0 4px,#c8e5ff 5px 7px,#526c91 8px 10px);
@@ -198,9 +198,22 @@ footer{letter-spacing:.16em;padding:30px 12px}
  background:linear-gradient(145deg,#f8fcff 0%,#a9c4e7 20%,#526b98 48%,#dcecff 72%,#7189b0 100%);
  box-shadow:inset 0 3px 5px #fff,inset 0 -6px 9px #243c66,0 4px 8px #0009,0 0 11px #6fe4ff66;
 }
-.claw .head:before{
- content:"CLAW\\A MASTER";
- white-space:pre;
+ .claw .head:before{
+ content:"";
+ position:absolute;
+ inset:8px 10px;
+ border:2px solid #7eeaff;
+ border-radius:11px;
+ background:linear-gradient(145deg,#152b4b,#071326);
+ color:#e8fbff;
+ font-size:9px;
+ line-height:1.1;
+ font-weight:1000;
+ letter-spacing:1px;
+ text-shadow:0 0 7px #5de7ff;
+ box-shadow:inset 0 0 9px #39cfff55,0 0 7px #3bdcff88;
+}
+.claw .head span{
  position:absolute;
  inset:8px 10px;
  display:grid;
@@ -211,7 +224,7 @@ footer{letter-spacing:.16em;padding:30px 12px}
  background:linear-gradient(145deg,#152b4b,#071326);
  color:#e8fbff;
  font-size:9px;
- line-height:1.1;
+ line-height:1.05;
  font-weight:1000;
  letter-spacing:1px;
  text-shadow:0 0 7px #5de7ff;
@@ -411,7 +424,7 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
 <div class="machine">
 <div class="rail"></div>
 <div class="claw" id="claw">
-<div class="cable"></div><div class="head"></div>
+<div class="cable"></div><div class="head"><span>CLAW<br>MASTER</span></div>
 <div class="prong l"></div><div class="prong m"></div><div class="prong r"></div>
 </div>
 <div class="prize-area" id="prizeArea"></div>
@@ -510,6 +523,7 @@ let user=null,data=null,machine="basic",x=50,y=50,busy=false,slots=[];
 const slotDepths=[25,72,43,88,34];
 const DEFAULT_MOTION={minX:8,maxX:92,minY:8,maxY:92,initialX:50,initialY:50,step:0.8,interval:30,moveMs:55,clawWidth:72,cableLength:57,prongOpen:25,prongClosed:5,dropMs:650};
 let motion={...DEFAULT_MOTION};
+let homePositioning=false,homePositionTimer=null;
 function chuteGeometry(prizeWidth=76,prizeHeight=90){
  const machineEl=document.querySelector(".machine");
  const chute=$("play")?.querySelector(".chute");
@@ -534,7 +548,7 @@ function homePosition(){
  const g=chuteGeometry();
  return g?{x:g.x,y:g.y}:{x:50,y:motion.maxY};
 }
-function updatePosition(transitionMs=motion.moveMs){
+function updatePosition(transitionMs=homePositioning?1500:motion.moveMs){
  const claw=$("claw");
  const machineEl=document.querySelector(".machine");
  const chute=$("play")?.querySelector(".chute");
@@ -861,9 +875,15 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    const home=homePosition();
    x=home.x;y=home.y;
-   // Ease the first move into the home position instead of snapping there.
-   updatePosition(900);
-   setTimeout(()=>updatePosition(motion.moveMs),950);
+   // Keep the slow home transition active while asynchronous prize rendering
+   // may call updatePosition() again and otherwise overwrite its duration.
+   homePositioning=true;
+   clearTimeout(homePositionTimer);
+   updatePosition(1500);
+   homePositionTimer=setTimeout(()=>{
+    homePositioning=false;
+    updatePosition(motion.moveMs);
+   },1600);
   }));
  }
 });
