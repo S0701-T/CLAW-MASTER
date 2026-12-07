@@ -264,6 +264,14 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
  .machine .prize{height:70px}
 }
 
+
+/* ADMIN-CONTROLLED CLAW MOTION */
+.claw{width:var(--claw-width,72px);transition:left var(--move-ms,55ms) linear,top var(--drop-ms,650ms) ease-in-out}
+.cable{height:var(--cable-length,57px)}
+.prong.l{transform:rotate(var(--prong-open,25deg))}
+.prong.r{transform:rotate(calc(-1 * var(--prong-open,25deg)))}
+.claw.closed .prong.l{transform:rotate(var(--prong-closed,5deg))}
+.claw.closed .prong.r{transform:rotate(calc(-1 * var(--prong-closed,5deg)))}
 </style>
 </head>
 
@@ -425,14 +433,30 @@ const defaults=[
 
 let user=null,data=null,machine="basic",x=50,y=50,busy=false,slots=[];
 const slotDepths=[25,72,43,88,34];
+const DEFAULT_MOTION={minX:8,maxX:92,minY:8,maxY:92,initialX:50,initialY:50,step:0.8,interval:30,moveMs:55,clawWidth:72,cableLength:57,prongOpen:25,prongClosed:5,dropMs:650};
+let motion={...DEFAULT_MOTION};
 function updatePosition(){
  const claw=$("claw");
+ claw.style.setProperty("--move-ms",motion.moveMs+"ms");
+ claw.style.setProperty("--drop-ms",motion.dropMs+"ms");
+ claw.style.setProperty("--claw-width",motion.clawWidth+"px");
+ claw.style.setProperty("--cable-length",motion.cableLength+"px");
+ claw.style.setProperty("--prong-open",motion.prongOpen+"deg");
+ claw.style.setProperty("--prong-closed",motion.prongClosed+"deg");
  claw.style.left=x+"%";
  claw.style.top=(63+y*.48)+"px";
  $("xReadout").textContent="X "+Math.round(x);
  $("yReadout").textContent="Y "+Math.round(y);
 }
 const costs={basic:5,candy:10,night:20};
+
+async function loadMotionSettings(){
+ try{
+  const {data,error}=await sb.rpc("get_claw_motion_settings");
+  if(error)throw error;
+  motion={...DEFAULT_MOTION,...(data||{})};
+ }catch(e){motion={...DEFAULT_MOTION};console.warn("クレーン設定を読み込めませんでした",e);}
+}
 
 function authMessage(t){$("authError").textContent=t}
 
@@ -571,8 +595,8 @@ async function renderMachine(){
 
 function move(axis,v){
  if(busy)return;
- if(axis==="x")x=Math.max(8,Math.min(92,x+v));
- if(axis==="y")y=Math.max(8,Math.min(92,y+v));
+ if(axis==="x")x=Math.max(motion.minX,Math.min(motion.maxX,x+v));
+ if(axis==="y")y=Math.max(motion.minY,Math.min(motion.maxY,y+v));
  updatePosition();
 }
 
@@ -584,14 +608,14 @@ function hold(id,axis,v){
   if(timer||busy)return;
   try{b.setPointerCapture(e.pointerId)}catch(_){}
   move(axis,v);
-  timer=setInterval(()=>move(axis,v),90);
+  timer=setInterval(()=>move(axis,v),motion.interval);
  };
  const stop=()=>{clearInterval(timer);timer=null};
  b.addEventListener("pointerdown",start);
  ["pointerup","pointerleave","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,stop));
 }
-hold("left","x",-3.5);hold("right","x",3.5);
-hold("back","y",-3.5);hold("front","y",3.5);
+hold("left","x",-1);hold("right","x",1);
+hold("back","y",-1);hold("front","y",1);
 
 function wait(ms){return new Promise(r=>setTimeout(r,ms))}
 
@@ -651,7 +675,7 @@ async function drop(){
 
   say("クレーン下降中...");
   beep(400);await wait(600);
-  claw.style.top="260px";await wait(600);
+  claw.style.top="260px";await wait(motion.dropMs);
   say("景品をキャッチ！");
   beep(700);await wait(300);
   updatePosition();await wait(650);
@@ -810,6 +834,8 @@ async function init(){
 
   if(r.session){
    user=r.session.user;
+   await loadMotionSettings();
+   x=motion.initialX;y=motion.initialY;updatePosition();
    await loadProfile();
    showGame();
   }else{
