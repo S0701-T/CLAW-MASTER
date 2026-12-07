@@ -791,7 +791,7 @@ async function drop(){
 
   say("クレーン下降中...");
   beep(400);await wait(450);
-  claw.style.setProperty("--move-ms",motion.dropMs+"ms");claw.style.top="260px";await wait(motion.dropMs);claw.style.setProperty("--move-ms",homePositioning?1500:motion.moveMs+"ms");
+  claw.style.setProperty("--move-ms",motion.dropMs+"ms");claw.style.top="260px";await wait(motion.dropMs);claw.style.setProperty("--move-ms",(homePositioning?1500:motion.moveMs)+"ms");
   claw.classList.add("closed");
   say("景品をキャッチ！");
   beep(700);await wait(350);
