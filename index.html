@@ -629,21 +629,22 @@ function renderCollection(){
  });
 }
 
-function renderNews(){
- const list=read(NEWS,[]);
- const root=$("newsContent");root.innerHTML="";
- if(!list.length){
-  root.textContent="現在お知らせはありません。";
-  return;
- }
- list.forEach(n=>{
-  const div=document.createElement("div");
-  div.style.cssText="padding:10px 0;border-bottom:1px solid #ffffff22";
-  const h=document.createElement("b");h.textContent=n.title;
-  const p=document.createElement("p");p.textContent=n.body;
-  const d=document.createElement("small");d.textContent=n.date||"";
-  div.append(h,p,d);root.appendChild(div);
- });
+async function renderNews(){
+ const root=$("newsContent"),home=$("homeNews");
+ root.innerHTML="";home.innerHTML="";
+ try{
+  const {data:items,error}=await sb.from("game_news").select("id,title,body,created_at").order("created_at",{ascending:false}).limit(20);
+  if(error)throw error;
+  if(!items||!items.length){root.textContent="現在お知らせはありません。";home.textContent="現在お知らせはありません。";return;}
+  items.forEach((n,index)=>{
+   const div=document.createElement("div");div.style.cssText="padding:10px 0;border-bottom:1px solid #ffffff22";
+   const title=document.createElement("b");title.textContent=n.title;
+   const body=document.createElement("p");body.textContent=n.body;
+   const date=document.createElement("small");date.textContent=new Date(n.created_at).toLocaleString("ja-JP");
+   div.append(title,body,date);root.appendChild(div);
+   if(index<3){const card=document.createElement("div");const t=document.createElement("b");t.textContent=n.title;const p=document.createElement("p");p.textContent=n.body;const d=document.createElement("small");d.textContent=date.textContent;card.append(t,p,d);home.appendChild(card);}
+  });
+ }catch(e){root.textContent="お知らせを読み込めませんでした。";home.textContent="お知らせを読み込めませんでした。";}
 }
 
 $("createBtn").onclick=async()=>{
