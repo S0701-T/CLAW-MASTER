@@ -245,10 +245,9 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
  transform:rotateX(5deg);transform-origin:bottom;
 }
 .machine .prize{
- position:absolute;bottom:calc(8% + var(--depth,50)*.34%);
- left:calc(var(--slot,0)*18% + 1%);
+ position:absolute;bottom:8%;
+ left:1%;
  width:17%;height:clamp(68px,10vw,112px);
- transform:translateZ(calc(var(--depth,50)*.45px)) scale(calc(.78 + var(--depth,50)*.002));
  transform-origin:center bottom;
 }
 .machine .prize.selected{z-index:3}
@@ -543,8 +542,9 @@ function renderMachine(){
   slots.push(p);
   const el=document.createElement("div");
   el.className="prize";
-  el.style.setProperty("--slot",i);
-  el.style.setProperty("--depth",slotDepths[i]);
+  el.style.left=(i*18+1)+"%";
+  el.style.bottom=(8+slotDepths[i]*.34)+"%";
+  el.style.transform="translateZ("+(slotDepths[i]*.45)+"px) scale("+(0.78+slotDepths[i]*.002)+")";
   if(p.image){
    const img=document.createElement("img");
    img.src=p.image;img.alt=p.name;el.appendChild(img);
