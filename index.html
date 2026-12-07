@@ -520,7 +520,7 @@ const defaults=[
 
 let user=null,data=null,machine="basic",x=50,y=50,busy=false,slots=[];
 const slotDepths=[25,72,43,88,34];
-const DEFAULT_MOTION={minX:8,maxX:92,minY:8,maxY:92,initialX:50,initialY:50,step:0.8,interval:30,moveMs:55,clawWidth:72,cableLength:57,prongOpen:25,prongClosed:5,dropMs:650};
+const DEFAULT_MOTION={minX:8,maxX:92,minY:8,maxY:92,initialX:50,initialY:50,step:0.8,interval:30,moveMs:55,clawWidth:72,cableLength:57,prongOpen:25,prongClosed:5,dropMs:650,carryHomeMs:4000};
 let motion={...DEFAULT_MOTION};
 let homePositioning=false,homePositionTimer=null;
 function chuteGeometry(prizeWidth=76,prizeHeight=90){
@@ -817,7 +817,7 @@ async function drop(){
    const moveTarget=chuteGeometry(er.width,er.height);
    // Carrying a prize back to the chute is a separate, deliberately slow motion.
    // Keep the claw and attached prize synchronized for the full four seconds.
-   const carryHomeMs=4000;
+   const carryHomeMs=Math.max(3000,Number(motion.carryHomeMs)||4000);
    const carryTransition="left "+carryHomeMs+"ms cubic-bezier(.18,.65,.25,1),top "+carryHomeMs+"ms cubic-bezier(.18,.65,.25,1)";
    claw.style.setProperty("transition",carryTransition,"important");
    carried.style.transition=carryTransition+",transform .25s ease";
