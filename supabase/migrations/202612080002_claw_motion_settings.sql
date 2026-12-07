@@ -20,5 +20,7 @@ begin
  return true;
 end;
 $$;
+revoke all on function public.get_claw_motion_settings() from public;
+revoke all on function public.admin_set_claw_motion_settings(jsonb) from public, anon;
 grant execute on function public.get_claw_motion_settings() to anon, authenticated;
 grant execute on function public.admin_set_claw_motion_settings(jsonb) to authenticated;
