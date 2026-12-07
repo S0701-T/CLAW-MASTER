@@ -624,11 +624,13 @@ async function drop(){
   data.collection=Array.isArray(r.collection)?r.collection:[];
   update();renderCollection();
 
+  // Keep the claw at the position the player actually targeted.
+  // The server result decides the prize, but must never redirect the claw
+  // to another slot that happens to contain the same prize.
   let idx=slotIndex();
   if(r.success&&r.prize){
-   const found=slots.findIndex(p=>p.id===r.prize.id);
-   if(found>=0)idx=found;
-   else{slots[idx]=r.prize;renderPrize(area.children[idx],r.prize)}
+   slots[idx]=r.prize;
+   renderPrize(area.children[idx],r.prize);
   }
 
   const positions=[14,32,50,68,86];
