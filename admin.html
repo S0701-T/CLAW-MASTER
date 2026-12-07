@@ -183,27 +183,47 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
 
 
 <section id="motion" class="page panel">
-<h2>🕹️ クレーン動作設定</h2>
-<p class="muted">全マシン共通。保存すると、すべてのプレイヤーのゲームに反映されるよ。</p>
-<div class="grid">
-<div><label>左端 X</label><input id="motionMinX" type="number" min="0" max="100" step="1"></div>
-<div><label>右端 X</label><input id="motionMaxX" type="number" min="0" max="100" step="1"></div>
-<div><label>奥端 Y</label><input id="motionMinY" type="number" min="0" max="100" step="1"></div>
-<div><label>手前 Y</label><input id="motionMaxY" type="number" min="0" max="100" step="1"></div>
-<div><label>初期位置 X</label><input id="motionInitialX" type="number" min="0" max="100" step="1"></div>
-<div><label>初期位置 Y</label><input id="motionInitialY" type="number" min="0" max="100" step="1"></div>
-<div><label>1回の移動量</label><input id="motionStep" type="number" min="0.1" max="5" step="0.1"></div>
-<div><label>移動間隔 (ms)</label><input id="motionInterval" type="number" min="10" max="150" step="5"></div>
-<div><label>移動アニメーション (ms)</label><input id="motionMoveMs" type="number" min="0" max="300" step="5"></div>
-<div><label>アーム幅 (px)</label><input id="motionClawWidth" type="number" min="40" max="120" step="1"></div>
-<div><label>ケーブル長さ (px)</label><input id="motionCableLength" type="number" min="25" max="110" step="1"></div>
-<div><label>アーム開き角度 (度)</label><input id="motionProngOpen" type="number" min="5" max="45" step="1"></div>
-<div><label>アーム閉じ角度 (度)</label><input id="motionProngClosed" type="number" min="0" max="20" step="1"></div>
-<div><label>下降・上昇時間 (ms)</label><input id="motionDropMs" type="number" min="200" max="2000" step="50"></div>
+<h2>🕹️ クレーン設定</h2>
+<p class="muted">まずは「景品を持って帰る時間」だけ設定すればOK！細かい調整は下から開けるよ。</p>
+
+<div class="stat" style="margin:14px 0">
+ <label for="motionCarryHomeSeconds">🎁 景品を持って帰る時間（秒）</label>
+ <input id="motionCarryHomeSeconds" type="number" min="3" max="10" step="0.5" value="4">
+ <div class="row" style="margin-top:4px">
+  <button type="button" onclick="setCarryHomePreset(3)">3秒</button>
+  <button type="button" onclick="setCarryHomePreset(4)">4秒</button>
+  <button type="button" onclick="setCarryHomePreset(5)">5秒</button>
+  <button type="button" onclick="setCarryHomePreset(6)">6秒</button>
+ </div>
+ <p class="muted">最低3秒。数字が大きいほど、景品をゆっくり運ぶよ。</p>
 </div>
-<button class="primary" onclick="saveMotionSettings()">クレーン設定を保存</button>
-<button onclick="loadMotionSettingsAdmin()">設定を再読み込み</button>
-<p class="muted">移動範囲は0〜100、初期位置は設定範囲内にする必要があるよ。</p>
+
+<details style="margin:16px 0">
+ <summary style="cursor:pointer;padding:14px;border:1px solid #d8efff33;border-radius:14px;background:#ffffff0b">⚙️ 詳細設定を開く</summary>
+ <p class="muted">移動範囲やアームの大きさなどを調整できるよ。分からない項目は変更しなくて大丈夫。</p>
+ <div class="grid">
+  <div><label>左端 X</label><input id="motionMinX" type="number" min="0" max="100" step="1"></div>
+  <div><label>右端 X</label><input id="motionMaxX" type="number" min="0" max="100" step="1"></div>
+  <div><label>奥端 Y</label><input id="motionMinY" type="number" min="0" max="100" step="1"></div>
+  <div><label>手前 Y</label><input id="motionMaxY" type="number" min="0" max="100" step="1"></div>
+  <div><label>初期位置 X</label><input id="motionInitialX" type="number" min="0" max="100" step="1"></div>
+  <div><label>初期位置 Y</label><input id="motionInitialY" type="number" min="0" max="100" step="1"></div>
+  <div><label>1回の移動量</label><input id="motionStep" type="number" min="0.1" max="5" step="0.1"></div>
+  <div><label>移動間隔 (ms)</label><input id="motionInterval" type="number" min="10" max="150" step="5"></div>
+  <div><label>移動アニメーション (ms)</label><input id="motionMoveMs" type="number" min="0" max="300" step="5"></div>
+  <div><label>アーム幅 (px)</label><input id="motionClawWidth" type="number" min="40" max="120" step="1"></div>
+  <div><label>ケーブル長さ (px)</label><input id="motionCableLength" type="number" min="25" max="110" step="1"></div>
+  <div><label>アーム開き角度 (度)</label><input id="motionProngOpen" type="number" min="5" max="45" step="1"></div>
+  <div><label>アーム閉じ角度 (度)</label><input id="motionProngClosed" type="number" min="0" max="20" step="1"></div>
+  <div><label>下降・上昇時間 (ms)</label><input id="motionDropMs" type="number" min="200" max="2000" step="50"></div>
+ </div>
+</details>
+
+<div class="row">
+ <button class="primary" onclick="saveMotionSettings()">💾 設定を保存</button>
+ <button onclick="loadMotionSettingsAdmin()">↻ 元の設定を読み込む</button>
+</div>
+<p class="muted">保存すると、すべてのプレイヤーのゲームに反映されるよ。</p>
 </section>
 
 <section id="news" class="page">
@@ -480,17 +500,20 @@ async function adjust(currency,direction){
 }
 
 
+function setCarryHomePreset(seconds){$("motionCarryHomeSeconds").value=seconds;}
+
 async function loadMotionSettingsAdmin(){
  const {data,error}=await sb.rpc("get_claw_motion_settings");
  if(error){msg("クレーン設定取得エラー："+error.message);return}
  const v=data||{};
- const fallback={minX:8,maxX:92,minY:8,maxY:92,initialX:50,initialY:50,step:0.8,interval:30,moveMs:55,clawWidth:72,cableLength:57,prongOpen:25,prongClosed:5,dropMs:650};
+ const fallback={minX:8,maxX:92,minY:8,maxY:92,initialX:50,initialY:50,step:0.8,interval:30,moveMs:55,clawWidth:72,cableLength:57,prongOpen:25,prongClosed:5,dropMs:650,carryHomeMs:4000};
  const fields={motionMinX:"minX",motionMaxX:"maxX",motionMinY:"minY",motionMaxY:"maxY",motionInitialX:"initialX",motionInitialY:"initialY",motionStep:"step",motionInterval:"interval",motionMoveMs:"moveMs",motionClawWidth:"clawWidth",motionCableLength:"cableLength",motionProngOpen:"prongOpen",motionProngClosed:"prongClosed",motionDropMs:"dropMs"};
  Object.entries(fields).forEach(([id,key])=>$(id).value=v[key]??fallback[key]);
+ $("motionCarryHomeSeconds").value=((v.carryHomeMs??fallback.carryHomeMs)/1000);
 }
 async function saveMotionSettings(){
- const v={minX:Number($("motionMinX").value),maxX:Number($("motionMaxX").value),minY:Number($("motionMinY").value),maxY:Number($("motionMaxY").value),initialX:Number($("motionInitialX").value),initialY:Number($("motionInitialY").value),step:Number($("motionStep").value),interval:Number($("motionInterval").value),moveMs:Number($("motionMoveMs").value),clawWidth:Number($("motionClawWidth").value),cableLength:Number($("motionCableLength").value),prongOpen:Number($("motionProngOpen").value),prongClosed:Number($("motionProngClosed").value),dropMs:Number($("motionDropMs").value)};
- const ranges={minX:[0,100],maxX:[0,100],minY:[0,100],maxY:[0,100],initialX:[0,100],initialY:[0,100],step:[0.1,5],interval:[10,150],moveMs:[0,300],clawWidth:[40,120],cableLength:[25,110],prongOpen:[5,45],prongClosed:[0,20],dropMs:[200,2000]};
+ const v={minX:Number($("motionMinX").value),maxX:Number($("motionMaxX").value),minY:Number($("motionMinY").value),maxY:Number($("motionMaxY").value),initialX:Number($("motionInitialX").value),initialY:Number($("motionInitialY").value),step:Number($("motionStep").value),interval:Number($("motionInterval").value),moveMs:Number($("motionMoveMs").value),clawWidth:Number($("motionClawWidth").value),cableLength:Number($("motionCableLength").value),prongOpen:Number($("motionProngOpen").value),prongClosed:Number($("motionProngClosed").value),dropMs:Number($("motionDropMs").value),carryHomeMs:Number($("motionCarryHomeSeconds").value)*1000};
+ const ranges={minX:[0,100],maxX:[0,100],minY:[0,100],maxY:[0,100],initialX:[0,100],initialY:[0,100],step:[0.1,5],interval:[10,150],moveMs:[0,300],clawWidth:[40,120],cableLength:[25,110],prongOpen:[5,45],prongClosed:[0,20],dropMs:[200,2000],carryHomeMs:[3000,10000]};
  for(const [key,range] of Object.entries(ranges)){if(!Number.isFinite(v[key])||v[key]<range[0]||v[key]>range[1]){msg("入力値を確認してね："+key);return}}
  if(v.minX>=v.maxX||v.minY>=v.maxY||v.initialX<v.minX||v.initialX>v.maxX||v.initialY<v.minY||v.initialY>v.maxY){msg("移動範囲と初期位置の組み合わせを確認してね。");return}
  try{const {error}=await sb.rpc("admin_set_claw_motion_settings",{p_settings:v});if(error)throw error;msg("クレーン設定を保存したよ！全マシン共通で反映されるよ。")}
