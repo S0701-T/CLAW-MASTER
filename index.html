@@ -549,17 +549,20 @@ function renderMachineSlots(){
 }
 
 async function renderMachine(){
+ const requestedMachine=machine;
  const area=$("prizeArea");
  area.innerHTML="";
  say("景品を読み込み中...");
  try{
-  const {data:r,error}=await sb.rpc("get_machine_slots",{p_machine:machine});
+  const {data:r,error}=await sb.rpc("get_machine_slots",{p_machine:requestedMachine});
   if(error)throw error;
+  if(requestedMachine!==machine)return;
   if(!Array.isArray(r)||r.length!==5)throw new Error("景品配置を読み込めなかったよ");
   slots=r;
   renderMachineSlots();
   say("景品を狙ってみよう！");
  }catch(e){
+  if(requestedMachine!==machine)return;
   slots=[];
   area.innerHTML='<div class="empty">景品を読み込めませんでした。再読み込みしてね。</div>';
   say(e.message||"景品を読み込めませんでした");
@@ -679,7 +682,7 @@ document.querySelectorAll("[data-machine]").forEach(b=>b.onclick=()=>{
  if(busy)return;
  machine=b.dataset.machine;
  document.querySelectorAll("[data-machine]").forEach(x=>x.classList.toggle("active",x===b));
- say(machine.toUpperCase()+" マシンに変更！");
+  renderMachine();
 });
 
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
