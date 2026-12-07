@@ -435,15 +435,29 @@ let user=null,data=null,machine="basic",x=50,y=50,busy=false,slots=[];
 const slotDepths=[25,72,43,88,34];
 const DEFAULT_MOTION={minX:8,maxX:92,minY:8,maxY:92,initialX:50,initialY:50,step:0.8,interval:30,moveMs:55,clawWidth:72,cableLength:57,prongOpen:25,prongClosed:5,dropMs:650};
 let motion={...DEFAULT_MOTION};
-function homePosition(){
+function chuteGeometry(prizeWidth=76,prizeHeight=90){
  const machineEl=document.querySelector(".machine");
  const chute=$("play")?.querySelector(".chute");
- if(!machineEl||!chute)return {x:50,y:motion.maxY};
- const mr=machineEl.getBoundingClientRect(),cr=chute.getBoundingClientRect();
+ const claw=$("claw");
+ if(!machineEl||!chute||!claw||!machineEl.clientWidth||!machineEl.clientHeight)return null;
+ const mr=machineEl.getBoundingClientRect();
+ const cr=chute.getBoundingClientRect();
+ const borderX=machineEl.clientLeft;
+ const borderY=machineEl.clientTop;
+ const centerX=cr.left+cr.width/2-mr.left-borderX;
+ const centerY=cr.top+cr.height/2-mr.top-borderY;
+ const maxClawTop=Math.max(63,machineEl.clientHeight-chute.offsetHeight-claw.offsetHeight-4);
  return {
-  x:Math.max(motion.minX,Math.min(motion.maxX,((cr.left+cr.width/2-mr.left-machineEl.clientLeft)/machineEl.clientWidth)*100)),
-  y:motion.maxY
+  x:Math.max(motion.minX,Math.min(motion.maxX,centerX/machineEl.clientWidth*100)),
+  y:motion.maxY,
+  clawTop:Math.max(63,Math.min(maxClawTop,cr.top-mr.top-borderY-claw.offsetHeight+14)),
+  prizeLeft:centerX-prizeWidth/2,
+  prizeTop:centerY-prizeHeight/2
  };
+}
+function homePosition(){
+ const g=chuteGeometry();
+ return g?{x:g.x,y:g.y}:{x:50,y:motion.maxY};
 }
 function updatePosition(){
  const claw=$("claw");
@@ -704,19 +718,19 @@ async function drop(){
    machineEl.appendChild(carried);
    el.style.visibility="hidden";
 
-   // Lift the prize, then carry it to the chute before opening the claw.
+   // Lift the prize, then align both claw and prize to the measured chute opening.
    claw.style.top="115px";
    carried.style.left=(x/100*machineEl.clientWidth-er.width/2)+"px";
-   carried.style.top="190px";
+   carried.style.top=Math.max(70,115+claw.offsetHeight-er.height*.55)+"px";
    await wait(500);
-   const home=homePosition();
-   x=home.x;y=home.y;updatePosition();
-   const carryLeft=x/100*machineEl.clientWidth-er.width/2;
-   carried.style.left=carryLeft+"px";
-   carried.style.top="190px";
+   const target=chuteGeometry(er.width,er.height);
+   if(!target)throw new Error("獲得口の位置を取得できなかったよ。PLAY画面を開き直してね。");
+   x=target.x;y=target.y;updatePosition();
+   const moveTarget=chuteGeometry(er.width,er.height);
+   carried.style.left=moveTarget.prizeLeft+"px";
+   carried.style.top=moveTarget.prizeTop+"px";
    await wait(Math.max(650,motion.moveMs+250));
-   claw.style.top="235px";
-   carried.style.top="295px";
+   claw.style.top=moveTarget.clawTop+"px";
    await wait(motion.dropMs);
    claw.classList.remove("closed");
    carried.style.transform="translateY(32px) scale(.72)";
@@ -763,9 +777,17 @@ document.querySelectorAll("[data-machine]").forEach(b=>b.onclick=()=>{
 });
 
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
+ const tab=b.dataset.tab;
  document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));
- document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.tab));
- if(b.dataset.tab==="news")renderNews();
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===tab));
+ if(tab==="news")renderNews();
+ if(tab==="play"){
+  // Wait until PLAY is visible before measuring its real layout on mobile and desktop.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   const home=homePosition();
+   x=home.x;y=home.y;updatePosition();
+  }));
+ }
 });
 
 function renderCollection(){
@@ -882,7 +904,8 @@ async function init(){
    user=r.session.user;
    await loadMotionSettings();
    showGame();
-   const home=homePosition();x=home.x;y=home.y;updatePosition();
+   // The app opens on HOME, so do not measure the hidden PLAY machine here.
+   x=50;y=motion.initialY??50;
    await loadProfile();
   }else{
    showAuth();
