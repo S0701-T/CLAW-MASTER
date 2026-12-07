@@ -873,16 +873,20 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
   // Wait until PLAY is visible before measuring its real layout on mobile and desktop.
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    const home=homePosition();
-   x=home.x;y=home.y;
-   // Keep the slow home transition active while asynchronous prize rendering
-   // may call updatePosition() again and otherwise overwrite its duration.
+   const claw=$("claw");
+   // Force a dedicated slow transition in the browser itself. This is
+   // intentionally independent of admin motion settings and normal controls.
    homePositioning=true;
    clearTimeout(homePositionTimer);
-   updatePosition(1500);
+   claw.style.setProperty("transition","left 4s cubic-bezier(.18,.65,.25,1), top 4s cubic-bezier(.18,.65,.25,1)","important");
+   void claw.offsetWidth;
+   x=home.x;y=home.y;
+   updatePosition(4000);
    homePositionTimer=setTimeout(()=>{
     homePositioning=false;
+    claw.style.removeProperty("transition");
     updatePosition(motion.moveMs);
-   },1600);
+   },4200);
   }));
  }
 });
