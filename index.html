@@ -813,11 +813,22 @@ async function drop(){
    await wait(500);
    const target=chuteGeometry(er.width,er.height);
    if(!target)throw new Error("獲得口の位置を取得できなかったよ。PLAY画面を開き直してね。");
-   x=target.x;y=target.y;updatePosition();
+   x=target.x;y=target.y;
    const moveTarget=chuteGeometry(er.width,er.height);
+   // Carrying a prize back to the chute is a separate, deliberately slow motion.
+   // Keep the claw and attached prize synchronized for the full four seconds.
+   const carryHomeMs=4000;
+   const carryTransition="left "+carryHomeMs+"ms cubic-bezier(.18,.65,.25,1),top "+carryHomeMs+"ms cubic-bezier(.18,.65,.25,1)";
+   claw.style.setProperty("transition",carryTransition,"important");
+   carried.style.transition=carryTransition+",transform .25s ease";
+   void claw.offsetWidth;
+   void carried.offsetWidth;
+   updatePosition(carryHomeMs);
    carried.style.left=moveTarget.prizeLeft+"px";
    carried.style.top=moveTarget.prizeTop+"px";
-   await wait(Math.max(650,motion.moveMs+250));
+   await wait(carryHomeMs+150);
+   claw.style.removeProperty("transition");
+   updatePosition(motion.moveMs);
    claw.style.top=moveTarget.clawTop+"px";
    await wait(motion.dropMs);
    claw.classList.remove("closed");
