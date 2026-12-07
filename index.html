@@ -542,8 +542,8 @@ function updatePosition(){
  claw.style.setProperty("--drop-ms",motion.dropMs+"ms");
  claw.style.setProperty("--claw-width",motion.clawWidth+"px");
  claw.style.setProperty("--cable-length",motion.cableLength+"px");
- claw.style.setProperty("--prong-open",motion.prongOpen+"deg");
- claw.style.setProperty("--prong-closed",motion.prongClosed+"deg");
+ claw.style.setProperty("--prong-open",Math.max(42,motion.prongOpen)+"deg");
+ claw.style.setProperty("--prong-closed",Math.max(12,motion.prongClosed)+"deg");
  claw.style.left=x+"%";
  const minY=motion.minY,maxY=motion.maxY;
  const maxTop=machineEl&&chute?Math.max(63,machineEl.clientHeight-chute.offsetHeight-claw.offsetHeight-4):107;
