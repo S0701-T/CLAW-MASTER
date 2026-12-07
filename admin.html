@@ -21,7 +21,8 @@ button:disabled{opacity:.5}
 .tabs{display:flex;gap:6px;overflow:auto;margin-bottom:14px}
 .tabs button{white-space:nowrap}
 .tabs button.active{outline:1px solid #00eaff;color:#00eaff}
-.page{display:none}.page.active{display:block}
+.page{display:none}
+.page.active{display:block}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
 .stat{background:#202d4b;padding:13px;border-radius:11px}
 .stat small{color:#a9bad5}
@@ -44,11 +45,12 @@ button:disabled{opacity:.5}
 <h1>CLAW MASTER</h1>
 <p>ADMINISTRATOR LOGIN</p>
 <p class="muted">管理者アカウントでゲームにログインしてから、このページを開いてね。</p>
-<button class="primary" onclick="checkAdmin()">管理者認証</button>
+<button class="primary" id="authButton" onclick="checkAdmin()">管理者認証</button>
 <div id="loginMessage" class="muted"></div>
 </section>
 
 <div id="dashboard">
+
 <div class="panel">
 <h1>ADMIN CONTROL</h1>
 <p class="muted">CLAW MASTER オンライン管理システム</p>
@@ -134,6 +136,7 @@ button:disabled{opacity:.5}
 <button class="danger" onclick="logout()">ログアウト</button>
 <div id="message"></div>
 </div>
+
 </div>
 </div>
 
@@ -149,23 +152,60 @@ const sb=window.supabase.createClient(
 
 let players=[];
 let selected=null;
+
 const $=id=>document.getElementById(id);
 
-function msg(t){$("message").textContent=t}
-function loginMsg(t){$("loginMessage").textContent=t}
+function msg(t){
+  $("message").textContent=t;
+}
+
+function loginMsg(t){
+  $("loginMessage").textContent=t;
+}
 
 async function checkAdmin(){
+  const button=$("authButton");
+  button.disabled=true;
   loginMsg("認証中...");
+
+  let stage="開始";
+
   try{
-    const {data:{session},error}=await sb.auth.getSession();
+    stage="Supabase接続確認";
+
+    const response=await fetch(
+      SUPABASE_URL+"/auth/v1/health",
+      {
+        method:"GET",
+        headers:{
+          apikey:SUPABASE_PUBLISHABLE_KEY
+        }
+      }
+    );
+
+    if(!response.ok){
+      throw new Error("接続エラー HTTP "+response.status);
+    }
+
+    stage="ログイン情報取得";
+
+    const {data,error}=await sb.auth.getSession();
+
     if(error)throw error;
+
+    const session=data.session;
+
     if(!session){
       loginMsg("先にゲーム本体でログインしてね。");
       return;
     }
 
+    stage="管理者権限確認";
+
     const {data:ok,error:e}=await sb.rpc("is_claw_admin");
+
     if(e)throw e;
+
     if(ok!==true){
       loginMsg("このアカウントには管理者権限がありません。");
       return;
@@ -173,18 +213,36 @@ async function checkAdmin(){
 
     $("login").style.display="none";
     $("dashboard").style.display="block";
-    $("adminInfo").textContent="認証済み："+session.user.id;
+
+    $("adminInfo").textContent=
+      "認証済み："+session.user.id;
+
     await loadAll();
+
   }catch(e){
-    loginMsg("認証エラー："+e.message);
+    loginMsg(
+      "認証エラー\n"+
+      "段階："+stage+
+      "\n種類："+(e.name||"不明")+
+      "\n内容："+(e.message||String(e))
+    );
+  }finally{
+    button.disabled=false;
   }
 }
 
 function openTab(id,button){
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".page").forEach(p=>{
+    p.classList.remove("active");
+  });
+
+  document.querySelectorAll(".tabs button").forEach(b=>{
+    b.classList.remove("active");
+  });
+
   $(id).classList.add("active");
   button.classList.add("active");
+
   if(id==="players")loadPlayers();
   if(id==="rates")loadRates();
   if(id==="news")loadNews();
@@ -193,32 +251,45 @@ function openTab(id,button){
 async function loadStats(){
   try{
     const {data,error}=await sb.rpc("admin_get_stats");
+
     if(error)throw error;
+
     $("sPlayers").textContent=Number(data.players).toLocaleString();
     $("sCoins").textContent=Number(data.coins).toLocaleString();
     $("sGems").textContent=Number(data.gems).toLocaleString();
     $("sPlays").textContent=Number(data.plays).toLocaleString();
     $("sWins").textContent=Number(data.wins).toLocaleString();
+
     msg("統計を更新したよ。");
-  }catch(e){msg("統計エラー："+e.message)}
+
+  }catch(e){
+    msg("統計エラー："+e.message);
+  }
 }
 
 async function loadPlayers(){
   $("playerList").textContent="読み込み中...";
+
   try{
     const {data,error}=await sb.rpc("admin_list_players");
+
     if(error)throw error;
+
     players=data||[];
     renderPlayers();
+
   }catch(e){
-    $("playerList").textContent="プレイヤー取得エラー："+e.message;
+    $("playerList").textContent=
+      "プレイヤー取得エラー："+e.message;
   }
 }
 
 function renderPlayers(){
   const q=$("search").value.trim().toLowerCase();
   const root=$("playerList");
+
   root.innerHTML="";
+
   const filtered=players.filter(p=>
     String(p.username||"").toLowerCase().includes(q)||
     String(p.player_id||"").toLowerCase().includes(q)
@@ -231,22 +302,39 @@ function renderPlayers(){
 
   filtered.forEach(p=>{
     const el=document.createElement("div");
-    el.className="player"+(selected?.id===p.id?" selected":"");
+
+    el.className="player"+
+      (selected?.id===p.id?" selected":"");
+
     const name=document.createElement("strong");
     name.textContent=p.username||"名前未設定";
+
     const detail=document.createElement("small");
-    detail.textContent="ID："+p.player_id+" / コイン："+Number(p.coins).toLocaleString()+" / ジェム："+Number(p.gems).toLocaleString();
+
+    detail.textContent=
+      "ID："+p.player_id+
+      " / コイン："+Number(p.coins).toLocaleString()+
+      " / ジェム："+Number(p.gems).toLocaleString();
+
     el.append(name,detail);
     el.onclick=()=>selectPlayer(p);
+
     root.appendChild(el);
   });
 }
 
 function selectPlayer(p){
   selected=p;
-  $("selectedPlayer").textContent=(p.username||"名前未設定")+" / "+p.player_id;
-  $("currentCoins").textContent=Number(p.coins).toLocaleString();
-  $("currentGems").textContent=Number(p.gems).toLocaleString();
+
+  $("selectedPlayer").textContent=
+    (p.username||"名前未設定")+" / "+p.player_id;
+
+  $("currentCoins").textContent=
+    Number(p.coins).toLocaleString();
+
+  $("currentGems").textContent=
+    Number(p.gems).toLocaleString();
+
   renderPlayers();
 }
 
@@ -255,7 +343,9 @@ async function adjust(currency,direction){
     msg("先にプレイヤーを選択してね。");
     return;
   }
+
   const n=Number($("amount").value);
+
   if(!Number.isSafeInteger(n)||n<1||n>1000000){
     msg("1〜1,000,000の整数を入力してね。");
     return;
@@ -263,35 +353,60 @@ async function adjust(currency,direction){
 
   const label=currency==="coins"?"コイン":"ジェム";
   const action=direction>0?"付与":"減少";
-  if(!confirm(selected.username+" に "+n+" "+label+"を"+action+"する？"))return;
+
+  if(!confirm(
+    selected.username+" に "+n+" "+label+"を"+action+"する？"
+  ))return;
 
   try{
-    const {data,error}=await sb.rpc("admin_adjust_currency",{
-      p_user_id:selected.id,
-      p_currency:currency,
-      p_amount:n*direction
-    });
+    const {data,error}=await sb.rpc(
+      "admin_adjust_currency",
+      {
+        p_user_id:selected.id,
+        p_currency:currency,
+        p_amount:n*direction
+      }
+    );
+
     if(error)throw error;
 
-    msg("成功！新しい"+label+"残高："+Number(data.balance).toLocaleString());
+    msg(
+      "成功！新しい"+label+"残高："+
+      Number(data.balance).toLocaleString()
+    );
+
     $("amount").value="";
+
     await loadPlayers();
+
     const updated=players.find(p=>p.id===selected.id);
+
     if(updated)selectPlayer(updated);
+
     await loadStats();
-  }catch(e){msg("通貨操作エラー："+e.message)}
+
+  }catch(e){
+    msg("通貨操作エラー："+e.message);
+  }
 }
 
 async function loadRates(){
   try{
-    const {data,error}=await sb.from("claw_settings")
+    const {data,error}=await sb
+      .from("claw_settings")
       .select("basic_rate,candy_rate,night_rate")
-      .eq("id",1).single();
+      .eq("id",1)
+      .single();
+
     if(error)throw error;
+
     $("basicRate").value=data.basic_rate;
     $("candyRate").value=data.candy_rate;
     $("nightRate").value=data.night_rate;
-  }catch(e){msg("確率取得エラー："+e.message)}
+
+  }catch(e){
+    msg("確率取得エラー："+e.message);
+  }
 }
 
 async function saveRates(){
@@ -299,64 +414,107 @@ async function saveRates(){
   const c=Number($("candyRate").value);
   const n=Number($("nightRate").value);
 
-  if([b,c,n].some(v=>!Number.isInteger(v)||v<0||v>100)){
+  if([b,c,n].some(v=>
+    !Number.isInteger(v)||v<0||v>100
+  )){
     msg("確率は0〜100の整数で入力してね。");
     return;
   }
 
   try{
-    const {error}=await sb.rpc("admin_set_rates",{
-      p_basic:b,p_candy:c,p_night:n
-    });
+    const {error}=await sb.rpc(
+      "admin_set_rates",
+      {
+        p_basic:b,
+        p_candy:c,
+        p_night:n
+      }
+    );
+
     if(error)throw error;
+
     msg("確率設定を保存したよ！");
-  }catch(e){msg("確率保存エラー："+e.message)}
+
+  }catch(e){
+    msg("確率保存エラー："+e.message);
+  }
 }
 
 async function publishNews(){
   const title=$("newsTitle").value.trim();
   const body=$("newsBody").value.trim();
-  if(!title||!body){msg("タイトルと本文を入力してね。");return}
+
+  if(!title||!body){
+    msg("タイトルと本文を入力してね。");
+    return;
+  }
 
   try{
-    const {error}=await sb.rpc("admin_publish_news",{
-      p_title:title,p_body:body
-    });
+    const {error}=await sb.rpc(
+      "admin_publish_news",
+      {
+        p_title:title,
+        p_body:body
+      }
+    );
+
     if(error)throw error;
+
     $("newsTitle").value="";
     $("newsBody").value="";
+
     msg("お知らせを投稿したよ！");
+
     await loadNews();
-  }catch(e){msg("投稿エラー："+e.message)}
+
+  }catch(e){
+    msg("投稿エラー："+e.message);
+  }
 }
 
 async function loadNews(){
   const root=$("newsList");
+
   root.textContent="読み込み中...";
+
   try{
-    const {data,error}=await sb.from("game_news")
+    const {data,error}=await sb
+      .from("game_news")
       .select("id,title,body,created_at")
       .order("created_at",{ascending:false});
+
     if(error)throw error;
+
     root.innerHTML="";
-    if(!data.length){root.textContent="お知らせはありません。";return}
+
+    if(!data.length){
+      root.textContent="お知らせはありません。";
+      return;
+    }
 
     data.forEach(item=>{
       const box=document.createElement("div");
       box.className="player";
+
       const title=document.createElement("strong");
       title.textContent=item.title;
+
       const body=document.createElement("p");
       body.textContent=item.body;
+
       const date=document.createElement("small");
-      date.textContent=new Date(item.created_at).toLocaleString("ja-JP");
+      date.textContent=
+        new Date(item.created_at).toLocaleString("ja-JP");
+
       const del=document.createElement("button");
       del.className="danger";
       del.textContent="削除";
       del.onclick=()=>deleteNews(item.id);
+
       box.append(title,body,date,del);
       root.appendChild(box);
     });
+
   }catch(e){
     root.textContent="お知らせ取得エラー："+e.message;
   }
@@ -364,16 +522,31 @@ async function loadNews(){
 
 async function deleteNews(id){
   if(!confirm("このお知らせを削除する？"))return;
+
   try{
-    const {error}=await sb.rpc("admin_delete_news",{p_id:id});
+    const {error}=await sb.rpc(
+      "admin_delete_news",
+      {p_id:id}
+    );
+
     if(error)throw error;
+
     msg("お知らせを削除したよ。");
+
     await loadNews();
-  }catch(e){msg("削除エラー："+e.message)}
+
+  }catch(e){
+    msg("削除エラー："+e.message);
+  }
 }
 
 async function loadAll(){
-  await Promise.all([loadStats(),loadPlayers(),loadRates(),loadNews()]);
+  await Promise.all([
+    loadStats(),
+    loadPlayers(),
+    loadRates(),
+    loadNews()
+  ]);
 }
 
 async function logout(){
