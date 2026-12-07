@@ -435,6 +435,16 @@ let user=null,data=null,machine="basic",x=50,y=50,busy=false,slots=[];
 const slotDepths=[25,72,43,88,34];
 const DEFAULT_MOTION={minX:8,maxX:92,minY:8,maxY:92,initialX:50,initialY:50,step:0.8,interval:30,moveMs:55,clawWidth:72,cableLength:57,prongOpen:25,prongClosed:5,dropMs:650};
 let motion={...DEFAULT_MOTION};
+function homePosition(){
+ const machineEl=document.querySelector(".machine");
+ const chute=$("play")?.querySelector(".chute");
+ if(!machineEl||!chute)return {x:50,y:motion.maxY};
+ const mr=machineEl.getBoundingClientRect(),cr=chute.getBoundingClientRect();
+ return {
+  x:Math.max(motion.minX,Math.min(motion.maxX,((cr.left+cr.width/2-mr.left-machineEl.clientLeft)/machineEl.clientWidth)*100)),
+  y:motion.maxY
+ };
+}
 function updatePosition(){
  const claw=$("claw");
  claw.style.setProperty("--move-ms",motion.moveMs+"ms");
@@ -667,24 +677,53 @@ async function drop(){
   data.collection=Array.isArray(r.collection)?r.collection:[];
   update();renderCollection();
 
-  // Move the claw to the measured visual center of the selected prize.
-  x=slotCenterPercent(idx);updatePosition();
   const el=area.children[idx];
   el.classList.add("selected");
-  claw.classList.add("closed");
+  x=slotCenterPercent(idx);updatePosition();
+  claw.classList.remove("closed");
 
   say("クレーン下降中...");
-  beep(400);await wait(600);
+  beep(400);await wait(450);
   claw.style.top="260px";await wait(motion.dropMs);
+  claw.classList.add("closed");
   say("景品をキャッチ！");
-  beep(700);await wait(300);
-  updatePosition();await wait(650);
+  beep(700);await wait(350);
 
   if(r.success&&r.prize){
+   // Visually attach a copy of the won prize to the claw while it travels.
+   const machineEl=document.querySelector(".machine");
+   const mr=machineEl.getBoundingClientRect(),er=el.getBoundingClientRect();
+   const carried=el.cloneNode(true);
+   carried.classList.remove("selected","captured");
+   carried.style.cssText="position:absolute;z-index:6;pointer-events:none;margin:0;width:"+er.width+"px;height:"+er.height+"px;left:"+(er.left-mr.left-machineEl.clientLeft)+"px;top:"+(er.top-mr.top-machineEl.clientTop)+"px;transition:left "+motion.moveMs+"ms ease,top "+motion.moveMs+"ms ease,transform .25s ease;transform:scale(.82)";
+   machineEl.appendChild(carried);
+   el.style.visibility="hidden";
+
+   // Lift the prize, then carry it to the chute before opening the claw.
+   claw.style.top="115px";
+   carried.style.left=(x/100*machineEl.clientWidth-er.width/2)+"px";
+   carried.style.top="190px";
+   await wait(500);
+   const home=homePosition();
+   x=home.x;y=home.y;updatePosition();
+   const carryLeft=x/100*machineEl.clientWidth-er.width/2;
+   carried.style.left=carryLeft+"px";
+   carried.style.top="190px";
+   await wait(Math.max(650,motion.moveMs+250));
+   claw.style.top="235px";
+   carried.style.top="295px";
+   await wait(motion.dropMs);
+   claw.classList.remove("closed");
+   carried.style.transform="translateY(32px) scale(.72)";
+   carried.style.opacity="0";
+   say("🎉 獲得口に景品をお届け！");
+   beep(950);await wait(450);
+   carried.remove();
+   el.style.visibility="";
    el.classList.remove("selected");
    el.classList.add("captured");
    say("🎉 "+r.prize.name+" GET！ +"+r.reward+"コイン");
-   beep(950);await wait(500);
+   await wait(350);
    if(Array.isArray(r.slots)&&r.slots.length===5){
     slots=r.slots;
     renderMachineSlots();
@@ -702,6 +741,8 @@ async function drop(){
   say(e.message||"通信エラー。ログイン状態を確認してね。");
  }finally{
   claw.classList.remove("closed");
+  const home=homePosition();
+  x=home.x;y=home.y;
   updatePosition();
   busy=false;$("drop").disabled=false;update();
  }
@@ -835,7 +876,7 @@ async function init(){
   if(r.session){
    user=r.session.user;
    await loadMotionSettings();
-   x=motion.initialX;y=motion.initialY;updatePosition();
+   const home=homePosition();x=home.x;y=home.y;updatePosition();
    await loadProfile();
    showGame();
   }else{
