@@ -174,48 +174,61 @@ footer{letter-spacing:.16em;padding:30px 12px}
 
 
 
-/* NEON MECHA CLAW ARM · compact balanced 3-prong revision */
-.claw{
+/* NEON MECHA CLAW ARM · clean compact construction */
+#claw{
  width:112px!important;
- height:145px;
+ height:145px!important;
+ transform:translateX(-50%) translateZ(35px);
+ transform-origin:top center;
  filter:drop-shadow(0 6px 7px #000b) drop-shadow(0 0 7px #53cfff55);
 }
- .claw .cable{
+#claw .cable{
+ display:block;
  width:9px!important;
  height:48px!important;
+ margin:0 auto;
  border:1px solid #d8f4ff;
  border-radius:0 0 5px 5px;
  background:repeating-linear-gradient(180deg,#263c5b 0 4px,#c8e5ff 5px 7px,#526c91 8px 10px);
  box-shadow:0 0 8px #4edbff88;
 }
-.claw .head{
+#claw .head{
  position:relative;
- width:92px;
- height:55px;
+ display:block;
+ width:92px!important;
+ height:55px!important;
  margin:0 auto;
  border:4px solid #e7f5ff;
  border-radius:19px 19px 23px 23px;
  background:linear-gradient(145deg,#f8fcff 0%,#a9c4e7 20%,#526b98 48%,#dcecff 72%,#7189b0 100%);
  box-shadow:inset 0 3px 5px #fff,inset 0 -6px 9px #243c66,0 4px 8px #0009,0 0 11px #6fe4ff66;
 }
-.claw .head span{
+#claw .head:before{
+ content:"";
  position:absolute;
  inset:8px 10px;
- display:grid;
- place-content:center;
- text-align:center;
  border:2px solid #7eeaff;
  border-radius:11px;
  background:linear-gradient(145deg,#152b4b,#071326);
+ box-shadow:inset 0 0 9px #39cfff55,0 0 7px #3bdcff88;
+}
+#claw .head span{
+ position:absolute;
+ z-index:1;
+ inset:8px 10px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
  color:#e8fbff;
  font-size:9px;
  line-height:1.05;
  font-weight:1000;
  letter-spacing:1px;
+ text-align:center;
  text-shadow:0 0 7px #5de7ff;
- box-shadow:inset 0 0 9px #39cfff55,0 0 7px #3bdcff88;
 }
-.claw .head:after{
+#claw .head:after{
  content:"";
  position:absolute;
  left:-7px;right:-7px;top:17px;height:15px;
@@ -223,28 +236,29 @@ footer{letter-spacing:.16em;padding:30px 12px}
  border-right:4px solid #48dfff;
  filter:drop-shadow(0 0 4px #28cfff);
 }
-.claw .prong{
+#claw .prong{
+ position:absolute;
  top:47px;
- width:13px;
- height:65px;
+ width:13px!important;
+ height:65px!important;
  border:2px solid #e6f5ff;
  border-radius:7px 7px 11px 11px;
  background:linear-gradient(90deg,#506b94 0%,#dcecff 28%,#fff 48%,#8da9d0 72%,#405b84 100%);
  box-shadow:inset 0 0 4px #fff,0 3px 5px #0009,0 0 6px #63dfff66;
  transform-origin:top center;
 }
-.claw .prong:after{
+#claw .prong:after{
  content:"";
  position:absolute;
  bottom:0;left:1px;right:1px;height:10px;
  background:linear-gradient(90deg,#354c70,#eaf7ff,#526b91);
  border-radius:2px 2px 8px 8px;
 }
-.claw .prong.l{left:18px;transform:rotate(var(--prong-open,42deg))}
-.claw .prong.m{left:48px;top:53px;width:14px;height:59px;transform:rotate(0)}
-.claw .prong.r{right:18px;transform:rotate(calc(-1 * var(--prong-open,42deg)))}
-.claw.closed .prong.l{transform:rotate(var(--prong-closed,12deg))}
-.claw.closed .prong.r{transform:rotate(calc(-1 * var(--prong-closed,12deg)))}
+#claw .prong.l{left:18px;transform:rotate(var(--prong-open,42deg))}
+#claw .prong.m{left:48px;top:53px;width:14px!important;height:59px!important;transform:rotate(0)}
+#claw .prong.r{right:18px;transform:rotate(calc(-1 * var(--prong-open,42deg)))}
+#claw.closed .prong.l{transform:rotate(var(--prong-closed,12deg))}
+#claw.closed .prong.r{transform:rotate(calc(-1 * var(--prong-closed,12deg)))}
 
 /* CLAW MASTER V5.0 FULL LIQUID GLASS */
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;background:radial-gradient(ellipse at 12% -8%,#7acbff30,transparent 36%),radial-gradient(ellipse at 90% 16%,#a98cff27,transparent 34%),linear-gradient(155deg,#070a13,#111827 54%,#080b13);background-attachment:fixed}
@@ -339,7 +353,7 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
 
 
 /* ADMIN-CONTROLLED CLAW MOTION */
-.claw{width:var(--claw-width,72px);transition:left var(--move-ms,55ms) linear,top var(--drop-ms,650ms) ease-in-out}
+.claw{width:var(--claw-width,72px);transition:left var(--move-ms,55ms) linear,top var(--move-ms,55ms) ease-in-out}
 .cable{height:var(--cable-length,57px)}
 .prong.l{transform:rotate(var(--prong-open,25deg))}
 .prong.r{transform:rotate(calc(-1 * var(--prong-open,25deg)))}
@@ -777,7 +791,7 @@ async function drop(){
 
   say("クレーン下降中...");
   beep(400);await wait(450);
-  claw.style.top="260px";await wait(motion.dropMs);
+  claw.style.setProperty("--move-ms",motion.dropMs+"ms");claw.style.top="260px";await wait(motion.dropMs);claw.style.setProperty("--move-ms",(homePositioning?1500:motion.moveMs)+"ms");
   claw.classList.add("closed");
   say("景品をキャッチ！");
   beep(700);await wait(350);
