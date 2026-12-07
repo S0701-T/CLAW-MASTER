@@ -4,309 +4,381 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CLAW MASTER | ADMIN</title>
+<meta name="theme-color" content="#080b1b">
+<title>CLAW MASTER ADMIN</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d19;color:#fff;font-family:Arial,sans-serif;padding:20px}
-h1{color:#48eaff;text-align:center}
-h2{color:#48eaff;font-size:19px}
-.panel{background:#141e31;border:1px solid #29415d;border-radius:15px;padding:17px;margin:15px auto;max-width:600px}
-input,textarea,select,button{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #40536d;background:#0b1424;color:white;font-size:15px}
-button{background:#087fa8;border:0;font-weight:bold;cursor:pointer}
-button.danger{background:#b83250}
-button.green{background:#16865b}
-.small{color:#a9bad0;font-size:12px}
-.stat{display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #34445b}
-#admin{display:none}
+body{margin:0;padding:16px;background:#080b1b;color:white;font-family:Arial,sans-serif}
+.wrap{max-width:850px;margin:20px auto}
+.panel{background:#131e39;border:1px solid #30466d;border-radius:16px;padding:17px;margin-bottom:14px}
+h1{color:#00eaff;letter-spacing:2px}
+h2{font-size:17px}
+input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;background:#080f22;color:white;border:1px solid #40577f;border-radius:9px}
+button{padding:11px 14px;border:0;border-radius:9px;background:#263c62;color:white;cursor:pointer;margin:3px}
+button.primary{background:linear-gradient(100deg,#007d9b,#6535ae)}
+button.danger{background:#852d48}
+button:disabled{opacity:.5}
+.tabs{display:flex;gap:6px;overflow:auto;margin-bottom:14px}
+.tabs button{white-space:nowrap}
+.tabs button.active{outline:1px solid #00eaff;color:#00eaff}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{background:#202d4b;padding:13px;border-radius:11px}
+.stat small{color:#a9bad5}
+.stat strong{display:block;font-size:23px;margin-top:6px}
+.muted{color:#a9bad5;font-size:12px;line-height:1.6}
+.player{background:#202d4b;border:1px solid #40577f;border-radius:11px;padding:12px;margin:8px 0;cursor:pointer}
+.player.selected{border-color:#00eaff}
+.player strong,.player small{display:block}
+.player small{color:#a9bad5;margin-top:5px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1}
+#dashboard{display:none}
+#message{padding:10px;color:#00eaff;white-space:pre-wrap}
 </style>
 </head>
 <body>
+<div class="wrap">
 
-<h1>⚙ CLAW MASTER ADMIN</h1>
+<section id="login" class="panel">
+<h1>CLAW MASTER</h1>
+<p>ADMINISTRATOR LOGIN</p>
+<p class="muted">管理者アカウントでゲームにログインしてから、このページを開いてね。</p>
+<button class="primary" onclick="checkAdmin()">管理者認証</button>
+<div id="loginMessage" class="muted"></div>
+</section>
 
-<div class="panel" id="login">
-<h2>管理者ログイン</h2>
-<input id="password" type="password" placeholder="管理者コード">
-<button onclick="login()">ログイン</button>
-<p id="loginMessage" class="small"></p>
+<div id="dashboard">
+<div class="panel">
+<h1>ADMIN CONTROL</h1>
+<p class="muted">CLAW MASTER オンライン管理システム</p>
+<div id="adminInfo" class="muted"></div>
 </div>
 
-<div id="admin">
+<nav class="tabs">
+<button class="active" onclick="openTab('stats',this)">📊 統計</button>
+<button onclick="openTab('players',this)">👥 プレイヤー</button>
+<button onclick="openTab('rates',this)">🎯 確率</button>
+<button onclick="openTab('news',this)">📢 お知らせ</button>
+</nav>
 
-<div class="panel">
-<h2>📊 ゲーム情報</h2>
-<div class="stat"><span>コイン</span><b id="coins">0</b></div>
-<div class="stat"><span>ジェム</span><b id="gems">0</b></div>
-<div class="stat"><span>プレイ回数</span><b id="plays">0</b></div>
-<div class="stat"><span>獲得回数</span><b id="wins">0</b></div>
-<button onclick="refresh()">更新</button>
+<section id="stats" class="page active panel">
+<h2>📊 全体統計</h2>
+<div class="grid">
+<div class="stat"><small>プレイヤー数</small><strong id="sPlayers">-</strong></div>
+<div class="stat"><small>総コイン</small><strong id="sCoins">-</strong></div>
+<div class="stat"><small>総ジェム</small><strong id="sGems">-</strong></div>
+<div class="stat"><small>総プレイ回数</small><strong id="sPlays">-</strong></div>
+<div class="stat"><small>総獲得数</small><strong id="sWins">-</strong></div>
 </div>
+<button class="primary" onclick="loadStats()">統計を更新</button>
+</section>
 
+<section id="players" class="page">
 <div class="panel">
-<h2>💰 コイン・ジェム管理</h2>
-<label>変更する数</label>
-<input id="amount" type="number" min="1" value="100">
-<button class="green" onclick="changeMoney('coins',1)">コインを追加</button>
-<button class="danger" onclick="changeMoney('coins',-1)">コインを減らす</button>
-<button class="green" onclick="changeMoney('gems',1)">ジェムを追加</button>
-<button class="danger" onclick="changeMoney('gems',-1)">ジェムを減らす</button>
-</div>
-
-<div class="panel">
-<h2>🧸 景品を追加</h2>
-<input id="prizeName" placeholder="景品の名前">
-<input id="prizeEmoji" placeholder="絵文字（例：🧸）">
-<select id="prizeRarity">
-<option value="N">N</option>
-<option value="R">R</option>
-<option value="SR">SR</option>
-<option value="SSR">SSR</option>
-<option value="UR">UR</option>
-</select>
-<label>景品画像（任意）</label>
-<input id="prizeImage" type="file" accept="image/*">
-<button class="green" onclick="addPrize()">景品を追加</button>
-<p class="small">※景品を追加しても、ゲーム側がカスタム景品表示に対応している必要があるよ。</p>
-<div id="prizeList"></div>
+<h2>👥 プレイヤー検索</h2>
+<input id="search" placeholder="ユーザー名・プレイヤーIDで検索" oninput="renderPlayers()">
+<div id="playerList" class="muted">読み込み中...</div>
 </div>
 
 <div class="panel">
-<h2>🎰 景品確率の設定</h2>
-<label>BASIC</label>
-<input id="rateBasic" type="number" min="0" max="100" value="100">
-<label>CANDY</label>
-<input id="rateCandy" type="number" min="0" max="100" value="100">
-<label>NIGHT</label>
-<input id="rateNight" type="number" min="0" max="100" value="100">
-<button onclick="saveRates()">確率設定を保存</button>
-<p class="small">※この値は設定データとして保存されるよ。ゲーム側がこの設定を読み込む処理を持っている必要があるよ。</p>
+<h2>選択中のプレイヤー</h2>
+<div id="selectedPlayer" class="muted">プレイヤーを選択してね</div>
+<div class="row">
+<div class="stat"><small>現在のコイン</small><strong id="currentCoins">-</strong></div>
+<div class="stat"><small>現在のジェム</small><strong id="currentGems">-</strong></div>
 </div>
+
+<h2>🪙 コイン・ジェム操作</h2>
+<label>数量</label>
+<input id="amount" type="number" min="1" step="1" placeholder="例：500">
+<div class="row">
+<button class="primary" onclick="adjust('coins',1)">コイン付与</button>
+<button class="danger" onclick="adjust('coins',-1)">コイン減少</button>
+</div>
+<div class="row">
+<button class="primary" onclick="adjust('gems',1)">ジェム付与</button>
+<button class="danger" onclick="adjust('gems',-1)">ジェム減少</button>
+</div>
+<p class="muted">付与・減少は選択したプレイヤーだけに反映されるよ。</p>
+</div>
+</section>
+
+<section id="rates" class="page panel">
+<h2>🎯 獲得成功率</h2>
+<label>BASIC (%)</label>
+<input id="basicRate" type="number" min="0" max="100">
+<label>CANDY (%)</label>
+<input id="candyRate" type="number" min="0" max="100">
+<label>NIGHT (%)</label>
+<input id="nightRate" type="number" min="0" max="100">
+<button class="primary" onclick="saveRates()">確率を保存</button>
+<p class="muted">Supabaseの設定値を変更するよ。ゲーム本体の抽選処理への反映は別途接続が必要だよ。</p>
+</section>
+
+<section id="news" class="page">
+<div class="panel">
+<h2>📢 お知らせ投稿</h2>
+<input id="newsTitle" maxlength="50" placeholder="タイトル">
+<textarea id="newsBody" maxlength="1000" rows="4" placeholder="お知らせ内容"></textarea>
+<button class="primary" onclick="publishNews()">全員向けに投稿</button>
+</div>
+<div class="panel">
+<h2>投稿済みお知らせ</h2>
+<div id="newsList" class="muted">読み込み中...</div>
+</div>
+</section>
 
 <div class="panel">
-<h2>📢 お知らせ管理</h2>
-<input id="newsTitle" placeholder="お知らせのタイトル">
-<textarea id="newsBody" placeholder="お知らせの内容" rows="4"></textarea>
-<button class="green" onclick="addNews()">お知らせを追加</button>
-<div id="newsList"></div>
+<button onclick="loadAll()">🔄 データ更新</button>
+<button class="danger" onclick="logout()">ログアウト</button>
+<div id="message"></div>
+</div>
+</div>
 </div>
 
-<div class="panel">
-<h2>⚠ データ管理</h2>
-<button class="danger" onclick="resetData()">ゲームデータを初期化</button>
-<p class="small">初期化すると、このブラウザに保存されたゲームデータが消えるよ。</p>
-</div>
-
-</div>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const KEY="clawMasterSave";
-const RATE="clawMasterRates";
-const NEWS="clawMasterNews";
-const ADMIN_CODE="CM7X4P9K";
+const SUPABASE_URL="https://jrrnhrdxogiudlkdzwia.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="ここにゲーム本体と同じPublishable Keyを貼る";
 
-function getData(){
- try{
-  return JSON.parse(localStorage.getItem(KEY)) || {
-   coins:100,gems:0,plays:0,wins:0,
-   customPrizes:[],collection:[]
-  };
- }catch(e){
-  return {coins:100,gems:0,plays:0,wins:0,customPrizes:[],collection:[]};
- }
+const sb=window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+let players=[];
+let selected=null;
+const $=id=>document.getElementById(id);
+
+function msg(t){$("message").textContent=t}
+function loginMsg(t){$("loginMessage").textContent=t}
+
+async function checkAdmin(){
+  loginMsg("認証中...");
+  try{
+    const {data:{session},error}=await sb.auth.getSession();
+    if(error)throw error;
+    if(!session){
+      loginMsg("先にゲーム本体でログインしてね。");
+      return;
+    }
+
+    const {data:ok,error:e}=await sb.rpc("is_claw_admin");
+    if(e)throw e;
+    if(ok!==true){
+      loginMsg("このアカウントには管理者権限がありません。");
+      return;
+    }
+
+    $("login").style.display="none";
+    $("dashboard").style.display="block";
+    $("adminInfo").textContent="認証済み："+session.user.id;
+    await loadAll();
+  }catch(e){
+    loginMsg("認証エラー："+e.message);
+  }
 }
 
-function saveData(data){
- localStorage.setItem(KEY,JSON.stringify(data));
+function openTab(id,button){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+  $(id).classList.add("active");
+  button.classList.add("active");
+  if(id==="players")loadPlayers();
+  if(id==="rates")loadRates();
+  if(id==="news")loadNews();
 }
 
-function login(){
- if(document.getElementById("password").value===ADMIN_CODE){
-  document.getElementById("login").style.display="none";
-  document.getElementById("admin").style.display="block";
-  refresh();
- }else{
-  document.getElementById("loginMessage").textContent="管理者コードが違います。";
- }
+async function loadStats(){
+  try{
+    const {data,error}=await sb.rpc("admin_get_stats");
+    if(error)throw error;
+    $("sPlayers").textContent=Number(data.players).toLocaleString();
+    $("sCoins").textContent=Number(data.coins).toLocaleString();
+    $("sGems").textContent=Number(data.gems).toLocaleString();
+    $("sPlays").textContent=Number(data.plays).toLocaleString();
+    $("sWins").textContent=Number(data.wins).toLocaleString();
+    msg("統計を更新したよ。");
+  }catch(e){msg("統計エラー："+e.message)}
 }
 
-function refresh(){
- const d=getData();
- document.getElementById("coins").textContent=d.coins??0;
- document.getElementById("gems").textContent=d.gems??0;
- document.getElementById("plays").textContent=d.plays??0;
- document.getElementById("wins").textContent=d.wins??0;
- showPrizes();
- showNews();
- loadRates();
+async function loadPlayers(){
+  $("playerList").textContent="読み込み中...";
+  try{
+    const {data,error}=await sb.rpc("admin_list_players");
+    if(error)throw error;
+    players=data||[];
+    renderPlayers();
+  }catch(e){
+    $("playerList").textContent="プレイヤー取得エラー："+e.message;
+  }
 }
 
-function changeMoney(type,sign){
- const amount=Number(document.getElementById("amount").value);
- if(!Number.isSafeInteger(amount)||amount<=0){
-  alert("1以上の整数を入力してね");
-  return;
- }
- const d=getData();
- d[type]=Math.max(0,(Number(d[type])||0)+amount*sign);
- saveData(d);
- refresh();
-}
+function renderPlayers(){
+  const q=$("search").value.trim().toLowerCase();
+  const root=$("playerList");
+  root.innerHTML="";
+  const filtered=players.filter(p=>
+    String(p.username||"").toLowerCase().includes(q)||
+    String(p.player_id||"").toLowerCase().includes(q)
+  );
 
-function addPrize(){
- const name=document.getElementById("prizeName").value.trim();
- const emoji=document.getElementById("prizeEmoji").value.trim()||"🧸";
- const rarity=document.getElementById("prizeRarity").value;
- const file=document.getElementById("prizeImage").files[0];
+  if(!filtered.length){
+    root.textContent="該当するプレイヤーはいません。";
+    return;
+  }
 
- if(!name){
-  alert("景品の名前を入力してね");
-  return;
- }
-
- const d=getData();
- if((Number(d.coins)||0)<500){
-  alert("景品追加には500コイン必要だよ");
-  return;
- }
-
- function finish(image){
-  d.coins-=500;
-  if(!Array.isArray(d.customPrizes))d.customPrizes=[];
-  d.customPrizes.push({
-   id:"custom_"+Date.now(),
-   name:name,
-   emoji:emoji,
-   rarity:rarity,
-   image:image||""
+  filtered.forEach(p=>{
+    const el=document.createElement("div");
+    el.className="player"+(selected?.id===p.id?" selected":"");
+    const name=document.createElement("strong");
+    name.textContent=p.username||"名前未設定";
+    const detail=document.createElement("small");
+    detail.textContent="ID："+p.player_id+" / コイン："+Number(p.coins).toLocaleString()+" / ジェム："+Number(p.gems).toLocaleString();
+    el.append(name,detail);
+    el.onclick=()=>selectPlayer(p);
+    root.appendChild(el);
   });
-  saveData(d);
-  document.getElementById("prizeName").value="";
-  document.getElementById("prizeEmoji").value="";
-  document.getElementById("prizeImage").value="";
-  refresh();
-  alert("景品を追加したよ！");
- }
-
- if(file){
-  const reader=new FileReader();
-  reader.onload=()=>finish(reader.result);
-  reader.onerror=()=>alert("画像を読み込めなかったよ");
-  reader.readAsDataURL(file);
- }else{
-  finish("");
- }
 }
 
-function showPrizes(){
- const d=getData();
- const list=document.getElementById("prizeList");
- list.innerHTML="<h3>登録済み景品</h3>";
-
- (d.customPrizes||[]).forEach((p,i)=>{
-  const item=document.createElement("div");
-  item.className="stat";
-  const name=document.createElement("span");
-  name.textContent=(p.name||"景品")+" ["+(p.rarity||"N")+"]";
-  const del=document.createElement("button");
-  del.textContent="削除";
-  del.className="danger";
-  del.style.width="75px";
-  del.onclick=()=>deletePrize(i);
-  item.append(name,del);
-  list.appendChild(item);
- });
-
- if(!(d.customPrizes||[]).length){
-  list.innerHTML+="<p class='small'>登録済み景品はありません。</p>";
- }
+function selectPlayer(p){
+  selected=p;
+  $("selectedPlayer").textContent=(p.username||"名前未設定")+" / "+p.player_id;
+  $("currentCoins").textContent=Number(p.coins).toLocaleString();
+  $("currentGems").textContent=Number(p.gems).toLocaleString();
+  renderPlayers();
 }
 
-function deletePrize(index){
- if(!confirm("この景品を削除する？"))return;
- const d=getData();
- d.customPrizes.splice(index,1);
- saveData(d);
- refresh();
+async function adjust(currency,direction){
+  if(!selected){
+    msg("先にプレイヤーを選択してね。");
+    return;
+  }
+  const n=Number($("amount").value);
+  if(!Number.isSafeInteger(n)||n<1||n>1000000){
+    msg("1〜1,000,000の整数を入力してね。");
+    return;
+  }
+
+  const label=currency==="coins"?"コイン":"ジェム";
+  const action=direction>0?"付与":"減少";
+  if(!confirm(selected.username+" に "+n+" "+label+"を"+action+"する？"))return;
+
+  try{
+    const {data,error}=await sb.rpc("admin_adjust_currency",{
+      p_user_id:selected.id,
+      p_currency:currency,
+      p_amount:n*direction
+    });
+    if(error)throw error;
+
+    msg("成功！新しい"+label+"残高："+Number(data.balance).toLocaleString());
+    $("amount").value="";
+    await loadPlayers();
+    const updated=players.find(p=>p.id===selected.id);
+    if(updated)selectPlayer(updated);
+    await loadStats();
+  }catch(e){msg("通貨操作エラー："+e.message)}
 }
 
-function loadRates(){
- let r={basic:100,candy:100,night:100};
- try{
-  r=Object.assign(r,JSON.parse(localStorage.getItem(RATE)||"{}"));
- }catch(e){}
- document.getElementById("rateBasic").value=r.basic;
- document.getElementById("rateCandy").value=r.candy;
- document.getElementById("rateNight").value=r.night;
+async function loadRates(){
+  try{
+    const {data,error}=await sb.from("claw_settings")
+      .select("basic_rate,candy_rate,night_rate")
+      .eq("id",1).single();
+    if(error)throw error;
+    $("basicRate").value=data.basic_rate;
+    $("candyRate").value=data.candy_rate;
+    $("nightRate").value=data.night_rate;
+  }catch(e){msg("確率取得エラー："+e.message)}
 }
 
-function saveRates(){
- const r={
-  basic:Number(document.getElementById("rateBasic").value),
-  candy:Number(document.getElementById("rateCandy").value),
-  night:Number(document.getElementById("rateNight").value)
- };
- if(Object.values(r).some(v=>!Number.isFinite(v)||v<0||v>100)){
-  alert("0〜100の数字を入力してね");
-  return;
- }
- localStorage.setItem(RATE,JSON.stringify(r));
- alert("確率設定を保存したよ！");
+async function saveRates(){
+  const b=Number($("basicRate").value);
+  const c=Number($("candyRate").value);
+  const n=Number($("nightRate").value);
+
+  if([b,c,n].some(v=>!Number.isInteger(v)||v<0||v>100)){
+    msg("確率は0〜100の整数で入力してね。");
+    return;
+  }
+
+  try{
+    const {error}=await sb.rpc("admin_set_rates",{
+      p_basic:b,p_candy:c,p_night:n
+    });
+    if(error)throw error;
+    msg("確率設定を保存したよ！");
+  }catch(e){msg("確率保存エラー："+e.message)}
 }
 
-function addNews(){
- const title=document.getElementById("newsTitle").value.trim();
- const body=document.getElementById("newsBody").value.trim();
- if(!title||!body){
-  alert("タイトルと内容を入力してね");
-  return;
- }
- let news=[];
- try{news=JSON.parse(localStorage.getItem(NEWS)||"[]")}catch(e){}
- if(!Array.isArray(news))news=[];
- news.unshift({
-  id:"news_"+Date.now(),
-  title:title,
-  body:body,
-  date:new Date().toLocaleDateString("ja-JP")
- });
- localStorage.setItem(NEWS,JSON.stringify(news));
- document.getElementById("newsTitle").value="";
- document.getElementById("newsBody").value="";
- showNews();
- alert("お知らせを追加したよ！");
+async function publishNews(){
+  const title=$("newsTitle").value.trim();
+  const body=$("newsBody").value.trim();
+  if(!title||!body){msg("タイトルと本文を入力してね。");return}
+
+  try{
+    const {error}=await sb.rpc("admin_publish_news",{
+      p_title:title,p_body:body
+    });
+    if(error)throw error;
+    $("newsTitle").value="";
+    $("newsBody").value="";
+    msg("お知らせを投稿したよ！");
+    await loadNews();
+  }catch(e){msg("投稿エラー："+e.message)}
 }
 
-function showNews(){
- let news=[];
- try{news=JSON.parse(localStorage.getItem(NEWS)||"[]")}catch(e){}
- if(!Array.isArray(news))news=[];
- const list=document.getElementById("newsList");
- list.innerHTML="<h3>登録済みお知らせ</h3>";
- news.forEach((n,i)=>{
-  const item=document.createElement("div");
-  item.className="stat";
-  const title=document.createElement("span");
-  title.textContent=n.title||"お知らせ";
-  const del=document.createElement("button");
-  del.textContent="削除";
-  del.className="danger";
-  del.style.width="75px";
-  del.onclick=()=>{
-   news.splice(i,1);
-   localStorage.setItem(NEWS,JSON.stringify(news));
-   showNews();
-  };
-  item.append(title,del);
-  list.appendChild(item);
- });
- if(!news.length)list.innerHTML+="<p class='small'>お知らせはありません。</p>";
+async function loadNews(){
+  const root=$("newsList");
+  root.textContent="読み込み中...";
+  try{
+    const {data,error}=await sb.from("game_news")
+      .select("id,title,body,created_at")
+      .order("created_at",{ascending:false});
+    if(error)throw error;
+    root.innerHTML="";
+    if(!data.length){root.textContent="お知らせはありません。";return}
+
+    data.forEach(item=>{
+      const box=document.createElement("div");
+      box.className="player";
+      const title=document.createElement("strong");
+      title.textContent=item.title;
+      const body=document.createElement("p");
+      body.textContent=item.body;
+      const date=document.createElement("small");
+      date.textContent=new Date(item.created_at).toLocaleString("ja-JP");
+      const del=document.createElement("button");
+      del.className="danger";
+      del.textContent="削除";
+      del.onclick=()=>deleteNews(item.id);
+      box.append(title,body,date,del);
+      root.appendChild(box);
+    });
+  }catch(e){
+    root.textContent="お知らせ取得エラー："+e.message;
+  }
 }
 
-function resetData(){
- if(!confirm("本当にゲームデータを初期化する？"))return;
- localStorage.removeItem(KEY);
- refresh();
- alert("ゲームデータを初期化したよ");
+async function deleteNews(id){
+  if(!confirm("このお知らせを削除する？"))return;
+  try{
+    const {error}=await sb.rpc("admin_delete_news",{p_id:id});
+    if(error)throw error;
+    msg("お知らせを削除したよ。");
+    await loadNews();
+  }catch(e){msg("削除エラー："+e.message)}
+}
+
+async function loadAll(){
+  await Promise.all([loadStats(),loadPlayers(),loadRates(),loadNews()]);
+}
+
+async function logout(){
+  await sb.auth.signOut();
+  location.reload();
 }
 </script>
 </body>
