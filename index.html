@@ -621,6 +621,10 @@ function slotIndex(){
 
 async function drop(){
  if(busy||!data)return;
+ if(slots.length!==5){
+  say("景品を読み込めていないよ。少し待って再読み込みしてね。");
+  return;
+ }
  busy=true;$("drop").disabled=true;
  const claw=$("claw"),area=$("prizeArea");
 
