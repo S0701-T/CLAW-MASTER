@@ -121,6 +121,7 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
 
 <nav class="tabs">
 <button class="active" onclick="openTab('stats',this)">📊 統計</button>
+<button onclick="openTab('status',this)">🟢 サーバー状況</button>
 <button onclick="openTab('players',this)">👥 プレイヤー</button>
 <button onclick="openTab('rates',this)">🎯 確率</button>
 <button onclick="openTab('motion',this)">🕹️ クレーン設定</button>
@@ -137,6 +138,20 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
 <div class="stat"><small>総獲得数</small><strong id="sWins">-</strong></div>
 </div>
 <button class="primary" onclick="loadStats()">統計を更新</button>
+</section>
+
+<section id="status" class="page panel">
+<h2>🟢 SERVER STATUS</h2>
+<p class="muted">サーバーとデータベースの状態を10秒ごとに確認するよ。</p>
+<div class="grid">
+ <div class="stat"><small>ゲームデータベース</small><strong id="statusDatabase">確認中...</strong></div>
+ <div class="stat"><small>ログインAPI</small><strong id="statusAuth">確認中...</strong></div>
+ <div class="stat"><small>登録プレイヤー</small><strong id="statusPlayers">-</strong></div>
+ <div class="stat"><small>累計プレイ回数</small><strong id="statusPlays">-</strong></div>
+</div>
+<p class="muted" id="statusUpdated">最終確認：まだ確認していません</p>
+<button class="primary" onclick="loadServerStatus()">↻ 今すぐ確認</button>
+<p class="muted">※この画面で確認できるのはサービスへの接続状態と累計データだよ。現在オンライン中の人数を正確に出すには、ゲーム側にプレイヤーの接続記録機能を追加する必要があるよ。</p>
 </section>
 
 <section id="players" class="page">
@@ -260,6 +275,7 @@ const sb=window.supabase.createClient(
 
 let players=[];
 let selected=null;
+let statusRefreshTimer=null;
 
 const $=id=>document.getElementById(id);
 
@@ -326,6 +342,8 @@ async function checkAdmin(){
       "認証済み："+session.user.id;
 
     await loadAll();
+    clearInterval(statusRefreshTimer);
+    statusRefreshTimer=setInterval(loadServerStatus,10000);
 
   }catch(e){
     loginMsg(
@@ -351,6 +369,7 @@ function openTab(id,button){
   $(id).classList.add("active");
   button.classList.add("active");
 
+  if(id==="status")loadServerStatus();
   if(id==="players")loadPlayers();
   if(id==="rates")loadRates();
   if(id==="motion")loadMotionSettingsAdmin();
@@ -374,6 +393,27 @@ async function loadStats(){
   }catch(e){
     msg("統計エラー："+e.message);
   }
+}
+
+async function loadServerStatus(){
+ const db=$("statusDatabase"),auth=$("statusAuth");
+ db.textContent="確認中...";auth.textContent="確認中...";
+ try{
+  const {data,error}=await sb.rpc("admin_get_stats");
+  if(error)throw error;
+  db.textContent="● 正常";
+  $("statusPlayers").textContent=Number(data.players||0).toLocaleString();
+  $("statusPlays").textContent=Number(data.plays||0).toLocaleString();
+ }catch(e){
+  db.textContent="● 接続エラー";
+  $("statusPlayers").textContent="-";
+  $("statusPlays").textContent="-";
+ }
+ try{
+  const response=await fetch(SUPABASE_URL+"/auth/v1/health",{method:"GET",headers:{apikey:SUPABASE_PUBLISHABLE_KEY},cache:"no-store"});
+  auth.textContent=response.ok?"● 正常":"● 応答エラー";
+ }catch(e){auth.textContent="● 接続エラー";}
+ $("statusUpdated").textContent="最終確認："+new Date().toLocaleString("ja-JP");
 }
 
 async function loadPlayers(){
@@ -673,6 +713,7 @@ async function deleteNews(id){
 async function loadAll(){
   await Promise.all([
     loadStats(),
+    loadServerStatus(),
     loadPlayers(),
     loadRates(),
     loadMotionSettingsAdmin(),
