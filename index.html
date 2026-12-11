@@ -710,6 +710,7 @@ button.primary{background:linear-gradient(115deg,#68eaff,#8d9dff);color:#06111e;
 .support-cta-copy em{font-size:11px;color:#b8d6e8;font-style:normal}
 .support-cta-arrow{font-size:28px;color:#7fe5ff}
 .support-menu-card{border-color:#3285a6!important;background:linear-gradient(145deg,#123d58,#18264a)!important}
+.profile-hero{display:flex;align-items:center;gap:16px;background:linear-gradient(120deg,#173b60,#29224f)}.profile-hero h2{margin:5px 0}.profile-avatar{width:66px;height:66px;display:grid;place-items:center;border-radius:22px;background:#ffffff18;border:1px solid #ffffff35;font-size:34px}.profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.profile-stats .home-stat{padding:14px;border-radius:14px;background:#ffffff0c;border:1px solid #ffffff18}.profile-stats .home-stat b{display:block;font-size:20px;overflow-wrap:anywhere}@media(max-width:520px){.profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.support-cta{padding:14px 12px;gap:10px}.support-cta-copy strong{font-size:13px}.support-cta-copy em{font-size:10px}}
 </style>
 </head>
@@ -762,6 +763,7 @@ button.primary{background:linear-gradient(115deg,#68eaff,#8d9dff);color:#06111e;
 <button data-tab="news">📢 お知らせ</button>
 <button data-tab="community">🌟 COMMUNITY</button>
 <button data-tab="support">🛟 サポート</button>
+ <button data-tab="profile">👤 マイページ</button>
 </nav>
 
 <section id="home" class="page active">
@@ -777,6 +779,7 @@ button.primary{background:linear-gradient(115deg,#68eaff,#8d9dff);color:#06111e;
 <button class="home-menu-card" data-tab="news"><span class="menu-icon">◉</span><b>NEWS</b><small>最新のお知らせ</small><i>↗</i></button>
 <button class="home-menu-card" data-tab="community"><span class="menu-icon">🏆</span><b>COMMUNITY</b><small>ランキング・実績・イベント</small><i>↗</i></button>
 <button class="home-menu-card support-menu-card" data-tab="support"><span class="menu-icon">✉</span><b>SUPPORT</b><small>お問い合わせ・不具合報告</small><i>↗</i></button>
+ <button class="home-menu-card" data-tab="profile"><span class="menu-icon">👤</span><b>MY PAGE</b><small>アカウント・プレイ記録</small><i>↗</i></button>
 </div>
 <button class="support-cta" data-tab="support" type="button">
  <span class="support-cta-icon">✉</span>
@@ -786,6 +789,12 @@ button.primary{background:linear-gradient(115deg,#68eaff,#8d9dff);color:#06111e;
 <div class="panel home-news"><div class="home-section-head"><div><small>WHAT'S NEW</small><h2>最新のお知らせ</h2></div><button data-tab="news">すべて見る ↗</button></div><div id="homeNews" class="notice">お知らせを読み込み中...</div></div>
 <div class="home-foot">DESIGNED FOR PLAY · CLAW MASTER</div>
 </section>
+<section id="profile" class="page">
+ <div class="panel profile-hero"><div class="profile-avatar">👤</div><div><small>PLAYER ACCOUNT</small><h2 id="profileNameHeading">マイページ</h2><p id="profileIdHeading" class="notice">PLAYER ID</p></div></div>
+ <div class="panel"><h2>📊 プレイデータ</h2><div class="profile-stats"><div class="home-stat"><small>COINS</small><b id="profileCoins">0</b></div><div class="home-stat"><small>GEMS</small><b id="profileGems">0</b></div><div class="home-stat"><small>PLAYS</small><b id="profilePlays">0</b></div><div class="home-stat"><small>PRIZES</small><b id="profileWins">0</b></div><div class="home-stat"><small>COLLECTION</small><b id="profileCollection">0</b></div><div class="home-stat"><small>CREATED PRIZES</small><b id="profileCustom">0</b></div></div></div>
+ <div class="panel"><h2>✏️ プレイヤー情報</h2><label for="profileUsername">プレイヤー名</label><input id="profileUsername" maxlength="20" placeholder="プレイヤー名"><button class="primary" id="saveProfileName">名前を保存</button><p class="notice" id="profileMessage">プレイヤー名はほかのプレイヤーにも表示されるよ。</p><p class="notice" id="profileCreated"></p></div>
+</section>
+
 <section id="play" class="page">
 <div class="panel">
 <h2>マシン選択</h2>
@@ -1128,6 +1137,34 @@ function update(){
  $("missionWin").textContent=Math.min(1,data.wins);
 }
 
+function renderProfilePage(){
+ if(!data)return;
+ $("profileNameHeading").textContent=data.username;
+ $("profileIdHeading").textContent="ID："+data.player_id;
+ $("profileCoins").textContent=data.coins.toLocaleString();
+ $("profileGems").textContent=data.gems.toLocaleString();
+ $("profilePlays").textContent=data.plays.toLocaleString();
+ $("profileWins").textContent=data.wins.toLocaleString();
+ $("profileCollection").textContent=data.collection.length.toLocaleString();
+ $("profileCustom").textContent=data.customPrizes.length.toLocaleString();
+ $("profileUsername").value=data.username;
+ $("profileCreated").textContent=data.created_at?"登録日："+new Date(data.created_at).toLocaleDateString("ja-JP"):"";
+ $("profileMessage").textContent="プレイヤー名はほかのプレイヤーにも表示されるよ。";
+}
+$("saveProfileName").onclick=async()=>{
+ const btn=$("saveProfileName"),name=$("profileUsername").value.trim();
+ if(!name){$("profileMessage").textContent="プレイヤー名を入力してね。";return;}
+ if(name.length>20){$("profileMessage").textContent="20文字以内で入力してね。";return;}
+ btn.disabled=true;$("profileMessage").textContent="保存中...";
+ try{
+  const {data:r,error}=await sb.from("profiles").update({username:name}).eq("id",user.id).select("*").single();
+  if(error)throw error;
+  data=normalizeProfile(r);$("accountBar").textContent=data.username+" · "+data.player_id;
+  update();renderProfilePage();$("profileMessage").textContent="プレイヤー名を保存したよ！";
+ }catch(e){$("profileMessage").textContent="保存できませんでした："+(e.message||"エラー");}
+ finally{btn.disabled=false;}
+};
+
 function say(t){$("status").textContent=t}
 function allPrizes(){return defaults.concat(data.customPrizes)}
 
@@ -1388,6 +1425,7 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===tab));
  if(tab==="news")renderNews();
  if(tab==="support")loadSupportHistory();
+ if(tab==="profile")renderProfilePage();
  if(tab==="community"){refreshCommunity();heartbeat();}
  if(tab==="missions")refreshDailyMissions();
  if(tab==="play"){
