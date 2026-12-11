@@ -650,8 +650,12 @@ button.primary{background:linear-gradient(115deg,#68eaff,#8d9dff);color:#06111e;
 <div id="authGate">
  <div class="auth-card">
   <h1>CLAW MASTER</h1>
-  <p class="sub">LINEアカウントでログインして遊ぼう！</p>
-  <button class="primary" id="lineLoginBtn" style="background:#06c755;color:#fff;border:0;font-weight:bold;padding:15px">LINEでログイン</button>
+  <p class="sub">好きなアカウントでログインして遊ぼう！</p>
+  <div class="auth-methods" style="display:grid;gap:10px;margin:18px 0">
+   <button class="primary" id="appleLoginBtn" style="background:#111;color:#fff;border:0;font-weight:bold;padding:15px"> Appleでログイン</button>
+   <button class="primary" id="googleLoginBtn" style="background:#fff;color:#222;border:1px solid #ddd;font-weight:bold;padding:15px">Googleでログイン</button>
+   <button class="primary" id="lineLoginBtn" style="background:#06c755;color:#fff;border:0;font-weight:bold;padding:15px">LINEでログイン</button>
+  </div>
   <div class="auth-error" id="authError"></div>
   <p class="sub">初回ログイン時はプレイヤー情報が自動作成されるよ。</p>
  </div>
@@ -932,24 +936,27 @@ async function loadProfile(){
  update();renderCollection();renderMachine();renderNews();refreshCommunity();refreshDailyMissions();heartbeat();
 }
 
-async function lineLogin(){
- const btn=$("lineLoginBtn");
+async function startOAuth(provider,buttonId,label,scopes){
+ const btn=$(buttonId);
  btn.disabled=true;
- authMessage("LINEログインへ移動中...");
+ authMessage(label+"ログインへ移動中...");
 
  const {error}=await sb.auth.signInWithOAuth({
-  provider:"custom:line",
+  provider,
   options:{
    redirectTo:window.location.origin+window.location.pathname,
-   scopes:"profile openid"
+   ...(scopes?{scopes}:{})
   }
  });
 
  if(error){
   btn.disabled=false;
-  authMessage("LINEログインを開始できなかったよ："+error.message);
+  authMessage(label+"ログインを開始できなかったよ："+error.message);
  }
 }
+async function appleLogin(){return startOAuth("apple","appleLoginBtn","Apple");}
+async function googleLogin(){return startOAuth("google","googleLoginBtn","Google");}
+async function lineLogin(){return startOAuth("custom:line","lineLoginBtn","LINE","profile openid");}
 
 async function logout(){
  await sb.auth.signOut();
@@ -957,6 +964,8 @@ async function logout(){
  showAuth();
 }
 
+$("appleLoginBtn").onclick=appleLogin;
+$("googleLoginBtn").onclick=googleLogin;
 $("lineLoginBtn").onclick=lineLogin;
 $("logoutBtn").onclick=logout;
 
