@@ -126,6 +126,7 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
 <button onclick="openTab('rates',this)">🎯 確率</button>
 <button onclick="openTab('motion',this)">🕹️ クレーン設定</button>
 <button onclick="openTab('news',this)">📢 お知らせ</button>
+<button onclick="openTab('reports',this)">🛟 不具合・問い合わせ</button>
 </nav>
 
 <section id="stats" class="page active panel">
@@ -254,6 +255,24 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
 </div>
 </section>
 
+<section id="reports" class="page">
+ <div class="panel">
+  <h2>🛟 プレイヤーからの報告・お問い合わせ</h2>
+  <p class="muted">一般プレイヤーから届いたメッセージ。状態と返信を更新できるよ。</p>
+  <button class="primary" onclick="loadSupportReports()">🔄 報告を更新</button>
+  <div id="supportReportsList" class="muted" style="margin-top:12px">読み込み中...</div>
+ </div>
+ <div class="panel">
+  <h2>返信・対応状況の更新</h2>
+  <div id="supportReportSelected" class="muted">上の報告を選択してね。</div>
+  <label for="supportReportStatus">対応状況</label>
+  <select id="supportReportStatus"><option value="received">受付済み</option><option value="in_progress">対応中</option><option value="resolved">解決済み</option></select>
+  <label for="supportReportReply">運営からの返信</label>
+  <textarea id="supportReportReply" rows="4" maxlength="3000" placeholder="返信内容（空欄でも保存できるよ）"></textarea>
+  <button class="primary" id="supportReportSave" onclick="saveSupportReport()" disabled>対応内容を保存</button>
+ </div>
+</section>
+
 <div class="panel">
 <button onclick="loadAll()">🔄 データ更新</button>
 <button class="danger" onclick="logout()">ログアウト</button>
@@ -374,6 +393,7 @@ function openTab(id,button){
   if(id==="rates")loadRates();
   if(id==="motion")loadMotionSettingsAdmin();
   if(id==="news")loadNews();
+  if(id==="reports")loadSupportReports();
 }
 
 async function loadStats(){
@@ -710,6 +730,43 @@ async function deleteNews(id){
   }
 }
 
+
+let selectedSupportReport=null;
+async function loadSupportReports(){
+ const root=$("supportReportsList");root.textContent="読み込み中...";
+ try{
+  const {data,error}=await sb.from("support_reports").select("id,user_id,category,title,details,status,admin_reply,created_at").order("created_at",{ascending:false}).limit(100);
+  if(error)throw error;
+  root.innerHTML="";
+  if(!data?.length){root.textContent="まだ報告は届いていません。";return;}
+  data.forEach(item=>{
+   const card=document.createElement("div");card.className="player";
+   const title=document.createElement("strong");title.textContent=item.title;
+   const meta=document.createElement("small");meta.textContent=({bug:"不具合報告",inquiry:"お問い合わせ",feedback:"ご意見・ご要望"})[item.category]+" · "+({received:"受付済み",in_progress:"対応中",resolved:"解決済み"})[item.status]+" · "+new Date(item.created_at).toLocaleString("ja-JP");
+   const details=document.createElement("p");details.textContent=item.details;
+   const select=document.createElement("button");select.textContent="内容を確認・返信";select.onclick=()=>selectSupportReport(item);
+   card.append(title,meta,details,select);root.append(card);
+  });
+ }catch(e){root.textContent="取得エラー："+(e.message||"");}
+}
+function selectSupportReport(item){
+ selectedSupportReport=item;
+ $("supportReportSelected").textContent=item.title+" · Player IDではなく内部ユーザーID："+item.user_id;
+ $("supportReportStatus").value=item.status;
+ $("supportReportReply").value=item.admin_reply||"";
+ $("supportReportSave").disabled=false;
+}
+async function saveSupportReport(){
+ if(!selectedSupportReport)return;
+ const btn=$("supportReportSave");btn.disabled=true;
+ try{
+  const {error}=await sb.from("support_reports").update({status:$("supportReportStatus").value,admin_reply:$("supportReportReply").value.trim(),updated_at:new Date().toISOString()}).eq("id",selectedSupportReport.id);
+  if(error)throw error;
+  msg("報告への対応を保存したよ！");
+  await loadSupportReports();
+ }catch(e){msg("保存エラー："+(e.message||""));}
+ finally{btn.disabled=false;}
+}
 async function loadAll(){
   await Promise.all([
     loadStats(),
