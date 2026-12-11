@@ -587,7 +587,25 @@ async function loadMotionSettings(){
  }catch(e){motion={...DEFAULT_MOTION};console.warn("クレーン設定を読み込めませんでした",e);}
 }
 
-function authMessage(t){$("authError").textContent=t}
+// COMMUNITY FEATURES
+const achievementNames={first_play:"はじめの一歩",plays_10:"プレイマスター",first_win:"初GET！",wins_10:"コレクター",first_collection:"図鑑デビュー"};
+async function refreshCommunity(){
+ if(!user)return;
+ const lb=$("leaderboardBox"),ab=$("achievementBox"),ev=$("eventBox");
+ try{const {data:r,error}=await sb.rpc("cm_get_leaderboard");if(error)throw error;lb.innerHTML="";(r||[]).forEach((p,i)=>{const d=document.createElement("div");d.className="feature-row";d.textContent=(i+1)+"位  "+p.username+"  · GET "+p.wins+" / PLAY "+p.plays;lb.appendChild(d)});if(!r||!r.length)lb.textContent="まだランキングデータがありません";}catch(e){lb.textContent="ランキング未設定。SQL適用後に表示されます。";}
+ try{const {data:r,error}=await sb.from("player_achievements").select("achievement,unlocked_at").eq("user_id",user.id).order("unlocked_at");if(error)throw error;ab.innerHTML="";Object.entries(achievementNames).forEach(([k,v])=>{const d=document.createElement("div");d.className="feature-row";d.textContent=((r||[]).some(a=>a.achievement===k)?"🏅 ":"🔒 ")+v;ab.appendChild(d)});}catch(e){ab.textContent="実績データを読み込めません";}
+ try{const {data:r,error}=await sb.from("game_events").select("id,title,body,starts_at,ends_at").eq("active",true).lte("starts_at",new Date().toISOString()).gt("ends_at",new Date().toISOString()).order("ends_at");if(error)throw error;ev.innerHTML="";(r||[]).forEach(e=>{const d=document.createElement("div");d.className="feature-card";const b=document.createElement("b");b.textContent=e.title;const p=document.createElement("p");p.textContent=e.body;const small=document.createElement("small");small.textContent="終了: "+new Date(e.ends_at).toLocaleString("ja-JP");d.append(b,p,small);ev.appendChild(d)});if(!r||!r.length)ev.textContent="現在開催中のイベントはありません。";}catch(e){ev.textContent="イベント情報を読み込めません";}
+}
+async function heartbeat(){if(!user)return;try{const {data:r,error}=await sb.rpc("cm_heartbeat");if(error)throw error;$("onlineCount").textContent=Number(r||0)+" 人";$("connectionState").textContent="正常";}catch(e){$("onlineCount").textContent="未接続";$("connectionState").textContent="SQL適用待ち";}}
+async function refreshDailyMissions(){
+ if(!user)return;
+ const d=new Date().toISOString().slice(0,10);
+ const [{data:p,error:pe},{data:c,error:ce}]=await Promise.all([sb.from("game_daily_progress").select("plays,wins").eq("user_id",user.id).eq("progress_date",d).maybeSingle(),sb.from("game_daily_claims").select("mission").eq("user_id",user.id).eq("progress_date",d)]);
+ const box=$("dailyMissionBox");if(!box)return;if(pe||ce){box.textContent="デイリーミッションはSQL適用後に利用できます。";return;}
+ const plays=p?.plays||0,wins=p?.wins||0,claims=(c||[]).map(x=>x.mission);box.innerHTML="";
+ [["play","プレイ1回",plays>=1,10],["win","景品GET 1回",wins>=1,20]].forEach(([k,label,done,reward])=>{const wrap=document.createElement("div");wrap.className="feature-row";const span=document.createElement("span");span.textContent=label+" · "+(done?"達成":"未達成");const btn=document.createElement("button");btn.textContent=claims.includes(k)?"受取済み":"+"+reward+"コイン受取";btn.disabled=!done||claims.includes(k);btn.onclick=async()=>{btn.disabled=true;try{const {data:r,error}=await sb.rpc("cm_claim_daily_mission",{p_mission:k});if(error)throw error;data.coins=Number(r.coins);update();await refreshDailyMissions();alert(reward+"コインGET！");}catch(e){alert(e.message||"受け取れませんでした");btn.disabled=false;}};wrap.append(span,btn);box.append(wrap);});
+}
+\nfunction authMessage(t){$("authError").textContent=t}
 
 function showAuth(){
  $("authGate").style.display="grid";
