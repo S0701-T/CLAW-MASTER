@@ -359,6 +359,9 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
 .prong.r{transform:rotate(calc(-1 * var(--prong-open,25deg)))}
 .claw.closed .prong.l{transform:rotate(var(--prong-closed,5deg))}
 .claw.closed .prong.r{transform:rotate(calc(-1 * var(--prong-closed,5deg)))}
+
+/* COMMUNITY FEATURES */
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.feature-card{padding:14px;border:1px solid #d8efff26;border-radius:18px;background:#ffffff0b;margin:8px 0}.feature-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff18;font-size:12px}.feature-row:last-child{border:0}.feature-muted{color:#a9bad5;font-size:11px}.feature-pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#9beaff20;color:#d8f6ff;font-size:10px}
 </style>
 </head>
 
@@ -394,7 +397,7 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
 <button data-tab="create">✨ 景品作成</button>
 <button data-tab="shop">🛒 SHOP</button>
 <button data-tab="missions">🏆 ミッション</button>
-<button data-tab="news">📢 お知らせ</button>
+<button data-tab="news">📢 お知らせ</button>\n<button data-tab="community">🌟 COMMUNITY</button>
 </nav>
 
 <section id="home" class="page active">
@@ -407,7 +410,7 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
 <button class="home-menu-card" data-tab="create"><span class="menu-icon">✧</span><b>CREATE</b><small>オリジナル景品</small><i>↗</i></button>
 <button class="home-menu-card" data-tab="shop"><span class="menu-icon">◇</span><b>SHOP</b><small>ボーナス・ショップ</small><i>↗</i></button>
 <button class="home-menu-card" data-tab="missions"><span class="menu-icon">◎</span><b>MISSIONS</b><small>チャレンジ</small><i>↗</i></button>
-<button class="home-menu-card" data-tab="news"><span class="menu-icon">◉</span><b>NEWS</b><small>最新のお知らせ</small><i>↗</i></button>
+<button class="home-menu-card" data-tab="news"><span class="menu-icon">◉</span><b>NEWS</b><small>最新のお知らせ</small><i>↗</i></button>\n<button class="home-menu-card" data-tab="community"><span class="menu-icon">🏆</span><b>COMMUNITY</b><small>ランキング・実績・イベント</small><i>↗</i></button>
 </div>
 <div class="panel home-news"><div class="home-section-head"><div><small>WHAT'S NEW</small><h2>最新のお知らせ</h2></div><button data-tab="news">すべて見る ↗</button></div><div id="homeNews" class="notice">お知らせを読み込み中...</div></div>
 <div class="home-foot">DESIGNED FOR PLAY · CLAW MASTER</div>
@@ -482,11 +485,20 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
 <h2>🏆 ミッション</h2>
 <p>プレイする：<b id="missionPlay">0</b> / 1</p>
 <p>景品を獲得する：<b id="missionWin">0</b> / 1</p>
-<p class="notice">ミッション報酬は今後追加予定！</p>
+<p class="notice">毎日チャレンジ！達成したミッションからコインを受け取ろう。</p><div id="dailyMissionBox"></div>
 </div>
 </section>
 
-<section id="news" class="page">
+
+<section id="community" class="page">
+ <div class="panel"><h2>🌟 COMMUNITY HUB</h2><p class="notice">ランキング・実績・開催中イベント・サーバー状況</p><div class="feature-grid">
+  <div class="feature-card"><h3>🏆 ランキング TOP 20</h3><div id="leaderboardBox" class="feature-muted">読み込み中...</div></div>
+  <div class="feature-card"><h3>🎖️ 実績バッジ</h3><div id="achievementBox" class="feature-muted">読み込み中...</div></div>
+  <div class="feature-card"><h3>🎉 期間限定イベント</h3><div id="eventBox" class="feature-muted">開催中イベントを確認中...</div></div>
+  <div class="feature-card"><h3>🟢 サーバー状況</h3><div class="feature-row"><span>現在オンライン</span><b id="onlineCount">計測中...</b></div><div class="feature-row"><span>接続状態</span><b id="connectionState">確認中</b></div><p class="feature-muted">オンライン人数は直近90秒以内に接続したアカウント数。</p></div>
+ </div></div>
+</section>
+\n<section id="news" class="page">
 <div class="panel">
 <h2>📢 開発者からのお知らせ</h2>
 <div id="newsContent" class="notice">現在お知らせはありません。</div>
@@ -612,7 +624,7 @@ async function loadProfile(){
 
  data=normalizeProfile(r);
  $("accountBar").textContent=data.username+" · "+data.player_id;
- update();renderCollection();renderMachine();renderNews();
+ update();renderCollection();renderMachine();renderNews();refreshCommunity();refreshDailyMissions();heartbeat();
 }
 
 async function lineLogin(){
@@ -781,7 +793,7 @@ async function drop(){
 
   data.coins=+r.coins;data.gems=+r.gems;
   data.plays=+r.plays;data.wins=+r.wins;
-  data.collection=Array.isArray(r.collection)?r.collection:[];
+  data.collection=Array.isArray(r.collection)?r.collection:[];\n  refreshCommunity();refreshDailyMissions();
   update();renderCollection();
 
   const el=area.children[idx];
@@ -879,7 +891,7 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
  const tab=b.dataset.tab;
  document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===tab));
- if(tab==="news")renderNews();
+ if(tab==="news")renderNews();\n if(tab==="community"){refreshCommunity();heartbeat();}\n if(tab==="missions")refreshDailyMissions();
  if(tab==="play"){
   // Wait until PLAY is visible before measuring its real layout on mobile and desktop.
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -1038,7 +1050,7 @@ sb.auth.onAuthStateChange((event,session)=>{
  }
 });
 
-init();
+init();\nsetInterval(heartbeat,30000);
 
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{
