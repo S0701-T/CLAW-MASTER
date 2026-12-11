@@ -710,7 +710,8 @@ button.primary{background:linear-gradient(115deg,#68eaff,#8d9dff);color:#06111e;
 .support-cta-copy em{font-size:11px;color:#b8d6e8;font-style:normal}
 .support-cta-arrow{font-size:28px;color:#7fe5ff}
 .support-menu-card{border-color:#3285a6!important;background:linear-gradient(145deg,#123d58,#18264a)!important}
-.profile-hero{display:flex;align-items:center;gap:16px;background:linear-gradient(120deg,#173b60,#29224f)}.profile-hero h2{margin:5px 0}.profile-avatar{width:66px;height:66px;display:grid;place-items:center;border-radius:22px;background:#ffffff18;border:1px solid #ffffff35;font-size:34px}.profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.profile-stats .home-stat{padding:14px;border-radius:14px;background:#ffffff0c;border:1px solid #ffffff18}.profile-stats .home-stat b{display:block;font-size:20px;overflow-wrap:anywhere}@media(max-width:520px){.profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.profile-hero{display:flex;align-items:center;gap:16px;background:linear-gradient(120deg,#173b60,#29224f)}
+.avatar-choices{display:flex;flex-wrap:wrap;gap:9px}.avatar-choice{font-size:25px;min-width:48px;padding:9px;background:#ffffff12;border:1px solid #ffffff22;border-radius:13px}.avatar-choice.selected{border-color:#75e4ff;background:#1b789b66}.social-user{display:flex;align-items:center;gap:10px;padding:12px;margin:8px 0;border:1px solid #ffffff20;border-radius:13px;background:#ffffff09}.social-avatar{font-size:25px}.social-user-info{flex:1;min-width:0}.social-user-info b,.social-user-info small{display:block;overflow-wrap:anywhere}.social-user-info small{color:#a9bad5;font-size:11px}.notification-item{padding:13px;margin:9px 0;border:1px solid #ffffff22;border-radius:14px;background:#ffffff0a}.notification-item.unread{border-color:#54c9ef88;background:#1c587033}.profile-hero h2{margin:5px 0}.profile-avatar{width:66px;height:66px;display:grid;place-items:center;border-radius:22px;background:#ffffff18;border:1px solid #ffffff35;font-size:34px}.profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.profile-stats .home-stat{padding:14px;border-radius:14px;background:#ffffff0c;border:1px solid #ffffff18}.profile-stats .home-stat b{display:block;font-size:20px;overflow-wrap:anywhere}@media(max-width:520px){.profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.support-cta{padding:14px 12px;gap:10px}.support-cta-copy strong{font-size:13px}.support-cta-copy em{font-size:10px}}
 </style>
 </head>
@@ -764,6 +765,9 @@ button.primary{background:linear-gradient(115deg,#68eaff,#8d9dff);color:#06111e;
 <button data-tab="community">🌟 COMMUNITY</button>
 <button data-tab="support">🛟 サポート</button>
  <button data-tab="profile">👤 マイページ</button>
+ <button data-tab="friends">🤝 フレンド</button>
+ <button data-tab="notifications">🔔 通知</button>
+ <button data-tab="inventory">🎁 景品倉庫</button>
 </nav>
 
 <section id="home" class="page active">
@@ -790,11 +794,14 @@ button.primary{background:linear-gradient(115deg,#68eaff,#8d9dff);color:#06111e;
 <div class="home-foot">DESIGNED FOR PLAY · CLAW MASTER</div>
 </section>
 <section id="profile" class="page">
- <div class="panel profile-hero"><div class="profile-avatar">👤</div><div><small>PLAYER ACCOUNT</small><h2 id="profileNameHeading">マイページ</h2><p id="profileIdHeading" class="notice">PLAYER ID</p></div></div>
- <div class="panel"><h2>📊 プレイデータ</h2><div class="profile-stats"><div class="home-stat"><small>COINS</small><b id="profileCoins">0</b></div><div class="home-stat"><small>GEMS</small><b id="profileGems">0</b></div><div class="home-stat"><small>PLAYS</small><b id="profilePlays">0</b></div><div class="home-stat"><small>PRIZES</small><b id="profileWins">0</b></div><div class="home-stat"><small>COLLECTION</small><b id="profileCollection">0</b></div><div class="home-stat"><small>CREATED PRIZES</small><b id="profileCustom">0</b></div></div></div>
- <div class="panel"><h2>✏️ プレイヤー情報</h2><label for="profileUsername">プレイヤー名</label><input id="profileUsername" maxlength="20" placeholder="プレイヤー名"><button class="primary" id="saveProfileName">名前を保存</button><p class="notice" id="profileMessage">プレイヤー名はほかのプレイヤーにも表示されるよ。</p><p class="notice" id="profileCreated"></p></div>
+ <div class="panel profile-hero"><div class="profile-avatar" id="profileAvatar">👤</div><div><small>PLAYER ACCOUNT</small><h2 id="profileNameHeading">マイページ</h2><p id="profileIdHeading" class="notice">PLAYER ID</p></div></div>
+ <div class="panel"><h2>🎨 アイコン設定</h2><p class="notice">好きなアイコンを選んでね。</p><div id="avatarChoices" class="avatar-choices"></div></div><div class="panel"><h2>📊 プレイデータ</h2><div class="profile-stats"><div class="home-stat"><small>COINS</small><b id="profileCoins">0</b></div><div class="home-stat"><small>GEMS</small><b id="profileGems">0</b></div><div class="home-stat"><small>PLAYS</small><b id="profilePlays">0</b></div><div class="home-stat"><small>PRIZES</small><b id="profileWins">0</b></div><div class="home-stat"><small>COLLECTION</small><b id="profileCollection">0</b></div><div class="home-stat"><small>CREATED PRIZES</small><b id="profileCustom">0</b></div></div></div>
+ <div class="panel"><h2>🏅 実績・称号</h2><div id="profileAchievements" class="feature-muted">読み込み中...</div></div><div class="panel"><h2>✏️ プレイヤー情報</h2><label for="profileUsername">プレイヤー名</label><input id="profileUsername" maxlength="20" placeholder="プレイヤー名"><button class="primary" id="saveProfileName">名前を保存</button><p class="notice" id="profileMessage">プレイヤー名はほかのプレイヤーにも表示されるよ。</p><p class="notice" id="profileCreated"></p></div>
 </section>
 
+<section id="friends" class="page"><div class="panel"><h2>🤝 フレンドを探す</h2><p class="notice">プレイヤー名またはプレイヤーIDで検索できるよ。</p><div class="row"><input id="friendSearchInput" maxlength="40" placeholder="名前・プレイヤーID"><button class="primary" id="friendSearchButton">検索</button></div><div id="friendSearchResults" class="feature-muted">検索してみよう！</div></div><div class="panel"><h2>📨 届いたフレンド申請</h2><div id="friendIncoming" class="feature-muted">読み込み中...</div></div><div class="panel"><h2>👥 マイフレンド</h2><div id="friendList" class="feature-muted">読み込み中...</div></div></section>
+<section id="notifications" class="page"><div class="panel"><h2>🔔 通知ボックス</h2><p class="notice">フレンド申請や運営からの返信を確認できるよ。</p><div id="notificationList" class="feature-muted">読み込み中...</div></div></section>
+<section id="inventory" class="page"><div class="panel"><h2>🎁 景品倉庫</h2><p class="notice">獲得した景品を確認できるよ。</p><div class="grid" id="inventoryGrid"></div></div></section>
 <section id="play" class="page">
 <div class="panel">
 <h2>マシン選択</h2>
@@ -1036,7 +1043,7 @@ function showGame(){
 
 function normalizeProfile(r){
  return {
-  id:r.id,player_id:r.player_id,username:r.username,
+  id:r.id,player_id:r.player_id,username:r.username,avatar_emoji:r.avatar_emoji||'👤',
   coins:+r.coins,gems:+r.gems,plays:+r.plays,wins:+r.wins,
   collection:Array.isArray(r.collection)?r.collection:[],
   customPrizes:Array.isArray(r.custom_prizes)?r.custom_prizes:[]
@@ -1137,9 +1144,18 @@ function update(){
  $("missionWin").textContent=Math.min(1,data.wins);
 }
 
+const PLAYER_AVATARS=["👤","🐱","🐶","🐻","🐼","🐸","🦊","🐧","🐲","⭐","🚀","🎮"];
+function renderAvatarChoices(){const root=$("avatarChoices");root.innerHTML="";PLAYER_AVATARS.forEach(icon=>{const b=document.createElement("button");b.type="button";b.className="avatar-choice"+((data.avatar_emoji||"👤")===icon?" selected":"");b.textContent=icon;b.onclick=async()=>{try{const {data:r,error}=await sb.from("profiles").update({avatar_emoji:icon}).eq("id",user.id).select("*").single();if(error)throw error;data=normalizeProfile(r);renderProfilePage();}catch(e){alert("アイコンを保存できませんでした："+e.message);}};root.appendChild(b);});}
+async function renderProfileAchievements(){const root=$("profileAchievements");root.textContent="読み込み中...";try{const {data:r,error}=await sb.from("player_achievements").select("achievement,unlocked_at").eq("user_id",user.id).order("unlocked_at");if(error)throw error;root.innerHTML="";Object.entries(achievementNames).forEach(([k,v])=>{const a=(r||[]).find(x=>x.achievement===k);const d=document.createElement("div");d.className="feature-row";d.textContent=(a?"🏅 ":"🔒 ")+v+(a?" · "+new Date(a.unlocked_at).toLocaleDateString("ja-JP"):"");root.appendChild(d);});}catch(e){root.textContent="実績を読み込めませんでした。";}}
+function renderInventory(){const root=$("inventoryGrid");root.innerHTML="";if(!data.collection.length){root.textContent="まだ景品がないよ。プレイして景品をゲットしよう！";return;}data.collection.forEach((p,i)=>{const card=document.createElement("div");card.className="item";if(p.image){const img=document.createElement("img");img.src=p.image;img.alt=p.name||"景品";card.appendChild(img);}else{const em=document.createElement("div");em.className="emoji";em.textContent=p.emoji||"🎁";card.appendChild(em);}const n=document.createElement("strong");n.textContent=p.name||"景品";const r=document.createElement("small");r.textContent=(p.rarity||"N")+" · No."+String(i+1);card.append(n,r);root.appendChild(card);});}
+function socialUserCard(p,label,action){const row=document.createElement("div");row.className="social-user";const av=document.createElement("span");av.className="social-avatar";av.textContent=p.avatar_emoji||"👤";const info=document.createElement("div");info.className="social-user-info";const name=document.createElement("b");name.textContent=p.username||"プレイヤー";const id=document.createElement("small");id.textContent=p.player_id||"";info.append(name,id);row.append(av,info);if(label){const b=document.createElement("button");b.textContent=label;b.onclick=action;row.appendChild(b);}return row;}
+async function loadFriendsPage(){const incoming=$("friendIncoming"),friends=$("friendList");incoming.textContent="読み込み中...";friends.textContent="読み込み中...";try{const [{data:req,error:re},{data:list,error:le}]=await Promise.all([sb.rpc("cm_get_pending_friend_requests"),sb.rpc("cm_get_friends")]);if(re)throw re;if(le)throw le;incoming.innerHTML="";if(!req?.length)incoming.textContent="新しい申請はありません。";(req||[]).forEach(p=>incoming.appendChild(socialUserCard(p,"承認",async()=>{const {error}=await sb.from("friend_requests").update({status:"accepted",updated_at:new Date().toISOString()}).eq("id",p.request_id);if(error){alert(error.message);return;}await loadFriendsPage();})));friends.innerHTML="";if(!list?.length)friends.textContent="まだフレンドはいません。";(list||[]).forEach(p=>friends.appendChild(socialUserCard(p,null,null)));}catch(e){incoming.textContent="フレンド情報を読み込めません："+e.message;friends.textContent="";}}
+$("friendSearchButton").onclick=async()=>{const q=$("friendSearchInput").value.trim(),root=$("friendSearchResults");if(!q){root.textContent="名前かプレイヤーIDを入力してね。";return;}root.textContent="検索中...";try{const {data:r,error}=await sb.rpc("cm_search_players",{p_query:q});if(error)throw error;root.innerHTML="";if(!r?.length){root.textContent="プレイヤーが見つかりませんでした。";return;}r.forEach(p=>root.appendChild(socialUserCard(p,"申請する",async()=>{const {error}=await sb.from("friend_requests").insert({sender_id:user.id,receiver_id:p.id});if(error){alert(error.code==="23505"?"すでに申請済みか、登録済みの相手だよ。":error.message);return;}alert("フレンド申請を送ったよ！");})));}catch(e){root.textContent="検索できませんでした："+e.message;}};
+async function loadNotifications(){const root=$("notificationList");root.textContent="読み込み中...";try{const {data:r,error}=await sb.from("player_notifications").select("id,kind,title,body,is_read,created_at").order("created_at",{ascending:false}).limit(50);if(error)throw error;root.innerHTML="";if(!r?.length){root.textContent="通知はまだありません。";return;}r.forEach(n=>{const card=document.createElement("div");card.className="notification-item"+(n.is_read?"":" unread");const title=document.createElement("b");title.textContent=(n.is_read?"":"🔵 ")+n.title;const body=document.createElement("p");body.textContent=n.body||"";const date=document.createElement("small");date.textContent=new Date(n.created_at).toLocaleString("ja-JP");card.append(title,body,date);if(!n.is_read){const b=document.createElement("button");b.textContent="既読にする";b.onclick=async()=>{const {error}=await sb.from("player_notifications").update({is_read:true}).eq("id",n.id);if(error){alert(error.message);return;}loadNotifications();};card.appendChild(b);}root.appendChild(card);});}catch(e){root.textContent="通知を読み込めません："+e.message;}}
 function renderProfilePage(){
  if(!data)return;
  $("profileNameHeading").textContent=data.username;
+ $("profileAvatar").textContent=data.avatar_emoji||"👤";renderAvatarChoices();renderProfileAchievements();
  $("profileIdHeading").textContent="ID："+data.player_id;
  $("profileCoins").textContent=data.coins.toLocaleString();
  $("profileGems").textContent=data.gems.toLocaleString();
@@ -1425,6 +1441,10 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===tab));
  if(tab==="news")renderNews();
  if(tab==="support")loadSupportHistory();
+ if(tab==="profile")renderProfilePage();
+ if(tab==="friends")loadFriendsPage();
+ if(tab==="notifications")loadNotifications();
+ if(tab==="inventory")renderInventory();
  if(tab==="profile")renderProfilePage();
  if(tab==="community"){refreshCommunity();heartbeat();}
  if(tab==="missions")refreshDailyMissions();
