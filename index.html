@@ -911,7 +911,9 @@ async function drop(){
   const machineEl=document.querySelector(".machine");
   const machineRect=machineEl.getBoundingClientRect();
   const prizeRect=el.getBoundingClientRect();
-  const safeTop=Math.max(63,machineEl.clientHeight-claw.offsetHeight-$("chute").offsetHeight-4);
+  const chuteEl=machineEl.querySelector(".chute");
+  const chuteHeight=chuteEl?chuteEl.offsetHeight:0;
+  const safeTop=Math.max(63,machineEl.clientHeight-claw.offsetHeight-chuteHeight-4);
   const targetDropTop=Math.max(63,Math.min(safeTop,
    prizeRect.top-machineRect.top-machineEl.clientTop-claw.offsetHeight+el.offsetHeight*.58));
   claw.style.setProperty("--move-ms",motion.dropMs+"ms");
