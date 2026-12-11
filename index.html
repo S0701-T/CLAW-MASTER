@@ -750,7 +750,7 @@ body.guest-mode [data-tab="support"],body.guest-mode .support-menu-card,body.gue
    </div>
    <div class="guest-confirm" id="guestConfirmPanel" hidden>
     <h3>ゲストプレイの確認</h3>
-    <p class="auth-warning">※ 未登録ユーザーはサポートを受けられません。また、一部機能が制限されます。ゲストデータはこの端末に保存され、ログアウト・ブラウザデータ削除・機種変更時には引き継げない場合があります。</p>
+    <p class="auth-warning">※ 未登録ユーザーはサポートを受けられません。また、一部機能が制限されます。ゲストデータはこの端末のログイン状態にひもづきます。ログアウト・ブラウザデータ削除・機種変更時には復元できない場合があります。</p>
     <p class="auth-foot">この内容を確認したうえで、未登録ユーザーとしてゲームを開始します。</p>
     <button class="primary" id="guestConfirmBtn">確認してゲームを始める</button>
     <button class="guest-back" id="guestBackBtn">戻る</button>
@@ -1054,7 +1054,7 @@ function updateWelcomeForSession(){
  const guest=isGuestUser();
  $("continueBtn").hidden=!user;
  $("guestPlayBtn").hidden=!!user;
- $("guestIntroWarning").hidden=!!user;
+ $("guestIntroWarning").hidden=!!user&&!guest;
  $("lineLoginBtn").hidden=!!user&&!guest;
  $("guestConfirmPanel").hidden=true;
  $("authActions").style.display="grid";
