@@ -832,11 +832,11 @@ function chuteGeometry(prizeWidth=76,prizeHeight=90){
  const borderY=machineEl.clientTop;
  const centerX=cr.left+cr.width/2-mr.left-borderX;
  const centerY=cr.top+cr.height/2-mr.top-borderY;
- const maxClawTop=Math.max(63,machineEl.clientHeight-chute.offsetHeight-claw.offsetHeight-4);
+ const maxClawTop=Math.max(35,machineEl.clientHeight-chute.offsetHeight-claw.offsetHeight-4);
  return {
   x:Math.max(motion.minX,Math.min(motion.maxX,centerX/machineEl.clientWidth*100)),
   y:motion.maxY,
-  clawTop:Math.max(63,Math.min(maxClawTop,cr.top-mr.top-borderY-claw.offsetHeight+14)),
+  clawTop:Math.max(35,Math.min(maxClawTop,cr.top-mr.top-borderY-claw.offsetHeight+14)),
   prizeLeft:centerX-prizeWidth/2,
   prizeTop:centerY-prizeHeight/2
  };
@@ -857,9 +857,9 @@ function updatePosition(transitionMs=homePositioning?1500:motion.moveMs){
  claw.style.setProperty("--prong-closed",Math.max(12,motion.prongClosed)+"deg");
  claw.style.left=x+"%";
  const minY=motion.minY,maxY=motion.maxY;
- const maxTop=machineEl&&chute?Math.max(63,machineEl.clientHeight-chute.offsetHeight-claw.offsetHeight-4):107;
+ const maxTop=machineEl&&chute?Math.max(35,machineEl.clientHeight-chute.offsetHeight-claw.offsetHeight-4):107;
  const depthRatio=maxY===minY?0:(y-minY)/(maxY-minY);
- claw.style.top=(63+Math.max(0,Math.min(1,depthRatio))*(maxTop-63))+"px";
+ claw.style.top=(35+Math.max(0,Math.min(1,depthRatio))*(maxTop-35))+"px";
  $("xReadout").textContent="X "+Math.round(x);
  $("yReadout").textContent="Y "+Math.round(y);
 }
@@ -1136,8 +1136,8 @@ async function drop(){
   const prizeRect=el.getBoundingClientRect();
   const chuteEl=machineEl.querySelector(".chute");
   const chuteHeight=chuteEl?chuteEl.offsetHeight:0;
-  const safeTop=Math.max(63,machineEl.clientHeight-claw.offsetHeight-chuteHeight-4);
-  const targetDropTop=Math.max(63,Math.min(safeTop,
+  const safeTop=Math.max(35,machineEl.clientHeight-claw.offsetHeight-chuteHeight-4);
+  const targetDropTop=Math.max(35,Math.min(safeTop,
    prizeRect.top-machineRect.top-machineEl.clientTop-claw.offsetHeight+el.offsetHeight*.58));
   claw.style.setProperty("--move-ms",motion.dropMs+"ms");
   claw.style.top=targetDropTop+"px";
@@ -1158,9 +1158,9 @@ async function drop(){
    el.style.visibility="hidden";
 
    // Lift the prize, then align both claw and prize to the measured chute opening.
-   claw.style.top="70px";
+   claw.style.top="42px";
    carried.style.left=(x/100*machineEl.clientWidth-er.width/2)+"px";
-   carried.style.top=Math.max(70,70+claw.offsetHeight-er.height*.55)+"px";
+   carried.style.top=Math.max(42,42+claw.offsetHeight-er.height*.55)+"px";
    await wait(500);
    const target=chuteGeometry(er.width,er.height);
    if(!target)throw new Error("獲得口の位置を取得できなかったよ。PLAY画面を開き直してね。");
