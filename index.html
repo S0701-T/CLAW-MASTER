@@ -391,6 +391,33 @@ body.theme-night{--arcade:#a477ff;--arcade-soft:#a477ff77}
 @media(max-width:420px){.controls.crane-controls{padding:13px 8px;gap:10px}.dpad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,39px);gap:3px}#drop{min-width:105px!important;min-height:90px!important;padding:8px!important;font-size:19px!important}}
 @media(prefers-reduced-motion:reduce){.win-label,.confetti{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 
+
+/* V6: compact, balanced claw proportions */
+#claw{
+ width:76px!important;height:122px!important;
+ transform:translateX(-50%)!important;
+ filter:drop-shadow(0 3px 4px #0008) drop-shadow(0 0 4px #53cfff44)!important;
+}
+#claw .cable{
+ width:6px!important;height:39px!important;margin:0 auto!important;
+ border:1px solid #d8f4ff;border-radius:0 0 4px 4px;
+}
+#claw .head{
+ width:58px!important;height:30px!important;margin:0 auto!important;
+ border:2px solid #e7f5ff;border-radius:10px 10px 13px 13px;
+}
+#claw .head:before{inset:4px 5px;border-width:1px;border-radius:6px}
+#claw .head span{inset:4px 5px;font-size:6px;letter-spacing:.5px}
+#claw .head:after{left:-4px;right:-4px;top:9px;height:9px;border-left-width:2px;border-right-width:2px}
+#claw .prong{
+ top:27px;width:8px!important;height:43px!important;border-width:1px;
+ border-radius:5px 5px 8px 8px;
+}
+#claw .prong:after{height:6px}
+#claw .prong.l{left:13px}
+#claw .prong.m{left:33px;top:31px;width:8px!important;height:39px!important}
+#claw .prong.r{right:13px}
+
 </style>
 </head>
 
@@ -881,7 +908,16 @@ async function drop(){
 
   say("クレーン下降中...");
   beep(400);await wait(450);
-  claw.style.setProperty("--move-ms",motion.dropMs+"ms");claw.style.top="260px";await wait(motion.dropMs);claw.style.setProperty("--move-ms",(homePositioning?1500:motion.moveMs)+"ms");
+  const machineEl=document.querySelector(".machine");
+  const machineRect=machineEl.getBoundingClientRect();
+  const prizeRect=el.getBoundingClientRect();
+  const safeTop=Math.max(63,machineEl.clientHeight-claw.offsetHeight-$("chute").offsetHeight-4);
+  const targetDropTop=Math.max(63,Math.min(safeTop,
+   prizeRect.top-machineRect.top-machineEl.clientTop-claw.offsetHeight+el.offsetHeight*.58));
+  claw.style.setProperty("--move-ms",motion.dropMs+"ms");
+  claw.style.top=targetDropTop+"px";
+  await wait(motion.dropMs);
+  claw.style.setProperty("--move-ms",(homePositioning?1500:motion.moveMs)+"ms");
   claw.classList.add("closed");
   say("景品をキャッチ！");
   beep(700);await wait(350);
@@ -897,9 +933,9 @@ async function drop(){
    el.style.visibility="hidden";
 
    // Lift the prize, then align both claw and prize to the measured chute opening.
-   claw.style.top="115px";
+   claw.style.top="70px";
    carried.style.left=(x/100*machineEl.clientWidth-er.width/2)+"px";
-   carried.style.top=Math.max(70,115+claw.offsetHeight-er.height*.55)+"px";
+   carried.style.top=Math.max(70,70+claw.offsetHeight-er.height*.55)+"px";
    await wait(500);
    const target=chuteGeometry(er.width,er.height);
    if(!target)throw new Error("獲得口の位置を取得できなかったよ。PLAY画面を開き直してね。");
