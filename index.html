@@ -692,6 +692,15 @@ button.primary{background:linear-gradient(115deg,#68eaff,#8d9dff);color:#06111e;
 }
 @media(prefers-reduced-motion:no-preference){.auth-emblem{animation:authFloat 4s ease-in-out infinite}@keyframes authFloat{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-7px) rotate(-3deg)}}}
 
+
+.support-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+#support label{display:block;color:#b9c9e2;font-size:12px;margin:12px 0 5px}
+#support input,#support select,#support textarea{width:100%;padding:12px;background:#080f22;color:#fff;border:1px solid #40577f;border-radius:10px}
+#support textarea{resize:vertical;min-height:110px}
+.support-report{padding:12px 0;border-bottom:1px solid #ffffff20}
+.support-report small{display:block;color:#a9bad5;margin-top:5px}
+.support-status{display:inline-block;border:1px solid #42628b;border-radius:20px;padding:3px 8px;font-size:11px;margin-top:7px}
+@media(max-width:520px){.support-grid{grid-template-columns:1fr}}
 </style>
 </head>
 
@@ -742,6 +751,7 @@ button.primary{background:linear-gradient(115deg,#68eaff,#8d9dff);color:#06111e;
 <button data-tab="missions">🏆 ミッション</button>
 <button data-tab="news">📢 お知らせ</button>
 <button data-tab="community">🌟 COMMUNITY</button>
+<button data-tab="support">🛟 サポート</button>
 </nav>
 
 <section id="home" class="page active">
@@ -852,6 +862,34 @@ button.primary{background:linear-gradient(115deg,#68eaff,#8d9dff);color:#06111e;
 <h2>📢 開発者からのお知らせ</h2>
 <div id="newsContent" class="notice">現在お知らせはありません。</div>
 </div>
+</section>
+
+<section id="support" class="page">
+ <div class="panel">
+  <div class="home-section-head"><div><small>PLAYER SUPPORT</small><h2>🛟 サポートセンター</h2></div><span>HELP DESK</span></div>
+  <p class="notice">不具合の報告やお問い合わせはこちらから送ってね。送信内容は運営だけが確認できるよ。</p>
+  <div class="support-grid">
+   <div class="feature-card"><h3>🐛 不具合報告</h3><p class="feature-muted">動作がおかしい、景品が反映されないなど。</p></div>
+   <div class="feature-card"><h3>💬 お問い合わせ</h3><p class="feature-muted">質問や要望、ゲームについての連絡。</p></div>
+   <div class="feature-card"><h3>📢 お知らせ</h3><p class="feature-muted">最新情報は「お知らせ」タブで確認できるよ。</p></div>
+   <div class="feature-card"><h3>🎮 遊び方</h3><p class="feature-muted">PLAYでマシンを選択。左右・前後を操作して、DROPで景品をつかもう！</p></div>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>✉️ 運営にメッセージを送る</h2>
+  <label for="supportCategory">お問い合わせの種類</label>
+  <select id="supportCategory"><option value="bug">🐛 不具合報告</option><option value="inquiry">💬 お問い合わせ</option><option value="feedback">💡 ご意見・ご要望</option></select>
+  <label for="supportTitle">タイトル</label>
+  <input id="supportTitle" maxlength="100" placeholder="例：景品が図鑑に反映されない">
+  <label for="supportDetails">詳しい内容</label>
+  <textarea id="supportDetails" maxlength="3000" rows="5" placeholder="いつ・どの画面で・何が起きたかを書いてね。"></textarea>
+  <button class="primary" id="supportSubmit">送信する</button>
+  <div id="supportMessage" class="notice" aria-live="polite"></div>
+ </div>
+ <div class="panel">
+  <h2>📨 送信履歴・運営からの返信</h2>
+  <div id="supportHistory" class="notice">読み込み中...</div>
+ </div>
 </section>
 </main>
 
@@ -992,9 +1030,45 @@ async function loadProfile(){
 
  data=normalizeProfile(r);
  $("accountBar").textContent=data.username+" · "+data.player_id;
- update();renderCollection();renderMachine();renderNews();refreshCommunity();refreshDailyMissions();heartbeat();
+ update();renderCollection();renderMachine();renderNews();refreshCommunity();refreshDailyMissions();heartbeat();loadSupportHistory();
 }
 
+
+const supportStatusLabel={received:"受付済み",in_progress:"対応中",resolved:"解決済み"};
+async function loadSupportHistory(){
+ const root=$("supportHistory");if(!root)return;
+ root.textContent="読み込み中...";
+ try{
+  const {data:items,error}=await sb.from("support_reports").select("id,category,title,details,status,admin_reply,created_at").order("created_at",{ascending:false}).limit(20);
+  if(error)throw error;
+  root.innerHTML="";
+  if(!items?.length){root.textContent="まだ送信履歴はありません。";return;}
+  items.forEach(item=>{
+   const box=document.createElement("div");box.className="support-report";
+   const title=document.createElement("b");title.textContent=item.title;
+   const category=document.createElement("small");category.textContent=({bug:"不具合報告",inquiry:"お問い合わせ",feedback:"ご意見・ご要望"})[item.category]||"お問い合わせ";
+   const status=document.createElement("span");status.className="support-status";status.textContent=supportStatusLabel[item.status]||item.status;
+   const details=document.createElement("p");details.textContent=item.details;
+   const date=document.createElement("small");date.textContent=new Date(item.created_at).toLocaleString("ja-JP");
+   box.append(title,category,status,details,date);
+   if(item.admin_reply){const reply=document.createElement("p");reply.textContent="運営からの返信："+item.admin_reply;reply.style.color="#73e6ff";box.append(reply);}
+   root.append(box);
+  });
+ }catch(e){root.textContent="履歴を読み込めませんでした："+(e.message||"");}
+}
+$("supportSubmit").onclick=async()=>{
+ const btn=$("supportSubmit"),category=$("supportCategory").value,title=$("supportTitle").value.trim(),details=$("supportDetails").value.trim();
+ if(!title||details.length<5){$("supportMessage").textContent="タイトルと5文字以上の内容を入力してね。";return;}
+ btn.disabled=true;$("supportMessage").textContent="送信中...";
+ try{
+  const {error}=await sb.from("support_reports").insert({user_id:user.id,category,title,details});
+  if(error)throw error;
+  $("supportTitle").value="";$("supportDetails").value="";
+  $("supportMessage").textContent="送信できたよ！運営からの返信はこの下に表示されるよ。";
+  await loadSupportHistory();
+ }catch(e){$("supportMessage").textContent="送信できなかったよ："+(e.message||"");}
+ finally{btn.disabled=false;}
+};
 async function startOAuth(provider,buttonId,label,scopes){
  const btn=$(buttonId);
  btn.disabled=true;
@@ -1297,6 +1371,7 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===tab));
  if(tab==="news")renderNews();
+ if(tab==="support")loadSupportHistory();
  if(tab==="community"){refreshCommunity();heartbeat();}
  if(tab==="missions")refreshDailyMissions();
  if(tab==="play"){
@@ -1433,6 +1508,8 @@ async function init(){
 
   if(r.session){
    user=r.session.user;
+   const {data:isAdmin,error:adminCheckError}=await sb.rpc("is_claw_admin");
+   if(!adminCheckError&&isAdmin===true){window.location.replace("./admin.html");return;}
    await loadMotionSettings();
    showGame();
    // The app opens on HOME, so do not measure the hidden PLAY machine here.
