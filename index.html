@@ -427,7 +427,8 @@ body.theme-night{--arcade:#a477ff;--arcade-soft:#a477ff77}
 <button data-tab="create">✨ 景品作成</button>
 <button data-tab="shop">🛒 SHOP</button>
 <button data-tab="missions">🏆 ミッション</button>
-<button data-tab="news">📢 お知らせ</button>\n<button data-tab="community">🌟 COMMUNITY</button>
+<button data-tab="news">📢 お知らせ</button>
+<button data-tab="community">🌟 COMMUNITY</button>
 </nav>
 
 <section id="home" class="page active">
@@ -440,7 +441,8 @@ body.theme-night{--arcade:#a477ff;--arcade-soft:#a477ff77}
 <button class="home-menu-card" data-tab="create"><span class="menu-icon">✧</span><b>CREATE</b><small>オリジナル景品</small><i>↗</i></button>
 <button class="home-menu-card" data-tab="shop"><span class="menu-icon">◇</span><b>SHOP</b><small>ボーナス・ショップ</small><i>↗</i></button>
 <button class="home-menu-card" data-tab="missions"><span class="menu-icon">◎</span><b>MISSIONS</b><small>チャレンジ</small><i>↗</i></button>
-<button class="home-menu-card" data-tab="news"><span class="menu-icon">◉</span><b>NEWS</b><small>最新のお知らせ</small><i>↗</i></button>\n<button class="home-menu-card" data-tab="community"><span class="menu-icon">🏆</span><b>COMMUNITY</b><small>ランキング・実績・イベント</small><i>↗</i></button>
+<button class="home-menu-card" data-tab="news"><span class="menu-icon">◉</span><b>NEWS</b><small>最新のお知らせ</small><i>↗</i></button>
+<button class="home-menu-card" data-tab="community"><span class="menu-icon">🏆</span><b>COMMUNITY</b><small>ランキング・実績・イベント</small><i>↗</i></button>
 </div>
 <div class="panel home-news"><div class="home-section-head"><div><small>WHAT'S NEW</small><h2>最新のお知らせ</h2></div><button data-tab="news">すべて見る ↗</button></div><div id="homeNews" class="notice">お知らせを読み込み中...</div></div>
 <div class="home-foot">DESIGNED FOR PLAY · CLAW MASTER</div>
@@ -531,7 +533,8 @@ body.theme-night{--arcade:#a477ff;--arcade-soft:#a477ff77}
   <div class="feature-card"><h3>🟢 サーバー状況</h3><div class="feature-row"><span>現在オンライン</span><b id="onlineCount">計測中...</b></div><div class="feature-row"><span>接続状態</span><b id="connectionState">確認中</b></div><p class="feature-muted">オンライン人数は直近90秒以内に接続したアカウント数。</p></div>
  </div></div>
 </section>
-\n<section id="news" class="page">
+
+<section id="news" class="page">
 <div class="panel">
 <h2>📢 開発者からのお知らせ</h2>
 <div id="newsContent" class="notice">現在お知らせはありません。</div>
@@ -638,7 +641,8 @@ async function refreshDailyMissions(){
  const plays=p?.plays||0,wins=p?.wins||0,claims=(c||[]).map(x=>x.mission);box.innerHTML="";
  [["play","プレイ1回",plays>=1,10],["win","景品GET 1回",wins>=1,20]].forEach(([k,label,done,reward])=>{const wrap=document.createElement("div");wrap.className="feature-row";const span=document.createElement("span");span.textContent=label+" · "+(done?"達成":"未達成");const btn=document.createElement("button");btn.textContent=claims.includes(k)?"受取済み":"+"+reward+"コイン受取";btn.disabled=!done||claims.includes(k);btn.onclick=async()=>{btn.disabled=true;try{const {data:r,error}=await sb.rpc("cm_claim_daily_mission",{p_mission:k});if(error)throw error;data.coins=Number(r.coins);update();await refreshDailyMissions();alert(reward+"コインGET！");}catch(e){alert(e.message||"受け取れませんでした");btn.disabled=false;}};wrap.append(span,btn);box.append(wrap);});
 }
-\nfunction authMessage(t){$("authError").textContent=t}
+
+function authMessage(t){$("authError").textContent=t}
 
 function showAuth(){
  $("authGate").style.display="grid";
@@ -866,7 +870,8 @@ async function drop(){
 
   data.coins=+r.coins;data.gems=+r.gems;
   data.plays=+r.plays;data.wins=+r.wins;
-  data.collection=Array.isArray(r.collection)?r.collection:[];\n  refreshCommunity();refreshDailyMissions();
+  data.collection=Array.isArray(r.collection)?r.collection:[];
+  refreshCommunity();refreshDailyMissions();
   update();renderCollection();
 
   const el=area.children[idx];
@@ -966,7 +971,9 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
  const tab=b.dataset.tab;
  document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===tab));
- if(tab==="news")renderNews();\n if(tab==="community"){refreshCommunity();heartbeat();}\n if(tab==="missions")refreshDailyMissions();
+ if(tab==="news")renderNews();
+ if(tab==="community"){refreshCommunity();heartbeat();}
+ if(tab==="missions")refreshDailyMissions();
  if(tab==="play"){
   // Wait until PLAY is visible before measuring its real layout on mobile and desktop.
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -1125,7 +1132,8 @@ sb.auth.onAuthStateChange((event,session)=>{
  }
 });
 
-init();\nsetInterval(heartbeat,30000);
+init();
+setInterval(heartbeat,30000);
 
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{
