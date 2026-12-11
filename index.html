@@ -1682,6 +1682,33 @@ $("daily").onclick=async()=>{
 };
 
 let authCheckRunning=false;
+let sessionLoadPromise=null;
+let activeSessionId=null;
+
+async function syncAuthenticatedSession(session){
+ if(!session){user=null;data=null;activeSessionId=null;updateWelcomeForSession();return;}
+ const nextUser=session.user;
+ if(!nextUser)return;
+ user=nextUser;
+ updateWelcomeForSession();
+ if(activeSessionId===nextUser.id&&data)return;
+ if(sessionLoadPromise)return sessionLoadPromise;
+ activeSessionId=nextUser.id;
+ sessionLoadPromise=(async()=>{
+  authMessage("ログイン情報を読み込み中...");
+  try{
+   await loadMotionSettings();
+   await loadProfile();
+   updateWelcomeForSession();
+   authMessage("");
+  }catch(e){
+   // Keep the authenticated session visible even if profile data needs attention.
+   updateWelcomeForSession();
+   authMessage("ログインは確認できたけど、プレイヤーデータを読み込めなかったよ："+(e.message||"再読み込みしてね"));
+  }
+ })().finally(()=>{sessionLoadPromise=null;});
+ return sessionLoadPromise;
+}
 
 async function init(){
  if(authCheckRunning)return;
@@ -1695,21 +1722,13 @@ async function init(){
  try{
   const {data:r,error}=await sb.auth.getSession();
   if(error)throw error;
-  if(r.session){
-   user=r.session.user;
-   const {data:refreshed}=await sb.auth.refreshSession();
-   if(refreshed?.session)user=refreshed.session.user;
-   await loadMotionSettings();
-   await loadProfile();
-   updateWelcomeForSession();
-   authMessage("");
-  }else{
+  await syncAuthenticatedSession(r.session);
+  if(!r.session){
    user=null;data=null;
    updateWelcomeForSession();
    authMessage("");
   }
  }catch(e){
-  user=null;data=null;
   updateWelcomeForSession();
   authMessage("ログイン情報を確認できなかったよ："+(e.message||"再度ログインしてね"));
  }finally{
@@ -1719,11 +1738,17 @@ async function init(){
 
 sb.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_OUT"){
-  user=null;data=null;showAuth();
+  user=null;data=null;activeSessionId=null;sessionLoadPromise=null;
+  document.body.classList.remove("guest-mode");
+  showAuth();
+  return;
+ }
+ if(session&&(event==="SIGNED_IN"||event==="INITIAL_SESSION"||event==="TOKEN_REFRESHED"||event==="USER_UPDATED")){
+  // Defer Supabase queries until after the auth callback returns to avoid lock contention.
+  Promise.resolve().then(()=>syncAuthenticatedSession(session));
  }
 });
 
-init();
 setInterval(heartbeat,30000);
 
 if("serviceWorker" in navigator){
