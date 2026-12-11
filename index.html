@@ -561,6 +561,86 @@ button.primary{background:linear-gradient(115deg,#68eaff,#8d9dff);color:#06111e;
 }
 @media(prefers-reduced-motion:reduce){.page{animation:none}}
 
+
+
+/* V7 · CLAW ARM GEOMETRY FIX
+   Keep the arm dimensions driven by the existing admin motion settings.
+   The head is centered over three evenly spaced fingers. */
+#claw{
+ width:var(--claw-width,72px)!important;
+ height:calc(var(--cable-length,57px) + 78px)!important;
+ transform:translateX(-50%) translateZ(35px)!important;
+ transform-origin:top center!important;
+}
+#claw .cable{
+ display:block!important;
+ width:7px!important;
+ height:var(--cable-length,57px)!important;
+ margin:0 auto!important;
+ border:1px solid #d8f4ff!important;
+ border-radius:0 0 4px 4px!important;
+ background:repeating-linear-gradient(180deg,#263c5b 0 4px,#d8efff 5px 7px,#526c91 8px 10px)!important;
+ box-shadow:0 0 8px #4edbff88!important;
+}
+#claw .head{
+ position:relative!important;
+ display:block!important;
+ width:68px!important;
+ height:30px!important;
+ margin:0 auto!important;
+ border:2px solid #e7f5ff!important;
+ border-radius:10px 10px 13px 13px!important;
+ background:linear-gradient(145deg,#faffff 0%,#a9c4e7 35%,#526b98 72%,#dcecff 100%)!important;
+ box-shadow:inset 0 2px 3px #fff,0 3px 7px #0009,0 0 12px #6fe4ff66!important;
+}
+#claw .head:before{
+ inset:4px 5px!important;
+ border:1px solid #7eeaff!important;
+ border-radius:6px!important;
+ background:linear-gradient(145deg,#152b4b,#071326)!important;
+}
+#claw .head span{
+ inset:4px 5px!important;
+ font-size:6px!important;
+ letter-spacing:.5px!important;
+}
+#claw .head:after{
+ left:-4px!important;right:-4px!important;top:9px!important;height:9px!important;
+ border-left:2px solid #48dfff!important;border-right:2px solid #48dfff!important;
+}
+#claw .prong{
+ position:absolute!important;
+ top:69px!important;
+ width:9px!important;height:48px!important;
+ border:1px solid #e6f5ff!important;
+ border-radius:5px 5px 8px 8px!important;
+ background:linear-gradient(90deg,#506b94 0%,#dcecff 35%,#fff 52%,#8da9d0 78%,#405b84 100%)!important;
+ box-shadow:inset 0 0 3px #fff,0 3px 5px #0009,0 0 6px #63dfff66!important;
+ transform-origin:top center!important;
+}
+#claw .prong:after{
+ content:""!important;
+ position:absolute!important;
+ bottom:0!important;left:0!important;right:0!important;height:7px!important;
+ background:linear-gradient(90deg,#354c70,#eaf7ff,#526b91)!important;
+ border-radius:2px 2px 6px 6px!important;
+}
+#claw .prong.l{
+ left:13px!important;right:auto!important;
+ transform:rotate(var(--prong-open,42deg))!important;
+}
+#claw .prong.m{
+ left:calc(50% - 4px)!important;right:auto!important;
+ top:76px!important;width:9px!important;height:41px!important;
+ transform:rotate(0)!important;
+}
+#claw .prong.r{
+ right:13px!important;left:auto!important;
+ transform:rotate(calc(-1 * var(--prong-open,42deg)))!important;
+}
+#claw.closed .prong.l{transform:rotate(var(--prong-closed,12deg))!important}
+#claw.closed .prong.r{transform:rotate(calc(-1 * var(--prong-closed,12deg)))!important}
+
 </style>
 </head>
 
