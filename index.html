@@ -1456,7 +1456,7 @@ async function drop(){
   claw.classList.remove("closed");
 
   say("クレーン下降中...");
-  beep(400);await wait(450);
+  tone(510,{type:"sawtooth",endFreq:150,duration:.38,volume:.025});noiseBurst({duration:.24,volume:.018,filter:650,delay:.04});await wait(450);
   const machineEl=document.querySelector(".machine");
   const machineRect=machineEl.getBoundingClientRect();
   const prizeRect=el.getBoundingClientRect();
@@ -1471,7 +1471,7 @@ async function drop(){
   claw.style.setProperty("--move-ms",(homePositioning?1500:motion.moveMs)+"ms");
   claw.classList.add("closed");
   say("景品をキャッチ！");
-  beep(700);await wait(350);
+  catchSound();await wait(350);
 
   if(r.success&&r.prize){
    // Visually attach a copy of the won prize to the claw while it travels.
@@ -1512,7 +1512,7 @@ async function drop(){
    carried.style.transform="translateY(32px) scale(.72)";
    carried.style.opacity="0";
    say("🎉 獲得口に景品をお届け！");
-   beep(950);await wait(450);
+   chuteSound();await wait(450);
    carried.remove();
    el.style.visibility="";
    el.classList.remove("selected");
@@ -1531,7 +1531,7 @@ async function drop(){
     renderMachineSlots();
    }
    say("おしい！もう一回チャレンジ！");
-   beep(180);
+   loseSound();
   }
  }catch(e){
   say(e.message||"通信エラー。ログイン状態を確認してね。");
