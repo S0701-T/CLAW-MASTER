@@ -588,7 +588,8 @@ function chuteGeometry(prizeWidth=76,prizeHeight=90){
   y:motion.maxY,
   clawTop:Math.max(63,Math.min(maxClawTop,cr.top-mr.top-borderY-claw.offsetHeight+14)),
   prizeLeft:centerX-prizeWidth/2,
-  prizeTop:centerY-prizeHeight/2
+  // Place the carried prize just above the chute opening, never below the cabinet.
+  prizeTop:Math.max(0,Math.min(machineEl.clientHeight-chute.offsetHeight-prizeHeight,cr.top-mr.top-borderY-prizeHeight+4))
  };
 }
 function homePosition(){
@@ -881,7 +882,15 @@ async function drop(){
 
   say("クレーン下降中...");
   beep(400);await wait(450);
-  claw.style.setProperty("--move-ms",motion.dropMs+"ms");claw.style.top="260px";await wait(motion.dropMs);claw.style.setProperty("--move-ms",(homePositioning?1500:motion.moveMs)+"ms");
+  const machineForDrop=document.querySelector(".machine");
+  const machineRectForDrop=machineForDrop.getBoundingClientRect();
+  const prizeRectForDrop=el.getBoundingClientRect();
+  const safeMaxTop=Math.max(63,machineForDrop.clientHeight-claw.offsetHeight-42);
+  const dropTop=Math.max(63,Math.min(safeMaxTop,prizeRectForDrop.top-machineRectForDrop.top-machineForDrop.clientTop-claw.offsetHeight+34));
+  claw.style.setProperty("--move-ms",motion.dropMs+"ms");
+  claw.style.top=dropTop+"px";
+  await wait(motion.dropMs);
+  claw.style.setProperty("--move-ms",(homePositioning?1500:motion.moveMs)+"ms");
   claw.classList.add("closed");
   say("景品をキャッチ！");
   beep(700);await wait(350);
@@ -1143,3 +1152,43 @@ if("serviceWorker" in navigator){
 </script>
 </body>
 </html>
+
+/* V14 CLAW PROPORTIONS + SAFE PRIZE RETURN */
+#claw{
+  width:78px!important;
+  height:120px!important;
+  transform:translateX(-50%)!important;
+  filter:drop-shadow(0 4px 5px #0009) drop-shadow(0 0 5px var(--arcade-soft,#53cfff55))!important;
+}
+#claw .cable{
+  width:7px!important;
+  height:38px!important;
+  border:1px solid #d8f4ff;
+  border-radius:0 0 4px 4px;
+}
+#claw .head{
+  width:58px!important;
+  height:22px!important;
+  margin:0 auto!important;
+  border:2px solid #e7f5ff!important;
+  border-radius:9px!important;
+  background:linear-gradient(180deg,#f8fcff,#7894b8 55%,#dcecff)!important;
+  box-shadow:inset 0 1px 2px #fff,0 3px 5px #0008!important;
+}
+#claw .head:before,#claw .head:after{display:none!important}
+#claw .head span{display:none!important}
+#claw .prong{
+  top:54px!important;
+  width:8px!important;
+  height:54px!important;
+  border:1px solid #e6f5ff!important;
+  border-radius:5px 5px 7px 7px!important;
+  background:linear-gradient(90deg,#526b91,#f5fbff 48%,#7189b0)!important;
+  box-shadow:0 2px 4px #0008!important;
+}
+#claw .prong:after{height:7px!important}
+#claw .prong.l{left:14px!important;transform:rotate(var(--prong-open,25deg))!important}
+#claw .prong.m{left:34px!important;top:57px!important;width:8px!important;height:51px!important}
+#claw .prong.r{right:14px!important;transform:rotate(calc(-1 * var(--prong-open,25deg)))!important}
+#claw.closed .prong.l{transform:rotate(var(--prong-closed,5deg))!important}
+#claw.closed .prong.r{transform:rotate(calc(-1 * var(--prong-closed,5deg)))!important}
