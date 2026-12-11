@@ -1,4 +1,4 @@
-const CACHE_NAME = "claw-master-v15-claw-motion";
+const CACHE_NAME = "claw-master-v16-chute-selector";
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
