@@ -418,6 +418,149 @@ body.theme-night{--arcade:#a477ff;--arcade-soft:#a477ff77}
 #claw .prong.m{left:33px;top:31px;width:8px!important;height:39px!important}
 #claw .prong.r{right:13px}
 
+
+
+/* CLAW MASTER V6.0 · NEXT-GEN ARCADE REDESIGN
+   Presentation-only layer: preserve existing gameplay IDs and JS behavior. */
+:root{
+ --arcade:#5cf2ff;--arcade2:#a78bfa;--arcade3:#ffcf70;
+ --ink:#050914;--panel:#101a2c;--edge:#29445d;
+}
+html{scroll-behavior:smooth}
+body{
+ background:
+  radial-gradient(ellipse at 50% -12%,#1d7390 0,transparent 42%),
+  radial-gradient(ellipse at 100% 30%,#573c8b33,transparent 34%),
+  linear-gradient(160deg,#030711 0%,#081426 48%,#050812 100%);
+ color:#effaff;
+}
+header{
+ min-height:76px;padding:12px clamp(14px,4vw,42px);
+ background:linear-gradient(180deg,#07111deF,#07111dcc);
+ border-bottom:1px solid #6beaff35;
+ box-shadow:0 12px 34px #0008,0 1px #ffffff12 inset;
+}
+.logo{font-size:19px;letter-spacing:.22em;text-shadow:0 0 18px #4deaff66}
+.logo:before{color:var(--arcade);text-shadow:0 0 15px var(--arcade)}
+.wallet span{border-color:#5ceaff36;background:linear-gradient(135deg,#15334a,#0c1729);color:#e9fbff}
+main{max-width:1240px;padding-top:18px}
+.tabs{
+ border:1px solid #8ddfff30;border-radius:18px;
+ background:#07111de8;box-shadow:0 15px 38px #0008,0 1px #ffffff16 inset;
+}
+.tabs button{border-radius:12px;font-size:11px;letter-spacing:.07em}
+.tabs button.active{
+ background:linear-gradient(135deg,#1d7890aa,#644b9c88);
+ border-color:#72efff88;color:#fff;
+ box-shadow:0 0 20px #44dfff26,inset 0 1px #ffffff44;
+}
+.panel{
+ background:linear-gradient(145deg,#14263aeF,#0a1425f5);
+ border:1px solid #7adfff2b;border-top-color:#b8f1ff55;
+ border-radius:24px;box-shadow:0 22px 55px #0008,inset 0 1px #ffffff17;
+ backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+}
+h2{font-size:16px;letter-spacing:.08em;color:#e9faff}
+button{border-color:#7bdcf344;background:linear-gradient(145deg,#243c55,#101d31);color:#eafaff}
+button.primary{background:linear-gradient(115deg,#68eaff,#8d9dff);color:#06111e;border:1px solid #c5f8ff;font-weight:950}
+#play.active{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(230px,.65fr);gap:16px;align-items:start}
+#play>.panel:first-child{grid-column:1;grid-row:1 / span 2;padding:clamp(14px,2.2vw,24px)}
+#play>.panel:nth-child(2){grid-column:2;grid-row:1}
+.machine-select{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:7px;background:#050c18;border:1px solid #8bdfff29;border-radius:17px}
+.machine-select button{font-size:10px;line-height:1.65;border-radius:12px;background:#14243a;border:1px solid #5e809b55}
+.machine-select button.active{color:#fff2c8;border-color:#ffda82;background:linear-gradient(145deg,#8e672c66,#17263b);box-shadow:0 0 18px #ffcb5a28,inset 0 1px #fff7}
+.machine{
+ height:clamp(390px,54vw,570px)!important;
+ position:relative;isolation:isolate;overflow:hidden;
+ border:9px solid transparent!important;border-radius:30px!important;
+ background:
+  linear-gradient(180deg,#0c2942 0%,#153e5d 44%,#08182c 100%) padding-box,
+  linear-gradient(135deg,#e4fbff,#50e8ff 17%,#41678e 36%,#e9faff 52%,#a77bff 72%,#e4fbff) border-box!important;
+ box-shadow:inset 0 0 0 2px #d8faff28,inset 0 0 65px #000c,0 20px 45px #000b,0 0 30px #45dfff20!important;
+}
+.machine:before{
+ content:"CLAW MASTER  /  LIVE PRIZE ZONE";
+ top:0;left:0;right:0;height:37px;z-index:8;
+ display:grid;place-items:center;
+ color:#dffaff!important;font-size:10px;font-weight:950;letter-spacing:.25em;
+ background:linear-gradient(180deg,#dffaff25,#06111eaa)!important;
+ border-bottom:1px solid #6ceaff66!important;
+ text-shadow:0 0 12px #4beaff!important;
+}
+.machine:after{
+ inset:37px 0 0;z-index:6!important;pointer-events:none;
+ background:linear-gradient(105deg,#ffffff1a,transparent 18%,transparent 78%,#ffffff10),radial-gradient(ellipse at 50% 0%,#65eaff24,transparent 62%)!important;
+}
+.machine .rail{top:55px;z-index:4;height:7px;border-radius:10px;background:linear-gradient(90deg,#54dfff,#f4ffff,#a4aaff)!important;box-shadow:0 0 9px #54eaff,0 0 22px #54eaff99!important}
+.machine .prize-area{left:7%;right:7%;bottom:44px;height:65%;z-index:2}
+.machine .prize-area:before{border-color:#9beaff32;background:linear-gradient(180deg,#9beaff0b,#020a1888)}
+.machine .prize{
+ border-radius:20px 20px 13px 13px!important;
+ background:linear-gradient(145deg,#effcff,#9fc7e6 55%,#557b9e)!important;
+ border:2px solid #e9fbff!important;
+ box-shadow:inset 0 2px 5px #fff,0 12px 20px #0009!important;
+}
+.machine .prize.selected{outline:3px solid #ffe28a!important;box-shadow:0 0 28px #ffe28a99,0 12px 20px #0009!important}
+.machine .chute{
+ width:92px;height:42px;right:10px;bottom:0;z-index:9;
+ display:grid;place-items:center;padding:0;
+ color:#dffaff;font-size:11px;font-weight:950;letter-spacing:.14em;
+ background:linear-gradient(180deg,#071321,#020711);
+ border:2px solid #81eaff;border-bottom:0;border-radius:13px 13px 0 0;
+ box-shadow:0 0 18px #55eaff44,inset 0 2px #ffffff22;
+}
+#claw{filter:drop-shadow(0 5px 7px #000b) drop-shadow(0 0 7px #6beaff66)!important}
+#claw .cable{background:linear-gradient(90deg,#607e9c,#f5ffff,#6c8cac)!important}
+#claw .head{background:linear-gradient(145deg,#faffff,#8db5d2)!important;border-color:#f4ffff!important;box-shadow:0 0 16px #62eaff55!important}
+#claw .prong{background:linear-gradient(90deg,#6c87a2,#f5ffff,#718ba6)!important}
+.axis-label{margin:13px 0 9px;color:#83cce0;font-size:9px;letter-spacing:.23em}
+.controls.crane-controls{
+ padding:17px 14px!important;gap:clamp(12px,4vw,32px)!important;
+ border:1px solid #8bdfff32!important;border-radius:22px!important;
+ background:linear-gradient(145deg,#152942,#080f1e)!important;
+ box-shadow:inset 0 1px #ffffff1a,0 14px 30px #0008!important;
+}
+.dpad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,43px);gap:5px}
+.dpad button{
+ background:linear-gradient(145deg,#42617b,#14283e)!important;
+ border:1px solid #a7d9ed!important;border-radius:13px!important;
+ box-shadow:inset 0 2px #ffffff55,0 5px 0 #07101d,0 8px 13px #0009!important;
+}
+.dpad .center{color:var(--arcade)!important}
+#drop{
+ min-height:102px!important;max-width:250px;min-width:140px!important;
+ border:2px solid #ffc1c6!important;border-radius:22px!important;
+ background:linear-gradient(155deg,#ff858c 0%,#ed3449 48%,#94152c 100%)!important;
+ box-shadow:inset 0 3px 5px #ffffff99,inset 0 -8px 13px #600b1c99,0 7px 0 #560b1c,0 13px 22px #000b,0 0 24px #ff3e5966!important;
+ color:#fff!important;font-size:clamp(20px,4vw,28px)!important;font-weight:1000!important;letter-spacing:.18em!important;
+}
+#drop:active{transform:translateY(6px) scale(.985)!important;box-shadow:inset 0 5px 12px #57000e,0 1px 0 #560b1c!important}
+.position-readout{color:#9beaff;letter-spacing:.2em;font-size:11px}
+.status{border:1px solid #66dfff38;background:linear-gradient(90deg,#12334b,#111d34);border-radius:14px;color:#e6faff;padding:13px;font-weight:750}
+#play>.panel:nth-child(2) .row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#play>.panel:nth-child(2) .row>div{padding:17px 13px;border-radius:17px;border:1px solid #8bdfff2c;background:linear-gradient(145deg,#1c3650,#0b1728)}
+#play>.panel:nth-child(2) b{display:block;margin-top:8px;font-size:27px;color:#7eeaff;font-variant-numeric:tabular-nums}
+.home-hero{border-color:#6beaff44;background:radial-gradient(ellipse at 78% 45%,#6beaff2b,transparent 36%),linear-gradient(130deg,#14334b,#121b32 60%,#1a1634)}
+.home-title span{color:#75eaff;text-shadow:0 0 28px #59dfff55}
+.home-kicker{color:#78dced}
+.home-stat,.home-menu-card,.home-news{border-color:#79dfff2b;background:linear-gradient(145deg,#172d45,#0c1729)}
+.home-stat b{color:#85edff}
+.item{background:linear-gradient(145deg,#172d45,#0c1729);border-color:#7bdfff30}
+@media(max-width:720px){
+ #play.active{grid-template-columns:1fr;gap:12px}
+ #play>.panel:first-child,#play>.panel:nth-child(2){grid-column:1;grid-row:auto}
+ .machine{height:clamp(380px,112vw,500px)!important}
+}
+@media(max-width:430px){
+ header{min-height:70px}
+ .machine{height:390px!important;border-width:7px!important}
+ .controls.crane-controls{padding:13px 9px!important;gap:10px!important}
+ .dpad{grid-template-columns:repeat(3,43px);grid-template-rows:repeat(3,40px);gap:4px}
+ #drop{min-height:91px!important;min-width:112px!important;font-size:19px!important}
+ .machine .prize{height:74px}
+}
+@media(prefers-reduced-motion:reduce){.page{animation:none}}
+
 </style>
 </head>
 
@@ -461,7 +604,7 @@ body.theme-night{--arcade:#a477ff;--arcade-soft:#a477ff77}
 <section id="home" class="page active">
 <div class="home-hero panel"><div class="home-kicker">S.T.GAMES PRESENTS</div><div class="home-title">CLAW <span>MASTER</span></div><p>YOUR NEXT PRIZE IS WAITING.</p><button class="primary home-play" data-tab="play">PLAY NOW <span>↗</span></button><div class="home-orb orb-one"></div><div class="home-orb orb-two"></div></div>
 <div class="home-stats"><div class="home-stat"><small>COINS</small><b id="homeCoins">0</b></div><div class="home-stat"><small>GEMS</small><b id="homeGems">0</b></div><div class="home-stat"><small>PLAYS</small><b id="homePlays">0</b></div><div class="home-stat"><small>PRIZES</small><b id="homeWins">0</b></div></div>
-<div class="home-section-head"><div><small>EXPLORE</small><h2>ゲームメニュー</h2></div><span>V5.0</span></div>
+<div class="home-section-head"><div><small>EXPLORE</small><h2>ゲームメニュー</h2></div><span>V6.0</span></div>
 <div class="home-menu">
 <button class="home-menu-card" data-tab="play"><span class="menu-icon">⌖</span><b>PLAY</b><small>クレーンゲーム</small><i>↗</i></button>
 <button class="home-menu-card" data-tab="collection"><span class="menu-icon">▦</span><b>COLLECTION</b><small>景品コレクション</small><i>↗</i></button>
