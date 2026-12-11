@@ -362,10 +362,40 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
 
 /* COMMUNITY FEATURES */
 .feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.feature-card{padding:14px;border:1px solid #d8efff26;border-radius:18px;background:#ffffff0b;margin:8px 0}.feature-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff18;font-size:12px}.feature-row:last-child{border:0}.feature-muted{color:#a9bad5;font-size:11px}.feature-pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#9beaff20;color:#d8f6ff;font-size:10px}
+
+/* V12 NEON ARCADE CABINET */
+:root{--arcade:#20eaff;--arcade-soft:#20eaff55;--arcade-pink:#ff35d3;--arcade-gold:#ffe36b}
+body{background:radial-gradient(ellipse at 50% -10%,#153a58 0,transparent 48%),linear-gradient(160deg,#030610,#080d1d 58%,#03050d)}
+.machine{border:7px solid transparent!important;border-radius:25px!important;background:linear-gradient(180deg,#071b32,#102b49 48%,#050b19) padding-box,linear-gradient(135deg,var(--arcade),#fff 18%,var(--arcade-pink) 48%,#fff 70%,var(--arcade)) border-box!important;box-shadow:inset 0 0 0 2px #ffffff22,inset 0 0 42px #000,0 0 13px var(--arcade-soft),0 0 34px var(--arcade-soft),0 18px 40px #000b!important;transition:box-shadow .35s,border-color .35s,filter .35s}
+.machine:before{color:var(--arcade)!important;text-shadow:0 0 7px var(--arcade),0 0 18px var(--arcade)!important;background:linear-gradient(180deg,#ffffff18,#0005)!important;border-bottom-color:var(--arcade-soft)!important}
+.machine:after{background:linear-gradient(105deg,#ffffff1b,transparent 18%,transparent 78%,#ffffff12),radial-gradient(ellipse at 50% 0%,var(--arcade-soft),transparent 65%)!important}
+.rail{background:linear-gradient(90deg,var(--arcade),#fff,var(--arcade))!important;box-shadow:0 0 8px var(--arcade),0 0 19px var(--arcade)!important}
+.machine-select button.active{color:var(--arcade)!important;border-color:var(--arcade)!important;box-shadow:0 0 12px var(--arcade-soft),inset 0 0 12px var(--arcade-soft)!important}
+body.theme-basic{--arcade:#24eaff;--arcade-soft:#24eaff66}
+body.theme-candy{--arcade:#ff55d7;--arcade-soft:#ff55d766}
+body.theme-night{--arcade:#a477ff;--arcade-soft:#a477ff77}
+.controls.crane-controls{display:flex;align-items:center;justify-content:space-between;gap:clamp(12px,5vw,34px);padding:18px 12px;margin-top:14px;border:1px solid #ffffff20;border-radius:22px;background:linear-gradient(145deg,#18243b,#080e1d);box-shadow:inset 0 2px 7px #ffffff12,0 12px 24px #0007}
+.dpad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,43px);gap:4px;touch-action:none}
+.dpad button{min-width:0!important;min-height:0!important;padding:0!important;border-radius:11px;color:#eafaff;font-size:19px;font-weight:1000;background:linear-gradient(145deg,#40536f,#17253c)!important;border:1px solid #91b9d5!important;box-shadow:inset 0 2px 2px #ffffff55,0 5px 0 #07101e,0 7px 12px #0009!important;transition:transform .07s,box-shadow .07s,filter .07s!important;touch-action:none}
+.dpad .up{grid-column:2;grid-row:1}.dpad .left{grid-column:1;grid-row:2}.dpad .center{grid-column:2;grid-row:2;pointer-events:none;color:var(--arcade);font-size:14px;opacity:.8}.dpad .right{grid-column:3;grid-row:2}.dpad .down{grid-column:2;grid-row:3}
+.dpad button:active{transform:translateY(4px) scale(.96)!important;box-shadow:inset 0 3px 7px #0009,0 1px 0 #07101e!important;filter:brightness(1.25)}
+#drop{flex:1;max-width:230px;min-width:130px!important;min-height:100px!important;border:2px solid #ffb0b0!important;border-radius:22px!important;color:#fff!important;font-size:clamp(19px,4vw,27px)!important;font-weight:1000!important;letter-spacing:.16em!important;background:linear-gradient(155deg,#ff7777 0%,#ed252f 45%,#8d071b 100%)!important;text-shadow:0 2px 3px #68000c;box-shadow:inset 0 3px 4px #ffffff99,inset 0 -8px 12px #5c001b99,0 7px 0 #5c0715,0 12px 20px #000b,0 0 22px #ff273b55!important;transition:transform .08s,box-shadow .08s,filter .08s!important}
+#drop:active{transform:translateY(7px) scale(.985)!important;box-shadow:inset 0 5px 12px #57000e,0 0 0 #5c0715,0 3px 9px #0009!important;filter:brightness(1.18)}
+#drop:disabled{filter:grayscale(.45);opacity:.65}
+#winFx{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden;display:none}
+#winFx.show{display:block}
+.win-label{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.2) rotate(-10deg);font-size:clamp(48px,13vw,100px);font-weight:1000;font-style:italic;letter-spacing:.06em;color:#fff;text-shadow:0 4px 0 #ff8b00,0 0 12px #fff,0 0 32px #ffb300,0 0 65px #ff3bce;white-space:nowrap;animation:getPop .9s cubic-bezier(.16,1.5,.4,1) both}
+@keyframes getPop{0%{transform:translate(-50%,-50%) scale(.15) rotate(-14deg);opacity:0}65%{transform:translate(-50%,-50%) scale(1.18) rotate(5deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}}
+.confetti{position:absolute;top:-18px;width:9px;height:14px;border-radius:2px;animation:confettiFall var(--fall,2.4s) linear forwards;transform:rotate(var(--spin,0deg));box-shadow:0 0 8px #fff6}
+@keyframes confettiFall{to{transform:translate3d(var(--drift,0px),110vh,0) rotate(900deg);opacity:.9}}
+@media(max-width:420px){.controls.crane-controls{padding:13px 8px;gap:10px}.dpad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,39px);gap:3px}#drop{min-width:105px!important;min-height:90px!important;padding:8px!important;font-size:19px!important}}
+@media(prefers-reduced-motion:reduce){.win-label,.confetti{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
 </style>
 </head>
 
-<body>
+<body class="theme-basic">
+<div id="winFx" aria-hidden="true"></div>
 
 <div id="authGate">
  <div class="auth-card">
@@ -434,11 +464,14 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
 </div>
 <div class="axis-label">X AXIS · 左右 / Y AXIS · 奥行き</div>
 <div class="controls crane-controls">
-<button id="left" aria-label="左へ">◀ LEFT</button>
-<button id="back" aria-label="奥へ">▲ BACK</button>
-<button class="primary" id="drop">▼ DROP</button>
-<button id="front" aria-label="手前へ">▼ FRONT</button>
-<button id="right" aria-label="右へ">RIGHT ▶</button>
+<div class="dpad" aria-label="方向操作">
+<button id="back" class="direction up" aria-label="奥へ">▲</button>
+<button id="left" class="direction left" aria-label="左へ">◀</button>
+<button class="direction center" type="button" tabindex="-1" aria-hidden="true">✦</button>
+<button id="right" class="direction right" aria-label="右へ">▶</button>
+<button id="front" class="direction down" aria-label="手前へ">▼</button>
+</div>
+<button class="primary" id="drop">DROP</button>
 </div>
 <div class="position-readout"><span id="xReadout">X 50</span><span id="yReadout">Y 50</span></div>
 <div class="status" id="status">左右と奥行きを操作して景品を狙おう！</div>
@@ -755,9 +788,10 @@ function hold(id,axis,v){
   if(timer||busy)return;
   try{b.setPointerCapture(e.pointerId)}catch(_){}
   move(axis,v);
+  startMotor();
   timer=setInterval(()=>move(axis,v),motion.interval);
  };
- const stop=()=>{clearInterval(timer);timer=null};
+ const stop=()=>{clearInterval(timer);timer=null;stopMotor()};
  b.addEventListener("pointerdown",start);
  ["pointerup","pointerleave","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,stop));
 }
@@ -766,15 +800,36 @@ hold("back","y",-1);hold("front","y",1);
 
 function wait(ms){return new Promise(r=>setTimeout(r,ms))}
 
+let arcadeAudio=null,motorOsc=null,motorGain=null;
+function audioContext(){
+ try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!arcadeAudio)arcadeAudio=new C();if(arcadeAudio.state==="suspended")arcadeAudio.resume();return arcadeAudio}catch(e){return null}
+}
 function beep(freq=500){
- try{
-  const c=new (AudioContext||webkitAudioContext)();
-  const o=c.createOscillator(),g=c.createGain();
-  o.frequency.value=freq;g.gain.value=.04;
-  o.connect(g);g.connect(c.destination);
-  o.start();o.stop(c.currentTime+.12);
-  o.onended=()=>c.close();
- }catch(e){}
+ const c=audioContext();if(!c)return;
+ const o=c.createOscillator(),g=c.createGain();o.type="triangle";o.frequency.value=freq;g.gain.setValueAtTime(.045,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.16);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.17);
+}
+function startMotor(){
+ const c=audioContext();if(!c||motorOsc)return;
+ motorOsc=c.createOscillator();motorGain=c.createGain();motorOsc.type="sawtooth";motorOsc.frequency.value=72;motorGain.gain.value=.012;motorOsc.connect(motorGain);motorGain.connect(c.destination);motorOsc.start();
+}
+function stopMotor(){
+ if(!motorOsc)return;try{motorGain.gain.setTargetAtTime(.0001,arcadeAudio.currentTime,.025);motorOsc.stop(arcadeAudio.currentTime+.09)}catch(e){}motorOsc=null;motorGain=null;
+}
+function dropSound(){
+ const c=audioContext();if(!c)return;
+ const make=(type,f1,f2,t,dur,gain)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(1,f2),t+dur);g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur)};
+ make("square",180,55,c.currentTime,.22,.12);make("triangle",760,120,c.currentTime+.04,.28,.08);
+}
+function winSound(){
+ const c=audioContext();if(!c)return;
+ [523,659,784,1047].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.09;o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.07,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.3)});
+}
+function celebrateWin(){
+ const root=$("winFx");if(!root)return;root.innerHTML="";root.classList.add("show");
+ const label=document.createElement("div");label.className="win-label";label.textContent="GET!!";root.appendChild(label);
+ const colors=["#ffe45e","#ff4fc8","#45eaff","#8cff70","#ffffff","#b58aff"];
+ for(let i=0;i<76;i++){const p=document.createElement("i");p.className="confetti";p.style.left=(Math.random()*100)+"%";p.style.background=colors[i%colors.length];p.style.setProperty("--fall",(1.8+Math.random()*1.8)+"s");p.style.setProperty("--drift",((Math.random()-.5)*180)+"px");p.style.setProperty("--spin",(Math.random()*180)+"deg");p.style.animationDelay=(Math.random()*.35)+"s";root.appendChild(p)}
+ setTimeout(()=>{root.classList.remove("show");root.innerHTML=""},3100);
 }
 
 function slotCenterPercent(i){
@@ -799,7 +854,7 @@ async function drop(){
   say("景品を読み込めていないよ。少し待って再読み込みしてね。");
   return;
  }
- busy=true;$("drop").disabled=true;
+ busy=true;$("drop").disabled=true;dropSound();
  const claw=$("claw"),area=$("prizeArea");
 
  try{
@@ -871,6 +926,7 @@ async function drop(){
    el.classList.remove("selected");
    el.classList.add("captured");
    say("🎉 "+r.prize.name+" GET！ +"+r.reward+"コイン");
+   winSound();celebrateWin();
    await wait(350);
    if(Array.isArray(r.slots)&&r.slots.length===5){
     slots=r.slots;
@@ -901,6 +957,7 @@ $("drop").onclick=drop;
 document.querySelectorAll("[data-machine]").forEach(b=>b.onclick=()=>{
  if(busy)return;
  machine=b.dataset.machine;
+ document.body.classList.remove("theme-basic","theme-candy","theme-night");document.body.classList.add("theme-"+machine);
  document.querySelectorAll("[data-machine]").forEach(x=>x.classList.toggle("active",x===b));
   renderMachine();
 });
