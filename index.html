@@ -677,6 +677,17 @@ button.primary{background:linear-gradient(115deg,#68eaff,#8d9dff);color:#06111e;
 .auth-foot{font-size:10px;line-height:1.9;color:#91a9c4;margin:0}
 .auth-secure{margin-top:24px;padding-top:15px;border-top:1px solid #d8efff1c;color:#7e9ab7;font-size:8px;letter-spacing:.16em}
 .auth-secure span{color:#9deaff;margin:0 4px}
+.auth-actions{display:grid;gap:10px;margin-top:24px}
+.auth-actions button,.guest-confirm button,.auth-continue{width:100%;margin:0}
+.guest-play{padding:15px 17px;border:1px solid #9bdfff55;border-radius:16px;background:linear-gradient(110deg,#24486a,#34305f);font-size:14px;font-weight:900}
+.auth-warning{margin:9px 0 0;color:#ff6678!important;font-size:11px!important;font-weight:800;line-height:1.8}
+.guest-confirm{margin-top:18px;padding:15px;border:1px solid #ff667866;border-radius:17px;background:#7b1f3033}
+.guest-confirm h3{margin:0 0 8px;font-size:15px}
+.guest-confirm .auth-warning{margin:0 0 12px}
+.guest-confirm .guest-back{margin-top:8px;background:#ffffff12}
+.auth-continue{margin-top:22px;padding:16px;border:1px solid #bdefff;background:linear-gradient(115deg,#68eaff,#8d9dff);color:#06111e;font-weight:950}
+[hidden]{display:none!important}
+body.guest-mode [data-tab="support"],body.guest-mode .support-menu-card,body.guest-mode .support-cta{display:none!important}
 @media(max-width:680px){
  #authGate{align-items:center}
  .auth-shell{grid-template-columns:1fr;gap:22px;max-width:430px;padding:12px 2px}
@@ -729,14 +740,26 @@ button.primary{background:linear-gradient(115deg,#68eaff,#8d9dff);color:#06111e;
    <div class="auth-decoration"><b>01</b><span>INSERT COIN · GRAB PRIZE · REPEAT</span></div>
   </div>
   <div class="auth-card">
-   <div class="auth-card-top"><span class="auth-live-dot"></span> PLAYER ACCESS <span class="auth-version">ONLINE</span></div>
-   <h2>ゲームの世界へようこそ。</h2>
-   <p class="sub">LINEアカウントでログインして、クレーンゲームを始めよう。</p>
-   <button class="line-login" id="lineLoginBtn"><span class="line-mark">LINE</span><span>LINEでログイン</span><span class="line-arrow">↗</span></button>
+   <div class="auth-card-top"><span class="auth-live-dot"></span> PLAYER ACCESS <span class="auth-version">WELCOME</span></div>
+   <h2 id="authHeading">CLAW MASTERへようこそ！</h2>
+   <p class="sub" id="authIntro">遊び方を選んで、クレーンゲームを始めよう。</p>
+   <div class="auth-actions" id="authActions">
+    <button class="line-login" id="lineLoginBtn"><span class="line-mark">LINE</span><span>LINEでログイン</span><span class="line-arrow">↗</span></button>
+    <button class="guest-play" id="guestPlayBtn">👤 ゲストで遊ぶ</button>
+    <p class="auth-warning" id="guestIntroWarning">※ 未登録ユーザーはサポートを受けられません。また、一部機能が制限されます。</p>
+   </div>
+   <div class="guest-confirm" id="guestConfirmPanel" hidden>
+    <h3>ゲストプレイの確認</h3>
+    <p class="auth-warning">※ 未登録ユーザーはサポートを受けられません。また、一部機能が制限されます。ゲストデータはこの端末に保存され、ログアウト・ブラウザデータ削除・機種変更時には引き継げない場合があります。</p>
+    <p class="auth-foot">この内容を確認したうえで、未登録ユーザーとしてゲームを開始します。</p>
+    <button class="primary" id="guestConfirmBtn">確認してゲームを始める</button>
+    <button class="guest-back" id="guestBackBtn">戻る</button>
+   </div>
+   <button class="auth-continue" id="continueBtn" hidden>ゲームをはじめる ↗</button>
    <div class="auth-error" id="authError"></div>
    <div class="auth-divider"><span>PLAYER INFORMATION</span></div>
-   <p class="auth-foot">初回ログイン時にプレイヤー情報が自動作成されます。<br>登録済みの人は同じアカウントで続きから遊べます。</p>
-   <div class="auth-secure"><span>✧</span> SECURE LOGIN <span>·</span> CLAW MASTER</div>
+   <p class="auth-foot" id="authFoot">LINEログインならアカウントにデータを保存できます。ゲストでもすぐに遊べます。</p>
+   <div class="auth-secure"><span>✧</span> SECURE ACCESS <span>·</span> CLAW MASTER</div>
   </div>
  </div>
 </div>
@@ -1026,19 +1049,41 @@ async function refreshDailyMissions(){
 }
 
 function authMessage(t){$("authError").textContent=t}
-
+function isGuestUser(u=user){return !!(u&&(u.is_anonymous===true||u.app_metadata?.provider==="anonymous"))}
+function updateWelcomeForSession(){
+ const guest=isGuestUser();
+ $("continueBtn").hidden=!user;
+ $("guestPlayBtn").hidden=!!user;
+ $("guestIntroWarning").hidden=!!user;
+ $("lineLoginBtn").hidden=!!user&&!guest;
+ $("guestConfirmPanel").hidden=true;
+ $("authActions").style.display="grid";
+ $("authHeading").textContent=user?(guest?"ゲストでおかえりなさい！":"おかえりなさい！"):"CLAW MASTERへようこそ！";
+ $("authIntro").textContent=user?(guest?"ゲストアカウントで続きから遊べます。LINE連携をするとアカウントを引き継げます。":"ログイン済みです。ゲームを始めよう！"):"遊び方を選んで、クレーンゲームを始めよう。";
+ $("authFoot").textContent=guest?"未登録ユーザーとしてプレイ中です。LINE連携には管理者側で手動ID連携の有効化が必要です。":"LINEログインならアカウントにデータを保存できます。ゲストでもすぐに遊べます。";
+ const lineText=$("lineLoginBtn").querySelector("span:nth-child(2)");
+ if(lineText)lineText.textContent=guest?"LINEアカウントを連携":"LINEでログイン";
+ const lineMark=$("lineLoginBtn").querySelector(".line-mark");
+ if(lineMark)lineMark.textContent="LINE";
+}
 function showAuth(){
+ updateWelcomeForSession();
  $("authGate").style.display="grid";
  document.querySelector("main").style.display="none";
  document.querySelector("header").style.display="none";
  document.querySelector("footer").style.display="none";
 }
-
 function showGame(){
+ document.body.classList.toggle("guest-mode",isGuestUser());
  $("authGate").style.display="none";
  document.querySelector("main").style.display="block";
  document.querySelector("header").style.display="flex";
  document.querySelector("footer").style.display="block";
+}
+function enterGame(){
+ if(!user){authMessage("ログインまたはゲストプレイを選んでね。");return;}
+ showGame();
+ renderMachine();
 }
 
 function normalizeProfile(r){
@@ -1061,14 +1106,16 @@ async function loadProfile(){
  }
 
  data=normalizeProfile(r);
- $("accountBar").textContent=data.username+" · "+data.player_id;
- update();renderCollection();renderMachine();renderNews();refreshCommunity();refreshDailyMissions();heartbeat();loadSupportHistory();
+ document.body.classList.toggle("guest-mode",isGuestUser());
+ $("accountBar").textContent=data.username+" · "+data.player_id+(isGuestUser()?" · ゲスト":"");
+ update();renderCollection();renderNews();refreshCommunity();refreshDailyMissions();heartbeat();loadSupportHistory();
 }
 
 
 const supportStatusLabel={received:"受付済み",in_progress:"対応中",resolved:"解決済み"};
 async function loadSupportHistory(){
  const root=$("supportHistory");if(!root)return;
+ if(isGuestUser()){root.textContent="サポートはLINE連携済みユーザーのみ利用できます。";return;}
  root.textContent="読み込み中...";
  try{
   const {data:items,error}=await sb.from("support_reports").select("id,category,title,details,status,admin_reply,created_at").order("created_at",{ascending:false}).limit(20);
@@ -1089,6 +1136,7 @@ async function loadSupportHistory(){
  }catch(e){root.textContent="履歴を読み込めませんでした："+(e.message||"");}
 }
 $("supportSubmit").onclick=async()=>{
+ if(isGuestUser()){alert("サポートはLINE連携済みユーザーのみ利用できます。");return;}
  const btn=$("supportSubmit"),category=$("supportCategory").value,title=$("supportTitle").value.trim(),details=$("supportDetails").value.trim();
  if(!title||details.length<5){$("supportMessage").textContent="タイトルと5文字以上の内容を入力してね。";return;}
  btn.disabled=true;$("supportMessage").textContent="送信中...";
@@ -1104,31 +1152,59 @@ $("supportSubmit").onclick=async()=>{
 async function startOAuth(provider,buttonId,label,scopes){
  const btn=$(buttonId);
  btn.disabled=true;
- authMessage(label+"ログインへ移動中...");
-
- const {error}=await sb.auth.signInWithOAuth({
-  provider,
-  options:{
-   redirectTo:window.location.origin+window.location.pathname,
-   ...(scopes?{scopes}:{})
-  }
- });
-
- if(error){
+ authMessage(label+(isGuestUser()?"連携":"ログイン")+"へ移動中...");
+ const options={redirectTo:window.location.origin+window.location.pathname,...(scopes?{scopes}:{})};
+ const result=isGuestUser()
+  ?await sb.auth.linkIdentity({provider,options})
+  :await sb.auth.signInWithOAuth({provider,options});
+ if(result.error){
   btn.disabled=false;
-  authMessage(label+"ログインを開始できなかったよ："+error.message);
+  authMessage(label+(isGuestUser()?"連携":"ログイン")+"を開始できなかったよ："+result.error.message);
  }
 }
 async function lineLogin(){return startOAuth("custom:line","lineLoginBtn","LINE","profile openid");}
 
 async function logout(){
+ if(isGuestUser()&&!confirm("ゲストデータはログアウトすると復元できません。本当にログアウトしますか？"))return;
  await sb.auth.signOut();
  user=null;data=null;
+ document.body.classList.remove("guest-mode");
+ updateWelcomeForSession();
  showAuth();
 }
 
 $("lineLoginBtn").onclick=lineLogin;
 $("logoutBtn").onclick=logout;
+$("guestPlayBtn").onclick=()=>{
+ $("authActions").style.display="none";
+ $("guestConfirmPanel").hidden=false;
+ authMessage("");
+};
+$("guestBackBtn").onclick=()=>{
+ $("guestConfirmPanel").hidden=true;
+ $("authActions").style.display="grid";
+ authMessage("");
+};
+$("continueBtn").onclick=enterGame;
+$("guestConfirmBtn").onclick=async()=>{
+ const btn=$("guestConfirmBtn");
+ btn.disabled=true;authMessage("ゲストアカウントを作成中...");
+ try{
+  const guestNumber=Math.floor(10000+Math.random()*90000);
+  const {data:r,error}=await sb.auth.signInAnonymously({options:{data:{name:"未登録ユーザー"+guestNumber}}});
+  if(error)throw error;
+  user=r.user;
+  if(!user)throw new Error("ゲストアカウントを確認できませんでした。");
+  await loadMotionSettings();
+  await loadProfile();
+  enterGame();
+ }catch(e){
+  const msg=e.message||"エラー";
+  authMessage(msg.toLowerCase().includes("anonymous")
+   ?"ゲスト機能がまだ有効ではありません。管理者がSupabaseのAnonymous Sign-Insを有効にする必要があります。"
+   :"ゲストプレイを開始できませんでした："+msg);
+ }finally{btn.disabled=false;}
+};
 
 function update(){
  if(!data)return;
@@ -1437,6 +1513,7 @@ document.querySelectorAll("[data-machine]").forEach(b=>b.onclick=()=>{
 
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
  const tab=b.dataset.tab;
+ if(tab==="support"&&isGuestUser()){alert("サポートはLINE連携済みユーザーのみ利用できます。");return;}
  document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===tab));
  if(tab==="news")renderNews();
@@ -1566,38 +1643,31 @@ let authCheckRunning=false;
 async function init(){
  if(authCheckRunning)return;
  authCheckRunning=true;
-
  showAuth();
  authMessage("ログイン状態を確認中...");
-
- if(!SUPABASE_PUBLISHABLE_KEY||SUPABASE_PUBLISHABLE_KEY.includes("ここに")){
+ if(!SUPABASE_PUBLISHABLE_KEY){
   authMessage("SupabaseのPublishable Keyを設定してね。");
-  authCheckRunning=false;
-  return;
+  authCheckRunning=false;return;
  }
-
  try{
   const {data:r,error}=await sb.auth.getSession();
   if(error)throw error;
-
   if(r.session){
    user=r.session.user;
    const {data:refreshed}=await sb.auth.refreshSession();
    if(refreshed?.session)user=refreshed.session.user;
-   // 管理者アカウントでも、ゲーム本体は通常どおり開けるようにする。
-   // 管理画面は admin.html から個別に開く。
    await loadMotionSettings();
-   showGame();
-   // The app opens on HOME, so do not measure the hidden PLAY machine here.
-   x=50;y=motion.initialY??50;
    await loadProfile();
+   updateWelcomeForSession();
+   authMessage("");
   }else{
-   showAuth();
-   authMessage("LINEアカウントでログインしてね。");
+   user=null;data=null;
+   updateWelcomeForSession();
+   authMessage("");
   }
  }catch(e){
   user=null;data=null;
-  showAuth();
+  updateWelcomeForSession();
   authMessage("ログイン情報を確認できなかったよ："+(e.message||"再度ログインしてね"));
  }finally{
   authCheckRunning=false;
