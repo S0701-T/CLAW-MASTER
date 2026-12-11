@@ -641,6 +641,57 @@ button.primary{background:linear-gradient(115deg,#68eaff,#8d9dff);color:#06111e;
 #claw.closed .prong.l{transform:rotate(var(--prong-closed,12deg))!important}
 #claw.closed .prong.r{transform:rotate(calc(-1 * var(--prong-closed,12deg)))!important}
 
+
+/* LOGIN SCREEN · ARCADE PORTAL */
+#authGate{
+ background:
+  radial-gradient(ellipse at 18% 22%,rgba(71,190,255,.22),transparent 38%),
+  radial-gradient(ellipse at 82% 78%,rgba(157,113,255,.2),transparent 38%),
+  linear-gradient(135deg,#050916 0%,#0b1427 52%,#080b18 100%);
+}
+#authGate:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:linear-gradient(rgba(185,225,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(185,225,255,.12) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(transparent,#000 18%,#000 80%,transparent)}
+.auth-shell{position:relative;width:min(100%,960px);display:grid;grid-template-columns:1fr minmax(310px,390px);gap:clamp(28px,7vw,82px);align-items:center;padding:clamp(10px,4vw,42px)}
+.auth-brand{position:relative;padding:20px 0}
+.auth-emblem{width:66px;height:66px;border:1px solid #a8eaff88;border-radius:21px;display:grid;place-items:center;position:relative;margin-bottom:32px;background:linear-gradient(145deg,#a8eaff26,#a78bfa18);box-shadow:0 0 38px #66d7ff2c,inset 0 1px #fff5;transform:rotate(-8deg)}
+.auth-emblem span{font-size:35px;color:#d8f8ff;text-shadow:0 0 18px #78dcff}
+.auth-emblem i{position:absolute;width:9px;height:9px;border-radius:50%;background:#a7f1ff;right:-4px;top:8px;box-shadow:0 0 14px #70eaff}
+.auth-overline{font-size:10px;font-weight:900;letter-spacing:.34em;color:#a6c9e6;margin-bottom:12px}
+.auth-brand h1{font-size:clamp(48px,8vw,82px);line-height:.88;letter-spacing:.075em;font-weight:1000;margin:0;color:#f1fbff;text-align:left;text-shadow:0 8px 35px #6ecfff22}
+.auth-brand h1 span{color:#9deaff;text-shadow:0 0 28px #6edfff77}
+.auth-tagline{font-size:10px;letter-spacing:.24em;color:#a8bdd6;margin-top:23px}
+.auth-decoration{display:flex;align-items:center;gap:12px;margin-top:68px;color:#718ba8;font-size:9px;letter-spacing:.16em}
+.auth-decoration b{font-size:23px;color:#a7eaff;font-weight:500}
+.auth-card{width:100%;padding:clamp(22px,4vw,34px);border:1px solid #d6f2ff38;border-radius:27px;background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.045));box-shadow:0 28px 90px #0008,inset 0 1px 0 #ffffff55;backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px)}
+.auth-card-top{display:flex;align-items:center;gap:8px;font-size:9px;letter-spacing:.2em;font-weight:900;color:#bdefff}
+.auth-live-dot{width:7px;height:7px;border-radius:50%;background:#67f2b2;box-shadow:0 0 12px #67f2b2}
+.auth-version{margin-left:auto;color:#83a1bd;font-size:8px}
+.auth-card h2{font-size:23px;letter-spacing:.02em;margin:28px 0 9px;color:#f2fbff}
+.auth-card .sub{text-align:left;font-size:12px;color:#b8cbe0;line-height:1.9;margin:0}
+.line-login{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:13px;margin:28px 0 12px;padding:16px 17px;border:1px solid #75e69c;border-radius:16px;background:linear-gradient(105deg,#06c755,#04ae4b);color:#fff;font-size:14px;font-weight:900;box-shadow:0 10px 28px #06c75535,inset 0 1px #ffffff66;transition:transform .2s,filter .2s}
+.line-login:active{transform:scale(.98);filter:brightness(.94)}
+.line-mark{display:grid;place-items:center;width:38px;height:27px;border-radius:7px;background:#fff;color:#06b94e;font-size:11px;font-weight:1000;letter-spacing:-.05em}
+.line-arrow{margin-left:auto;font-size:20px}
+.auth-error{margin:4px 0;min-height:20px}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:20px 0 12px;color:#7f9ab7;font-size:8px;letter-spacing:.2em}
+.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:#d8efff25}
+.auth-foot{font-size:10px;line-height:1.9;color:#91a9c4;margin:0}
+.auth-secure{margin-top:24px;padding-top:15px;border-top:1px solid #d8efff1c;color:#7e9ab7;font-size:8px;letter-spacing:.16em}
+.auth-secure span{color:#9deaff;margin:0 4px}
+@media(max-width:680px){
+ #authGate{align-items:center}
+ .auth-shell{grid-template-columns:1fr;gap:22px;max-width:430px;padding:12px 2px}
+ .auth-brand{text-align:center;padding:6px 0 0}
+ .auth-emblem{width:48px;height:48px;border-radius:16px;margin:0 auto 17px}
+ .auth-emblem span{font-size:27px}
+ .auth-overline{font-size:8px;margin-bottom:9px}
+ .auth-brand h1{text-align:center;font-size:clamp(45px,13vw,62px)}
+ .auth-tagline{margin-top:13px;font-size:8px}
+ .auth-decoration{display:none}
+ .auth-card{padding:23px 21px}
+ .auth-card h2{font-size:21px;margin-top:23px}
+}
+@media(prefers-reduced-motion:no-preference){.auth-emblem{animation:authFloat 4s ease-in-out infinite}@keyframes authFloat{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-7px) rotate(-3deg)}}}
+
 </style>
 </head>
 
@@ -648,16 +699,24 @@ button.primary{background:linear-gradient(115deg,#68eaff,#8d9dff);color:#06111e;
 <div id="winFx" aria-hidden="true"></div>
 
 <div id="authGate">
- <div class="auth-card">
-  <h1>CLAW MASTER</h1>
-  <p class="sub">好きなアカウントでログインして遊ぼう！</p>
-  <div class="auth-methods" style="display:grid;gap:10px;margin:18px 0">
-   <button class="primary" id="appleLoginBtn" style="background:#111;color:#fff;border:0;font-weight:bold;padding:15px"> Appleでログイン</button>
-   <button class="primary" id="googleLoginBtn" style="background:#fff;color:#222;border:1px solid #ddd;font-weight:bold;padding:15px">Googleでログイン</button>
-   <button class="primary" id="lineLoginBtn" style="background:#06c755;color:#fff;border:0;font-weight:bold;padding:15px">LINEでログイン</button>
+ <div class="auth-shell">
+  <div class="auth-brand">
+   <div class="auth-emblem"><span>✦</span><i></i></div>
+   <div class="auth-overline">S.T.GAMES PRESENTS</div>
+   <h1>CLAW<br><span>MASTER</span></h1>
+   <p class="auth-tagline">YOUR NEXT PRIZE IS WAITING.</p>
+   <div class="auth-decoration"><b>01</b><span>INSERT COIN · GRAB PRIZE · REPEAT</span></div>
   </div>
-  <div class="auth-error" id="authError"></div>
-  <p class="sub">初回ログイン時はプレイヤー情報が自動作成されるよ。</p>
+  <div class="auth-card">
+   <div class="auth-card-top"><span class="auth-live-dot"></span> PLAYER ACCESS <span class="auth-version">ONLINE</span></div>
+   <h2>ゲームの世界へようこそ。</h2>
+   <p class="sub">LINEアカウントでログインして、クレーンゲームを始めよう。</p>
+   <button class="line-login" id="lineLoginBtn"><span class="line-mark">LINE</span><span>LINEでログイン</span><span class="line-arrow">↗</span></button>
+   <div class="auth-error" id="authError"></div>
+   <div class="auth-divider"><span>PLAYER INFORMATION</span></div>
+   <p class="auth-foot">初回ログイン時にプレイヤー情報が自動作成されます。<br>登録済みの人は同じアカウントで続きから遊べます。</p>
+   <div class="auth-secure"><span>✧</span> SECURE LOGIN <span>·</span> CLAW MASTER</div>
+  </div>
  </div>
 </div>
 
@@ -954,8 +1013,6 @@ async function startOAuth(provider,buttonId,label,scopes){
   authMessage(label+"ログインを開始できなかったよ："+error.message);
  }
 }
-async function appleLogin(){return startOAuth("apple","appleLoginBtn","Apple");}
-async function googleLogin(){return startOAuth("google","googleLoginBtn","Google");}
 async function lineLogin(){return startOAuth("custom:line","lineLoginBtn","LINE","profile openid");}
 
 async function logout(){
@@ -964,8 +1021,6 @@ async function logout(){
  showAuth();
 }
 
-$("appleLoginBtn").onclick=appleLogin;
-$("googleLoginBtn").onclick=googleLogin;
 $("lineLoginBtn").onclick=lineLogin;
 $("logoutBtn").onclick=logout;
 
