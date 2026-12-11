@@ -701,6 +701,16 @@ button.primary{background:linear-gradient(115deg,#68eaff,#8d9dff);color:#06111e;
 .support-report small{display:block;color:#a9bad5;margin-top:5px}
 .support-status{display:inline-block;border:1px solid #42628b;border-radius:20px;padding:3px 8px;font-size:11px;margin-top:7px}
 @media(max-width:520px){.support-grid{grid-template-columns:1fr}}
+
+.support-cta{width:100%;display:flex;align-items:center;gap:14px;text-align:left;margin:14px 0;padding:17px 18px;border:1px solid #2c9fc2;border-radius:16px;background:linear-gradient(110deg,#103b58,#18264a 72%);box-shadow:0 8px 24px #001a2d66}
+.support-cta-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:13px;background:#1b83a8;color:#fff;font-size:23px}
+.support-cta-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.support-cta-copy small{font-size:9px;letter-spacing:1.6px;color:#7fe5ff;font-weight:800}
+.support-cta-copy strong{font-size:15px;color:#fff}
+.support-cta-copy em{font-size:11px;color:#b8d6e8;font-style:normal}
+.support-cta-arrow{font-size:28px;color:#7fe5ff}
+.support-menu-card{border-color:#3285a6!important;background:linear-gradient(145deg,#123d58,#18264a)!important}
+@media(max-width:420px){.support-cta{padding:14px 12px;gap:10px}.support-cta-copy strong{font-size:13px}.support-cta-copy em{font-size:10px}}
 </style>
 </head>
 
@@ -766,7 +776,13 @@ button.primary{background:linear-gradient(115deg,#68eaff,#8d9dff);color:#06111e;
 <button class="home-menu-card" data-tab="missions"><span class="menu-icon">◎</span><b>MISSIONS</b><small>チャレンジ</small><i>↗</i></button>
 <button class="home-menu-card" data-tab="news"><span class="menu-icon">◉</span><b>NEWS</b><small>最新のお知らせ</small><i>↗</i></button>
 <button class="home-menu-card" data-tab="community"><span class="menu-icon">🏆</span><b>COMMUNITY</b><small>ランキング・実績・イベント</small><i>↗</i></button>
+<button class="home-menu-card support-menu-card" data-tab="support"><span class="menu-icon">✉</span><b>SUPPORT</b><small>お問い合わせ・不具合報告</small><i>↗</i></button>
 </div>
+<button class="support-cta" data-tab="support" type="button">
+ <span class="support-cta-icon">✉</span>
+ <span class="support-cta-copy"><small>PLAYER SUPPORT</small><strong>お問い合わせはこちら</strong><em>不具合報告・ご質問・ご要望はこちらから</em></span>
+ <span class="support-cta-arrow">›</span>
+</button>
 <div class="panel home-news"><div class="home-section-head"><div><small>WHAT'S NEW</small><h2>最新のお知らせ</h2></div><button data-tab="news">すべて見る ↗</button></div><div id="homeNews" class="notice">お知らせを読み込み中...</div></div>
 <div class="home-foot">DESIGNED FOR PLAY · CLAW MASTER</div>
 </section>
