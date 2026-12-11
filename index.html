@@ -1508,6 +1508,8 @@ async function init(){
 
   if(r.session){
    user=r.session.user;
+   const {data:refreshed}=await sb.auth.refreshSession();
+   if(refreshed?.session)user=refreshed.session.user;
    const {data:isAdmin,error:adminCheckError}=await sb.rpc("is_claw_admin");
    if(!adminCheckError&&isAdmin===true){window.location.replace("./admin.html");return;}
    await loadMotionSettings();
