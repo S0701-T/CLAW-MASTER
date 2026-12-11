@@ -1526,8 +1526,8 @@ async function init(){
    user=r.session.user;
    const {data:refreshed}=await sb.auth.refreshSession();
    if(refreshed?.session)user=refreshed.session.user;
-   const {data:isAdmin,error:adminCheckError}=await sb.rpc("is_claw_admin");
-   if(!adminCheckError&&isAdmin===true){window.location.replace("./admin.html");return;}
+   // 管理者アカウントでも、ゲーム本体は通常どおり開けるようにする。
+   // 管理画面は admin.html から個別に開く。
    await loadMotionSettings();
    showGame();
    // The app opens on HOME, so do not measure the hidden PLAY machine here.
