@@ -1,4 +1,4 @@
-const CACHE_NAME = "claw-master-v19-arm-geometry";
+const CACHE_NAME = "claw-master-v20-arm-clearance";
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
