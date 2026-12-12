@@ -361,6 +361,13 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
 .claw.closed .prong.r{transform:rotate(calc(-1 * var(--prong-closed,5deg)))}
 
 
+
+/* COMMUNITY CHAT ENHANCEMENTS */
+.chat-status{font-size:10px;color:#6d7d74;margin-left:4px}.chat-status.online{color:#06a84f;font-weight:800}
+.chat-unread{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:12px;background:#06c755;color:#fff;font-size:10px;font-weight:900}
+.chat-create{padding:12px;background:#f8faf9;border-bottom:1px solid #e8eeea;color:#1d2922}.chat-create input{background:#fff;color:#17231c;border:1px solid #dce5df}.chat-create summary{cursor:pointer;font-weight:800;color:#078b3d}.chat-member-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin:8px 0}.chat-member-option{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #e1e9e4;border-radius:10px;padding:7px;font-size:12px}.chat-member-option input{width:auto}.chat-reactions{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}.chat-reaction{border:1px solid #d8e0da!important;background:#ffffffd9!important;color:#24352a!important;border-radius:14px!important;padding:3px 7px!important;min-width:0!important;font-size:11px!important;box-shadow:none!important}.chat-reaction.mine{border-color:#06c755!important;background:#dfffe9!important}
+.chat-thread-head .chat-status{color:#eafff0}.chat-thread-head .chat-status.online{color:#fff}
+
 /* FRIEND CHAT · LINE-STYLE MESSENGER */
 .chat-shell{overflow:hidden;border:1px solid #ffffff20;border-radius:22px;background:#f4f6f8;color:#18212b;min-height:480px;display:flex;flex-direction:column}
 .chat-topbar{display:flex;align-items:center;gap:12px;padding:15px 16px;background:#06c755;color:#fff}
@@ -875,9 +882,9 @@ body.guest-mode [data-tab="support"],body.guest-mode .support-menu-card,body.gue
 <section id="friends" class="page">
  <div class="chat-shell">
   <div class="chat-topbar"><div><h2>💬 トーク</h2><small>フレンドとメッセージを送ろう</small></div></div>
-  <div id="chatListView" class="chat-list"><div class="chat-empty">トークを読み込み中...</div></div>
+  <div id="chatListView" class="chat-list"><details class="chat-create"><summary>＋ グループトークを作成</summary><input id="groupTitleInput" maxlength="40" placeholder="グループ名"><div id="groupMemberChoices" class="chat-member-list"></div><button id="createGroupButton" class="primary" type="button">グループを作成</button></details><div id="chatContactList"><div class="chat-empty">トークを読み込み中...</div></div></div>
   <div id="chatThreadView" class="chat-thread" hidden>
-   <div class="chat-thread-head"><button id="chatBackButton" class="chat-back" type="button">‹</button><span id="chatPeerAvatar" class="social-avatar">👤</span><div><b id="chatPeerName">トーク</b><small style="display:block;color:#eafff0;font-size:10px">フレンド</small></div></div>
+   <div class="chat-thread-head"><button id="chatBackButton" class="chat-back" type="button">‹</button><span id="chatPeerAvatar" class="social-avatar">👤</span><div><b id="chatPeerName">トーク</b><small id="chatPeerStatus" class="chat-status" style="display:block">フレンド</small></div></div>
    <div id="chatMessages" class="chat-thread-body"><div class="chat-empty">メッセージはまだありません。</div></div>
    <form id="chatCompose" class="chat-compose"><textarea id="chatMessageInput" rows="1" maxlength="2000" placeholder="メッセージを入力"></textarea><button type="submit" aria-label="送信">➤</button></form>
   </div>
@@ -1095,7 +1102,7 @@ async function loadMotionSettings(){
 }
 
 // COMMUNITY FEATURES
-const achievementNames={first_play:"はじめの一歩",plays_10:"プレイマスター",first_win:"初GET！",wins_10:"コレクター",first_collection:"図鑑デビュー"};
+const achievementNames={first_play:"はじめの一歩",plays_10:"プレイマスター",first_win:"初GET！",wins_10:"コレクター",first_collection:"図鑑デビュー",chatty_10:"おしゃべりマスター",group_creator:"グループリーダー"};
 async function refreshCommunity(){
  if(!user)return;
  const lb=$("leaderboardBox"),ab=$("achievementBox"),ev=$("eventBox");
@@ -1385,64 +1392,115 @@ function renderAvatarChoices(){const root=$("avatarChoices");root.innerHTML="";P
 async function renderProfileAchievements(){const root=$("profileAchievements");root.textContent="読み込み中...";try{const {data:r,error}=await sb.from("player_achievements").select("achievement,unlocked_at").eq("user_id",user.id).order("unlocked_at");if(error)throw error;root.innerHTML="";Object.entries(achievementNames).forEach(([k,v])=>{const a=(r||[]).find(x=>x.achievement===k);const d=document.createElement("div");d.className="feature-row";d.textContent=(a?"🏅 ":"🔒 ")+v+(a?" · "+new Date(a.unlocked_at).toLocaleDateString("ja-JP"):"");root.appendChild(d);});}catch(e){root.textContent="実績を読み込めませんでした。";}}
 function renderInventory(){const root=$("inventoryGrid");root.innerHTML="";if(!data.collection.length){root.textContent="まだ景品がないよ。プレイして景品をゲットしよう！";return;}data.collection.forEach((p,i)=>{const card=document.createElement("div");card.className="item";if(p.image){const img=document.createElement("img");img.src=p.image;img.alt=p.name||"景品";card.appendChild(img);}else{const em=document.createElement("div");em.className="emoji";em.textContent=p.emoji||"🎁";card.appendChild(em);}const n=document.createElement("strong");n.textContent=p.name||"景品";const r=document.createElement("small");r.textContent=(p.rarity||"N")+" · No."+String(i+1);card.append(n,r);root.appendChild(card);});}
 function socialUserCard(p,label,action){const row=document.createElement("div");row.className="social-user";const av=document.createElement("span");av.className="social-avatar";av.textContent=p.avatar_emoji||"👤";const info=document.createElement("div");info.className="social-user-info";const name=document.createElement("b");name.textContent=p.username||"プレイヤー";const id=document.createElement("small");id.textContent=p.player_id||"";info.append(name,id);row.append(av,info);if(label){const b=document.createElement("button");b.textContent=label;b.onclick=action;row.appendChild(b);}return row;}
-let activeChatPeer=null,chatRefreshTimer=null,chatLoading=false;
-function showChatList(){activeChatPeer=null;$("chatListView").hidden=false;$("chatThreadView").hidden=true;if(chatRefreshTimer){clearInterval(chatRefreshTimer);chatRefreshTimer=null;}loadChatList();}
+let activeChatPeer=null,activeChatType="direct",chatRefreshTimer=null,chatLoading=false,friendCache=[],presenceCache=new Map();
+function showChatList(){activeChatPeer=null;activeChatType="direct";$("chatListView").hidden=false;$("chatThreadView").hidden=true;if(chatRefreshTimer){clearInterval(chatRefreshTimer);chatRefreshTimer=null;}loadChatList();}
+function chatTime(t){return t?new Date(t).toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"}):"";}
+async function unreadCount(type,id,lastRead){
+ const since=lastRead||"1970-01-01T00:00:00Z";
+ let q=type==="direct"
+  ?sb.from("player_messages").select("id",{count:"exact",head:true}).eq("receiver_id",user.id).eq("sender_id",id).gt("created_at",since)
+  :sb.from("chat_group_messages").select("id",{count:"exact",head:true}).eq("group_id",id).neq("sender_id",user.id).gt("created_at",since);
+ const {count,error}=await q;if(error)throw error;return count||0;
+}
+async function markChatRead(type,id){
+ const {error}=await sb.from("chat_conversation_reads").upsert({user_id:user.id,conversation_type:type,conversation_id:id,last_read_at:new Date().toISOString()},{onConflict:"user_id,conversation_type,conversation_id"});
+ if(error)console.warn("既読状態を保存できませんでした",error);
+}
 async function loadChatList(){
- const root=$("chatListView");if(!root||!user)return;root.innerHTML='<div class="chat-empty">トークを読み込み中...</div>';
+ const root=$("chatContactList");if(!root||!user)return;root.innerHTML='<div class="chat-empty">トークを読み込み中...</div>';
  try{
-  const [{data:friends,error:fe},{data:recent,error:me}]=await Promise.all([
-   sb.rpc("cm_get_friends"),
-   sb.from("player_messages").select("sender_id,receiver_id,body,created_at").order("created_at",{ascending:false}).limit(200)
+  const [{data:friends,error:fe},{data:recent,error:me},{data:groups,error:ge},{data:reads,error:re},{data:presence,error:pe}]=await Promise.all([
+   sb.rpc("cm_get_friends"),sb.from("player_messages").select("sender_id,receiver_id,body,created_at").order("created_at",{ascending:false}).limit(200),
+   sb.from("chat_groups").select("id,title,created_at").order("created_at",{ascending:false}),
+   sb.from("chat_conversation_reads").select("conversation_type,conversation_id,last_read_at").eq("user_id",user.id),
+   sb.rpc("cm_get_friend_presence")
   ]);
-  if(fe)throw fe;if(me)throw me;root.innerHTML="";
-  if(!friends?.length){root.innerHTML='<div class="chat-empty">まだフレンドがいないよ。<br>フレンドを追加するとここでトークできるよ！</div>';return;}
-  const latest=new Map();(recent||[]).forEach(m=>{const peer=m.sender_id===user.id?m.receiver_id:m.sender_id;if(!latest.has(peer))latest.set(peer,m);});
-  friends.slice().sort((a,b)=>(new Date(latest.get(b.id)?.created_at||0))-(new Date(latest.get(a.id)?.created_at||0))).forEach(p=>{
-   const m=latest.get(p.id),btn=document.createElement("button");btn.type="button";btn.className="chat-contact";
-   const av=document.createElement("span");av.className="social-avatar";av.textContent=p.avatar_emoji||"👤";
+  if(fe)throw fe;if(me)throw me;if(ge)throw ge;if(re)throw re;if(pe)throw pe;
+  friendCache=friends||[];presenceCache=new Map((presence||[]).map(p=>[p.user_id,p.is_online]));
+  const recentByPeer=new Map();(recent||[]).forEach(m=>{const peer=m.sender_id===user.id?m.receiver_id:m.sender_id;if(!recentByPeer.has(peer))recentByPeer.set(peer,m);});
+  const readMap=new Map((reads||[]).map(x=>[x.conversation_type+":"+x.conversation_id,x.last_read_at]));
+  const entries=[];
+  for(const p of friendCache){const m=recentByPeer.get(p.id),unread=await unreadCount("direct",p.id,readMap.get("direct:"+p.id));entries.push({type:"direct",id:p.id,peer:p,last:m?.created_at||null,preview:m?((m.sender_id===user.id?"あなた: ":"")+m.body):"メッセージを送ってみよう",unread,online:presenceCache.get(p.id)});}
+  for(const g of groups||[]){const {data:members}=await sb.from("chat_group_members").select("user_id").eq("group_id",g.id);const {data:last}=await sb.from("chat_group_messages").select("body,created_at,sender_id").eq("group_id",g.id).order("created_at",{ascending:false}).limit(1).maybeSingle();const unread=await unreadCount("group",g.id,readMap.get("group:"+g.id));entries.push({type:"group",id:g.id,group:g,members:members||[],last:last?.created_at||null,preview:last?last.body:"グループで会話しよう",unread});}
+  entries.sort((a,b)=>new Date(b.last||0)-new Date(a.last||0));root.innerHTML="";
+  if(!entries.length)root.innerHTML='<div class="chat-empty">フレンドやグループがまだありません。<br>フレンドを追加してトークを始めよう！</div>';
+  entries.forEach(entry=>{
+   const btn=document.createElement("button");btn.type="button";btn.className="chat-contact";
+   const av=document.createElement("span");av.className="social-avatar";av.textContent=entry.type==="group"?"👥":entry.peer.avatar_emoji||"👤";
    const copy=document.createElement("span");copy.className="chat-contact-copy";
-   const name=document.createElement("b");name.textContent=p.username||"プレイヤー";
-   const preview=document.createElement("small");preview.textContent=m?((m.sender_id===user.id?"あなた: ":"")+m.body):"メッセージを送ってみよう";
-   const time=document.createElement("time");time.textContent=m?new Date(m.created_at).toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"}):"";
-   copy.append(name,preview);btn.append(av,copy,time);btn.onclick=()=>openChat(p);root.appendChild(btn);
+   const name=document.createElement("b");name.textContent=entry.type==="group"?entry.group.title:entry.peer.username||"プレイヤー";
+   if(entry.type==="direct"){const status=document.createElement("small");status.className="chat-status"+(entry.online?" online":"");status.textContent=entry.online?"● オンライン":"オフライン";name.append(" ");name.appendChild(status);}
+   const preview=document.createElement("small");preview.textContent=entry.preview;
+   copy.append(name,preview);btn.append(av,copy);
+   const right=document.createElement("span");right.style.display="flex";right.style.flexDirection="column";right.style.alignItems="end";right.style.gap="5px";
+   const time=document.createElement("time");time.textContent=chatTime(entry.last);right.appendChild(time);
+   if(entry.unread){const badge=document.createElement("span");badge.className="chat-unread";badge.textContent=entry.unread>99?"99+":String(entry.unread);right.appendChild(badge);}
+   btn.appendChild(right);btn.onclick=()=>entry.type==="direct"?openChat(entry.peer):openGroupChat(entry.group,entry.members);root.appendChild(btn);
   });
+  const choice=$("groupMemberChoices");choice.innerHTML="";
+  friendCache.forEach(p=>{const label=document.createElement("label");label.className="chat-member-option";const input=document.createElement("input");input.type="checkbox";input.value=p.id;const span=document.createElement("span");span.textContent=(p.avatar_emoji||"👤")+" "+(p.username||"プレイヤー");label.append(input,span);choice.appendChild(label);});
  }catch(e){root.innerHTML='<div class="chat-empty">トーク一覧を読み込めませんでした。<br>'+String(e.message||"").replace(/[<>]/g,"")+'</div>';}
 }
+async function createGroupChat(){
+ const title=$("groupTitleInput").value.trim(),ids=[...$("groupMemberChoices").querySelectorAll("input:checked")].map(x=>x.value);
+ const btn=$("createGroupButton");btn.disabled=true;
+ try{const {data:id,error}=await sb.rpc("cm_create_chat_group",{p_title:title,p_member_ids:ids});if(error)throw error;$("groupTitleInput").value="";$("groupMemberChoices").querySelectorAll("input").forEach(x=>x.checked=false);await loadChatList();const {data:g,error:ge}=await sb.from("chat_groups").select("id,title,created_at").eq("id",id).single();if(ge)throw ge;const {data:m}=await sb.from("chat_group_members").select("user_id").eq("group_id",id);await openGroupChat(g,m||[]);}
+ catch(e){alert("グループを作成できませんでした："+(e.message||"エラー"));}
+ finally{btn.disabled=false;}
+}
+$("createGroupButton").onclick=createGroupChat;
+function startChatRefresh(){if(chatRefreshTimer)clearInterval(chatRefreshTimer);chatRefreshTimer=setInterval(()=>{if(activeChatPeer&&!chatLoading)loadChatMessages(true);},3500);}
 async function openChat(peer){
- activeChatPeer=peer;$("chatListView").hidden=true;$("chatThreadView").hidden=false;
- $("chatPeerAvatar").textContent=peer.avatar_emoji||"👤";$("chatPeerName").textContent=peer.username||"プレイヤー";
- await loadChatMessages();if(chatRefreshTimer)clearInterval(chatRefreshTimer);chatRefreshTimer=setInterval(()=>{if(activeChatPeer?.id===peer.id&&!chatLoading)loadChatMessages(true);},3000);
- $("chatMessageInput").focus();
+ activeChatPeer=peer;activeChatType="direct";$("chatListView").hidden=true;$("chatThreadView").hidden=false;
+ $("chatPeerAvatar").textContent=peer.avatar_emoji||"👤";$("chatPeerName").textContent=peer.username||"プレイヤー";const online=presenceCache.get(peer.id);$("chatPeerStatus").textContent=online?"● オンライン":"オフライン";$("chatPeerStatus").classList.toggle("online",!!online);
+ await markChatRead("direct",peer.id);await loadChatMessages();startChatRefresh();$("chatMessageInput").focus();
+}
+async function openGroupChat(group,members){
+ activeChatPeer={...group,members};activeChatType="group";$("chatListView").hidden=true;$("chatThreadView").hidden=false;
+ $("chatPeerAvatar").textContent="👥";$("chatPeerName").textContent=group.title;$("chatPeerStatus").textContent=(members||[]).length+"人のグループ";$("chatPeerStatus").classList.remove("online");
+ await markChatRead("group",group.id);await loadChatMessages();startChatRefresh();$("chatMessageInput").focus();
+}
+function reactionBar(messageId,items,table,groupMode){
+ const wrap=document.createElement("div");wrap.className="chat-reactions";const emojis=["👍","❤️","😂","😮","🎉"];
+ emojis.forEach(emoji=>{const mine=(items||[]).some(x=>x.emoji===emoji&&x.user_id===user.id),count=(items||[]).filter(x=>x.emoji===emoji).length;if(!count&&!mine)return;const b=document.createElement("button");b.type="button";b.className="chat-reaction"+(mine?" mine":"");b.textContent=emoji+" "+count;b.onclick=async()=>{try{let q=sb.from(table).delete().eq("message_id",messageId).eq("user_id",user.id).eq("emoji",emoji);if(mine){const {error}=await q;if(error)throw error;}else{const {error}=await sb.from(table).insert({message_id:messageId,user_id:user.id,emoji});if(error)throw error;}await loadChatMessages(true);}catch(e){console.warn("リアクションに失敗しました",e);}};wrap.appendChild(b);});
+ const add=document.createElement("button");add.type="button";add.className="chat-reaction";add.textContent="＋";add.title="リアクション";add.onclick=async()=>{const emoji=prompt("リアクションを選んでね：👍 ❤️ 😂 😮 🎉");if(!emojis.includes(emoji))return;try{const {error}=await sb.from(table).upsert({message_id:messageId,user_id:user.id,emoji},{onConflict:"message_id,user_id,emoji"});if(error)throw error;await loadChatMessages(true);}catch(e){alert("リアクションできませんでした："+e.message);}};wrap.appendChild(add);return wrap;
 }
 async function loadChatMessages(quiet=false){
- if(!activeChatPeer||!user||chatLoading)return;chatLoading=true;
- const root=$("chatMessages"),peer=activeChatPeer;
+ if(!activeChatPeer||!user||chatLoading)return;chatLoading=true;const root=$("chatMessages"),peer=activeChatPeer,type=activeChatType;
  try{
-  const filter='and(sender_id.eq.'+user.id+',receiver_id.eq.'+peer.id+'),and(sender_id.eq.'+peer.id+',receiver_id.eq.'+user.id+')';
-  const {data:items,error}=await sb.from("player_messages").select("id,sender_id,receiver_id,body,created_at").or(filter).order("created_at",{ascending:true}).limit(300);
-  if(error)throw error;root.innerHTML="";
-  if(!items?.length){root.innerHTML='<div class="chat-empty">ここからトークが始まるよ ✨</div>';return;}
+  let items=[],reactions=[];
+  if(type==="direct"){
+   const filter='and(sender_id.eq.'+user.id+',receiver_id.eq.'+peer.id+'),and(sender_id.eq.'+peer.id+',receiver_id.eq.'+user.id+')';
+   const {data:r,error}=await sb.from("player_messages").select("id,sender_id,receiver_id,body,created_at").or(filter).order("created_at",{ascending:true}).limit(300);if(error)throw error;items=r||[];
+   if(items.length){const {data:rr,error:re}=await sb.from("chat_message_reactions").select("message_id,user_id,emoji").in("message_id",items.map(x=>x.id));if(re)throw re;reactions=rr||[];}
+  }else{
+   const {data:r,error}=await sb.from("chat_group_messages").select("id,sender_id,body,created_at").eq("group_id",peer.id).order("created_at",{ascending:true}).limit(300);if(error)throw error;items=r||[];
+   if(items.length){const {data:rr,error:re}=await sb.from("chat_group_message_reactions").select("message_id,user_id,emoji").in("message_id",items.map(x=>x.id));if(re)throw re;reactions=rr||[];}
+  }
+  root.innerHTML="";
+  if(!items.length)root.innerHTML='<div class="chat-empty">ここからトークが始まるよ ✨</div>';
   let lastDay="";
   items.forEach(m=>{
-   const day=new Date(m.created_at).toLocaleDateString("ja-JP");
-   if(day!==lastDay){const date=document.createElement("div");date.className="chat-date";date.textContent=day;root.appendChild(date);lastDay=day;}
+   const day=new Date(m.created_at).toLocaleDateString("ja-JP");if(day!==lastDay){const date=document.createElement("div");date.className="chat-date";date.textContent=day;root.appendChild(date);lastDay=day;}
    const row=document.createElement("div");row.className="chat-bubble-row"+(m.sender_id===user.id?" mine":"");
-   const bubble=document.createElement("div");bubble.className="chat-bubble";bubble.textContent=m.body;
+   const bubbleWrap=document.createElement("div");const bubble=document.createElement("div");bubble.className="chat-bubble";bubble.textContent=m.body;bubbleWrap.appendChild(bubble);
+   const related=reactions.filter(x=>x.message_id===m.id);bubbleWrap.appendChild(reactionBar(m.id,related,type==="direct"?"chat_message_reactions":"chat_group_message_reactions",type==="group"));
    const time=document.createElement("time");time.className="chat-time";time.textContent=new Date(m.created_at).toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});
-   row.append(bubble,time);root.appendChild(row);
+   row.append(bubbleWrap,time);root.appendChild(row);
   });
+  await markChatRead(type,peer.id);
   if(!quiet||root.scrollHeight-root.scrollTop-root.clientHeight<180)root.scrollTop=root.scrollHeight;
  }catch(e){if(!quiet)root.innerHTML='<div class="chat-empty">メッセージを読み込めませんでした。<br>'+String(e.message||"").replace(/[<>]/g,"")+'</div>';}
  finally{chatLoading=false;}
 }
 $("chatBackButton").onclick=showChatList;
 $("chatCompose").onsubmit=async e=>{
- e.preventDefault();if(!activeChatPeer||!user)return;
- const input=$("chatMessageInput"),body=input.value.trim();if(!body)return;
+ e.preventDefault();if(!activeChatPeer||!user)return;const input=$("chatMessageInput"),body=input.value.trim();if(!body)return;
  const btn=$("chatCompose").querySelector("button");btn.disabled=true;
- try{
-  const {error}=await sb.from("player_messages").insert({sender_id:user.id,receiver_id:activeChatPeer.id,body});
-  if(error)throw error;input.value="";await loadChatMessages(); 
+ try{const result=activeChatType==="direct"
+  ?await sb.from("player_messages").insert({sender_id:user.id,receiver_id:activeChatPeer.id,body})
+  :await sb.from("chat_group_messages").insert({group_id:activeChatPeer.id,sender_id:user.id,body});
+  if(result.error)throw result.error;input.value="";await loadChatMessages();await loadChatList();
  }catch(e){alert("送信できなかったよ："+(e.message||"エラー"));}
  finally{btn.disabled=false;input.focus();}
 };
