@@ -724,6 +724,19 @@ body.guest-mode [data-tab="support"],body.guest-mode .support-menu-card,body.gue
 .profile-hero{display:flex;align-items:center;gap:16px;background:linear-gradient(120deg,#173b60,#29224f)}
 .avatar-choices{display:flex;flex-wrap:wrap;gap:9px}.avatar-choice{font-size:25px;min-width:48px;padding:9px;background:#ffffff12;border:1px solid #ffffff22;border-radius:13px}.avatar-choice.selected{border-color:#75e4ff;background:#1b789b66}.social-user{display:flex;align-items:center;gap:10px;padding:12px;margin:8px 0;border:1px solid #ffffff20;border-radius:13px;background:#ffffff09}.social-avatar{font-size:25px}.social-user-info{flex:1;min-width:0}.social-user-info b,.social-user-info small{display:block;overflow-wrap:anywhere}.social-user-info small{color:#a9bad5;font-size:11px}.notification-item{padding:13px;margin:9px 0;border:1px solid #ffffff22;border-radius:14px;background:#ffffff0a}.notification-item.unread{border-color:#54c9ef88;background:#1c587033}.profile-hero h2{margin:5px 0}.profile-avatar{width:66px;height:66px;display:grid;place-items:center;border-radius:22px;background:#ffffff18;border:1px solid #ffffff35;font-size:34px}.profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.profile-stats .home-stat{padding:14px;border-radius:14px;background:#ffffff0c;border:1px solid #ffffff18}.profile-stats .home-stat b{display:block;font-size:20px;overflow-wrap:anywhere}@media(max-width:520px){.profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.support-cta{padding:14px 12px;gap:10px}.support-cta-copy strong{font-size:13px}.support-cta-copy em{font-size:10px}}
+
+/* EMAIL SIGNUP + FIRST PROFILE SETUP */
+.auth-extra-btn{width:100%;margin:5px 0;background:linear-gradient(135deg,#ffffff18,#ffffff08);border:1px solid #b8dfff55}
+.auth-email-panel,.email-profile-setup{display:grid;gap:9px;margin-top:12px;padding:16px;border:1px solid #c8eaff38;border-radius:18px;background:#07132666}
+.auth-email-panel[hidden],.email-profile-setup[hidden]{display:none}
+.auth-email-panel h3,.email-profile-setup h3{margin:0;color:#e8f8ff;font-size:17px}
+.auth-email-panel label,.email-profile-setup label{display:block;text-align:left;margin-top:4px}
+.auth-email-panel input,.email-profile-setup input,.email-profile-setup select{margin:2px 0 8px}
+.auth-email-actions{display:flex;gap:8px}
+.auth-email-actions button{flex:1}
+.email-profile-setup .setup-mark{font-size:11px;letter-spacing:.2em;color:#9beaff}
+.email-profile-setup .setup-copy{font-size:12px;line-height:1.7;color:#c0d0e8;margin:0}
+
 </style>
 </head>
 
@@ -746,7 +759,34 @@ body.guest-mode [data-tab="support"],body.guest-mode .support-menu-card,body.gue
    <div class="auth-actions" id="authActions">
     <button class="line-login" id="lineLoginBtn"><span class="line-mark">LINE</span><span>LINEでログイン</span><span class="line-arrow">↗</span></button>
     <button class="guest-play" id="guestPlayBtn">👤 ゲストで遊ぶ</button>
+    <button class="auth-extra-btn" id="emailAccessBtn">✉️ メールアドレスで登録・ログイン</button>
     <p class="auth-warning" id="guestIntroWarning">※ 未登録ユーザーはサポートを受けられません。また、一部機能が制限されます。</p>
+   </div>
+   <div class="auth-email-panel" id="emailPanel" hidden>
+    <h3 id="emailPanelTitle">メールアドレスで登録</h3>
+    <label for="emailAddress">メールアドレス</label>
+    <input id="emailAddress" type="email" autocomplete="email" maxlength="254" placeholder="name@example.com">
+    <label for="emailPassword">パスワード</label>
+    <input id="emailPassword" type="password" autocomplete="new-password" minlength="6" placeholder="6文字以上">
+    <button class="primary" id="emailSubmitBtn">アカウントを作成</button>
+    <div class="auth-email-actions">
+     <button type="button" id="emailModeBtn">ログインはこちら</button>
+     <button type="button" id="emailBackBtn">戻る</button>
+    </div>
+    <p class="auth-foot" id="emailHelp">登録後、確認メールが届く場合があります。</p>
+   </div>
+   <div class="email-profile-setup" id="emailProfileSetup" hidden>
+    <div class="setup-mark">PLAYER PROFILE · FIRST STEP</div>
+    <h3>ようこそ！まずはプロフィールを作りましょう。</h3>
+    <p class="setup-copy">プレイヤー名とアイコンを設定して、CLAW MASTERを始めよう！</p>
+    <label for="firstProfileName">プレイヤー名</label>
+    <input id="firstProfileName" maxlength="20" autocomplete="nickname" placeholder="ゲーム内で使う名前">
+    <label for="firstProfileAvatar">プロフィールアイコン</label>
+    <select id="firstProfileAvatar">
+     <option value="👤">👤 シンプル</option><option value="🐱">🐱 ねこ</option><option value="🐶">🐶 いぬ</option><option value="🐻">🐻 くま</option><option value="🐼">🐼 パンダ</option><option value="🐸">🐸 かえる</option><option value="🦊">🦊 きつね</option><option value="🐧">🐧 ペンギン</option><option value="🐲">🐲 ドラゴン</option><option value="⭐">⭐ スター</option><option value="🚀">🚀 ロケット</option><option value="🎮">🎮 ゲーム</option>
+    </select>
+    <button class="primary" id="saveFirstProfileBtn">プロフィールを作成してゲーム開始</button>
+    <p class="auth-error" id="firstProfileError"></p>
    </div>
    <div class="guest-confirm" id="guestConfirmPanel" hidden>
     <h3>ゲストプレイの確認</h3>
@@ -1050,17 +1090,40 @@ async function refreshDailyMissions(){
 
 function authMessage(t){$("authError").textContent=t}
 function isGuestUser(u=user){return !!(u&&(u.is_anonymous===true||u.app_metadata?.provider==="anonymous"))}
+function isEmailAccount(u=user){
+ return !!(u&&!isGuestUser(u)&&(u.user_metadata?.registration_method==="email"||u.app_metadata?.provider==="email"));
+}
+function needsEmailProfileSetup(u=user){
+ return isEmailAccount(u)&&u.user_metadata?.profile_setup_complete!==true;
+}
+function showEmailProfileSetup(){
+ $("authActions").style.display="none";
+ $("emailPanel").hidden=true;
+ $("guestConfirmPanel").hidden=true;
+ $("continueBtn").hidden=true;
+ $("emailProfileSetup").hidden=false;
+ $("authHeading").textContent="PLAYER PROFILE";
+ $("authIntro").textContent="ゲームを始める前にプロフィールを設定しよう。";
+ $("firstProfileName").value=(data?.username&&data.username!=="プレイヤー")?data.username:"";
+ $("firstProfileAvatar").value=data?.avatar_emoji||"👤";
+ $("firstProfileError").textContent="";
+ showAuth();
+ $("emailProfileSetup").hidden=false;
+}
 function updateWelcomeForSession(){
  const guest=isGuestUser();
- $("continueBtn").hidden=!user;
+ $("continueBtn").hidden=!user||needsEmailProfileSetup();
  $("guestPlayBtn").hidden=!!user;
  $("guestIntroWarning").hidden=!!user&&!guest;
  $("lineLoginBtn").hidden=!!user&&!guest;
+ $("emailAccessBtn").hidden=!!user;
  $("guestConfirmPanel").hidden=true;
+ $("emailPanel").hidden=true;
+ $("emailProfileSetup").hidden=true;
  $("authActions").style.display="grid";
- $("authHeading").textContent=user?(guest?"ゲストでおかえりなさい！":"おかえりなさい！"):"CLAW MASTERへようこそ！";
- $("authIntro").textContent=user?(guest?"ゲストアカウントで続きから遊べます。LINE連携をするとアカウントを引き継げます。":"ログイン済みです。ゲームを始めよう！"):"遊び方を選んで、クレーンゲームを始めよう。";
- $("authFoot").textContent=guest?"未登録ユーザーとしてプレイ中です。LINE連携には管理者側で手動ID連携の有効化が必要です。":"LINEログインならアカウントにデータを保存できます。ゲストでもすぐに遊べます。";
+ $("authHeading").textContent=user?(guest?"ゲストでおかえりなさい！":needsEmailProfileSetup()?"プロフィールを作成しましょう":"おかえりなさい！"):"CLAW MASTERへようこそ！";
+ $("authIntro").textContent=user?(guest?"ゲストアカウントで続きから遊べます。LINE連携をするとアカウントを引き継げます。":needsEmailProfileSetup()?"初回登録ありがとうございます。プロフィールを設定してゲームを始めよう！":"ログイン済みです。ゲームを始めよう！"):"遊び方を選んで、クレーンゲームを始めよう。";
+ $("authFoot").textContent=guest?"未登録ユーザーとしてプレイ中です。LINE連携には管理者側で手動ID連携の有効化が必要です。":"LINEログイン・メール登録・ゲストプレイから選べます。";
  const lineText=$("lineLoginBtn").querySelector("span:nth-child(2)");
  if(lineText)lineText.textContent=guest?"LINEアカウントを連携":"LINEでログイン";
  const lineMark=$("lineLoginBtn").querySelector(".line-mark");
@@ -1173,6 +1236,78 @@ async function logout(){
  showAuth();
 }
 
+let emailMode="signup";
+function setEmailMode(mode){
+ emailMode=mode;
+ $("emailPanelTitle").textContent=mode==="signup"?"メールアドレスで新規登録":"メールアドレスでログイン";
+ $("emailSubmitBtn").textContent=mode==="signup"?"アカウントを作成":"ログイン";
+ $("emailModeBtn").textContent=mode==="signup"?"すでにアカウントをお持ちの方":"新規登録はこちら";
+ $("emailPassword").autocomplete=mode==="signup"?"new-password":"current-password";
+ $("emailHelp").textContent=mode==="signup"?"登録後、確認メールが届く場合があります。":"登録済みのメールアドレスとパスワードを入力してね。";
+}
+$("emailAccessBtn").onclick=()=>{
+ $("authActions").style.display="none";
+ $("emailPanel").hidden=false;
+ $("emailProfileSetup").hidden=true;
+ setEmailMode("signup");
+ authMessage("");
+};
+$("emailBackBtn").onclick=()=>{
+ $("emailPanel").hidden=true;
+ $("authActions").style.display="grid";
+ authMessage("");
+};
+$("emailModeBtn").onclick=()=>setEmailMode(emailMode==="signup"?"login":"signup");
+$("emailSubmitBtn").onclick=async()=>{
+ const btn=$("emailSubmitBtn"),email=$("emailAddress").value.trim(),password=$("emailPassword").value;
+ if(!email||!/^\S+@\S+\.\S+$/.test(email)){authMessage("有効なメールアドレスを入力してね。");return;}
+ if(password.length<6){authMessage("パスワードは6文字以上にしてね。");return;}
+ btn.disabled=true;authMessage(emailMode==="signup"?"アカウントを作成中...":"ログイン中...");
+ try{
+  if(emailMode==="signup"){
+   const {data:r,error}=await sb.auth.signUp({email,password,options:{data:{registration_method:"email",profile_setup_complete:false}}});
+   if(error)throw error;
+   if(r.session){
+    user=r.user;
+    await syncAuthenticatedSession(r.session);
+    if(needsEmailProfileSetup())showEmailProfileSetup();
+   }else{
+    $("emailHelp").textContent="確認メールを送信したよ。メール内のリンクを開いてから、ここでログインしてね。";
+    authMessage("登録を受け付けたよ！メールを確認してね。");
+   }
+  }else{
+   const {data:r,error}=await sb.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   user=r.user;
+   await syncAuthenticatedSession(r.session);
+   if(needsEmailProfileSetup())showEmailProfileSetup();
+   else enterGame();
+  }
+ }catch(e){
+  authMessage((emailMode==="signup"?"登録":"ログイン")+"できませんでした："+(e.message||"入力内容を確認してね。"));
+ }finally{btn.disabled=false;}
+};
+$("saveFirstProfileBtn").onclick=async()=>{
+ const btn=$("saveFirstProfileBtn"),name=$("firstProfileName").value.trim(),avatar=$("firstProfileAvatar").value;
+ if(!name){$("firstProfileError").textContent="プレイヤー名を入力してね。";return;}
+ if(name.length>20){$("firstProfileError").textContent="プレイヤー名は20文字以内にしてね。";return;}
+ if(!user||!data){$("firstProfileError").textContent="ログイン情報を読み込めていません。再読み込みしてね。";return;}
+ btn.disabled=true;$("firstProfileError").textContent="プロフィールを保存中...";
+ try{
+  const {data:r,error}=await sb.from("profiles").update({username:name,avatar_emoji:avatar}).eq("id",user.id).select("*").single();
+  if(error)throw error;
+  const {data:u,error:ue}=await sb.auth.updateUser({data:{registration_method:"email",profile_setup_complete:true}});
+  if(ue)throw ue;
+  if(u?.user)user=u.user;
+  data=normalizeProfile(r);
+  $("accountBar").textContent=data.username+" · "+data.player_id;
+  update();renderProfilePage();
+  $("emailProfileSetup").hidden=true;
+  enterGame();
+ }catch(e){
+  $("firstProfileError").textContent="保存できませんでした："+(e.message||"もう一度試してね。");
+ }finally{btn.disabled=false;}
+};
 $("lineLoginBtn").onclick=lineLogin;
 $("logoutBtn").onclick=logout;
 $("guestPlayBtn").onclick=()=>{
@@ -1701,6 +1836,7 @@ async function syncAuthenticatedSession(session){
    await loadProfile();
    updateWelcomeForSession();
    authMessage("");
+   if(needsEmailProfileSetup())showEmailProfileSetup();
   }catch(e){
    // Keep the authenticated session visible even if profile data needs attention.
    updateWelcomeForSession();
