@@ -1265,7 +1265,7 @@ $("emailSubmitBtn").onclick=async()=>{
  btn.disabled=true;authMessage(emailMode==="signup"?"アカウントを作成中...":"ログイン中...");
  try{
   if(emailMode==="signup"){
-   const {data:r,error}=await sb.auth.signUp({email,password,options:{data:{registration_method:"email",profile_setup_complete:false}}});
+   const {data:r,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{registration_method:"email",profile_setup_complete:false}}});
    if(error)throw error;
    if(r.session){
     user=r.user;
