@@ -1260,12 +1260,25 @@ async function startOAuth(provider,buttonId,label,scopes){
 async function lineLogin(){return startOAuth("custom:line","lineLoginBtn","LINE","profile openid");}
 
 async function logout(){
+ const btn=$("logoutBtn");
+ if(btn?.disabled)return;
  if(isGuestUser()&&!confirm("ゲストデータはログアウトすると復元できません。本当にログアウトしますか？"))return;
- await sb.auth.signOut();
- user=null;data=null;
- document.body.classList.remove("guest-mode");
- updateWelcomeForSession();
- showAuth();
+ if(btn){btn.disabled=true;btn.textContent="ログアウト中...";}
+ try{
+  const {error}=await sb.auth.signOut();
+  if(error)throw error;
+  user=null;data=null;
+  document.body.classList.remove("guest-mode");
+  if(chatRefreshTimer){clearInterval(chatRefreshTimer);chatRefreshTimer=null;}
+  if(chatListRefreshTimer){clearInterval(chatListRefreshTimer);chatListRefreshTimer=null;}
+  activeChatPeer=null;
+  updateWelcomeForSession();
+  showAuth();
+ }catch(e){
+  alert("ログアウトできませんでした："+(e?.message||"通信状態を確認して、もう一度試してね。"));
+ }finally{
+  if(btn){btn.disabled=false;btn.textContent="ログアウト";}
+ }
 }
 
 let emailMode="signup";
