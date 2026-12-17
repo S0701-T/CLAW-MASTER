@@ -137,7 +137,7 @@ let state="READY",currentIndex=0,results=[],bestAbsMs=null,startY=0,targetY=0,cu
 const SUPABASE_URL="https://mbeixibsorpgujehjgpq.supabase.co";
 const SUPABASE_KEY="sb_publishable_oP6-u9nRNSaORhtZMms5gg_9dApc2RE";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let activeSession=null;
+let activeSession=null,maintenanceActive=false;
 const systemModal=$("system-modal");
 function systemMsg(t){$("system-message").textContent=t||""}
 function setAccountUI(session){
@@ -175,7 +175,7 @@ $("support-send").addEventListener("click",async()=>{if(!activeSession){systemMs
  const btn=$("support-send");btn.disabled=true;try{const {error}=await sb.from("support_reports").insert({user_id:activeSession.user.id,category:$("support-category").value,title,details});if(error)throw error;$("support-title").value="";$("support-details").value="";systemMsg("送信しました。運営からの返信をここで確認できます。");await loadMyReports()}catch(e){systemMsg("送信できませんでした："+e.message)}finally{btn.disabled=false}
 });
 async function checkMaintenance(){
- try{const {data,error}=await sb.from("game_runtime_settings").select("maintenance_mode,maintenance_message").eq("game_key","screw-flush").maybeSingle();if(error)throw error;if(data?.maintenance_mode){$("maintenance-message").textContent=data.maintenance_message||"現在メンテナンス中です。";$("maintenance-screen").style.display="flex";state="MAINTENANCE"}}
+ try{const {data,error}=await sb.from("game_runtime_settings").select("maintenance_mode,maintenance_message").eq("game_key","screw-flush").maybeSingle();if(error)throw error;if(data?.maintenance_mode){maintenanceActive=true;$("maintenance-message").textContent=data.maintenance_message||"現在メンテナンス中です。";$("maintenance-screen").style.display="flex";state="MAINTENANCE"}}
  catch(e){console.warn("メンテナンス状態を確認できませんでした",e)}
 }
 sb.auth.getSession().then(({data})=>setAccountUI(data.session));
@@ -199,7 +199,7 @@ let title,sub,color,perfect=false;if(abs<=12){title="神業！！";sub="完璧�
 judgeTitle.textContent=title;judgeTitle.style.color=color;judgeSub.textContent=sub;judgeMs.textContent=(diff>0?"+":"")+diff+" ms";judgeMs.style.color=color;gaugeMarker.style.left=(((diff+700)/1400)*100)+"%";if(perfect){tone(880,.18,.12);setTimeout(()=>tone(1175,.22,.09),90)}else tone(220,.16,.07);particles(perfect);if(navigator.vibrate)try{navigator.vibrate(perfect?[35,25,55]:35)}catch(e){}tapHint.textContent=currentIndex<STAGES.length-1?"画面をタップして次のビスへ":"画面をタップして総合結果を見る"}
 function showFinal(){state="GAMEOVER";const abs=results.map(Math.abs),avg=Math.round(abs.reduce((a,b)=>a+b,0)/abs.length),perfect=abs.filter(x=>x<=35).length;const rank=avg<=20?"人間ノギス・伝説の棟梁":avg<=45?"一級建築士レベルの大工":avg<=85?"一人前の現場職人":avg<=150?"見習い大工":"DIY初心者（ビス買い直し）";finalRank.textContent=rank;finalScoreDetail.innerHTML="平均誤差：<strong>"+avg+" ms</strong><br>ツライチ成功数：<strong>"+perfect+" / 8 本</strong><br>今回のベスト：<strong>"+Math.min(...abs)+" ms</strong><br>自己ベスト：<strong>"+bestAbsMs+" ms</strong>";finalModal.style.display="flex";tone(660,.3,.08)}
 function resetGame(){cancelAnimationFrame(animId);currentIndex=0;results=[];finalModal.style.display="none";prepareStage(0)}
-container.addEventListener("pointerdown",e=>{if(e.target.closest(".system-ui")||e.target===retryBtn||e.target===muteBtn)return;if(state==="MAINTENANCE")return;if(state==="READY")startDrilling();else if(state==="DRILLING")stopDrilling();else if(state==="RESULT"){if(currentIndex<STAGES.length-1){currentIndex++;prepareStage(currentIndex)}else showFinal()}});
+container.addEventListener("pointerdown",e=>{if(e.target.closest(".system-ui")||e.target===retryBtn||e.target===muteBtn)return;if(maintenanceActive||state==="MAINTENANCE")return;if(state==="READY")startDrilling();else if(state==="DRILLING")stopDrilling();else if(state==="RESULT"){if(currentIndex<STAGES.length-1){currentIndex++;prepareStage(currentIndex)}else showFinal()}});
 retryBtn.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();resetGame()});
 window.addEventListener("resize",()=>{if(state==="READY")setupPositions()});
 window.addEventListener("orientationchange",()=>{setTimeout(()=>{if(state==="READY")setupPositions()},150)});
