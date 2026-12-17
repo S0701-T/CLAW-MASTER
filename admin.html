@@ -127,6 +127,7 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
 <button onclick="openTab('motion',this)">🕹️ クレーン設定</button>
 <button onclick="openTab('news',this)">📢 お知らせ</button>
 <button onclick="openTab('reports',this)">🛟 不具合・問い合わせ</button>
+<button onclick="openTab('maintenance',this)">🛠 メンテナンス</button>
 </nav>
 
 <section id="stats" class="page active panel">
@@ -240,6 +241,16 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
  <button onclick="loadMotionSettingsAdmin()">↻ 元の設定を読み込む</button>
 </div>
 <p class="muted">保存すると、すべてのプレイヤーのゲームに反映されるよ。</p>
+</section>
+
+
+<section id="maintenance" class="page panel">
+ <h2>ゲームメンテナンス</h2>
+ <p class="muted">ビス止めゲームの公開状態を切り替えるよ。</p>
+ <label><input id="maintenanceEnabled" type="checkbox" style="width:auto;margin-right:8px">メンテナンスモードを有効にする</label>
+ <label for="maintenanceMessage">プレイヤーに表示するメッセージ</label>
+ <textarea id="maintenanceMessage" rows="4" maxlength="500"></textarea>
+ <div class="row"><button class="primary" onclick="saveMaintenance()">設定を保存</button><button onclick="loadMaintenance()">再読み込み</button></div>
 </section>
 
 <section id="news" class="page">
@@ -394,6 +405,7 @@ function openTab(id,button){
   if(id==="motion")loadMotionSettingsAdmin();
   if(id==="news")loadNews();
   if(id==="reports")loadSupportReports();
+  if(id==="maintenance")loadMaintenance();
 }
 
 async function loadStats(){
@@ -730,6 +742,26 @@ async function deleteNews(id){
   }
 }
 
+
+
+async function loadMaintenance(){
+ try{
+  const {data,error}=await sb.from("game_runtime_settings").select("maintenance_mode,maintenance_message").eq("game_key","screw-flush").single();
+  if(error)throw error;
+  $("maintenanceEnabled").checked=!!data.maintenance_mode;
+  $("maintenanceMessage").value=data.maintenance_message||"";
+  msg("メンテナンス設定を読み込んだよ。");
+ }catch(e){msg("設定取得エラー："+e.message)}
+}
+async function saveMaintenance(){
+ const enabled=$("maintenanceEnabled").checked;
+ const message=$("maintenanceMessage").value.trim()||"現在メンテナンス中です。しばらくお待ちください。";
+ try{
+  const {error}=await sb.from("game_runtime_settings").upsert({game_key:"screw-flush",maintenance_mode:enabled,maintenance_message:message,updated_at:new Date().toISOString()},{onConflict:"game_key"});
+  if(error)throw error;
+  msg(enabled?"メンテナンスモードを有効にしたよ。":"ゲームを公開状態に戻したよ。");
+ }catch(e){msg("保存エラー："+e.message)}
+}
 
 let selectedSupportReport=null;
 async function loadSupportReports(){
