@@ -106,8 +106,9 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
 <section id="login" class="panel">
 <h1>CLAW MASTER</h1>
 <p>ADMINISTRATOR LOGIN</p>
-<p class="muted">管理者アカウントでゲームにログインしてから、このページを開いてね。</p>
-<button class="primary" id="authButton" onclick="checkAdmin()">管理者認証</button>
+<p class="muted">管理者用の暗証番号を入力してね。ゲーム本体へのログインは不要だよ。</p>
+<input id="adminPin" type="password" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="暗証番号">
+<button class="primary" id="authButton" onclick="checkAdmin()">管理者ログイン</button>
 <div id="loginMessage" class="muted"></div>
 </section>
 
@@ -293,112 +294,47 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
 </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://mbeixibsorpgujehjgpq.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_oP6-u9nRNSaORhtZMms5gg_9dApc2RE";
-
-const sb=window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
-);
-
+const ADMIN_API=SUPABASE_URL+"/functions/v1/claw-admin";
+let adminToken=sessionStorage.getItem("clawAdminToken")||"";
 let players=[];
 let selected=null;
 let statusRefreshTimer=null;
-
+let selectedSupportReport=null;
 const $=id=>document.getElementById(id);
-
-function msg(t){
-  $("message").textContent=t;
+function msg(t){$("message").textContent=t;}
+function loginMsg(t){$("loginMessage").textContent=t;}
+async function api(action,payload={}){
+  const headers={"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY};
+  if(adminToken)headers.Authorization="Bearer "+adminToken;
+  const response=await fetch(ADMIN_API,{method:"POST",headers,body:JSON.stringify({action,...payload}),cache:"no-store"});
+  let result={};try{result=await response.json()}catch{}
+  if(!response.ok)throw new Error(result.error||("HTTP "+response.status));
+  return result.data!==undefined?result.data:result;
 }
-
-function loginMsg(t){
-  $("loginMessage").textContent=t;
-}
-
 async function checkAdmin(){
-  const button=$("authButton");
-  button.disabled=true;
-  loginMsg("認証中...");
-
-  let stage="開始";
-
+  const button=$("authButton"),pin=$("adminPin").value;
+  button.disabled=true;loginMsg("認証中...");
   try{
-    stage="Supabase接続確認";
-
-    const response=await fetch(
-      SUPABASE_URL+"/auth/v1/health",
-      {
-        method:"GET",
-        headers:{
-          apikey:SUPABASE_PUBLISHABLE_KEY
-        }
-      }
-    );
-
-    if(!response.ok){
-      throw new Error("接続エラー HTTP "+response.status);
-    }
-
-    stage="ログイン情報取得";
-
-    const {data,error}=await sb.auth.getSession();
-
-    if(error)throw error;
-
-    const session=data.session;
-
-    if(!session){
-      loginMsg("先にゲーム本体でログインしてね。");
-      return;
-    }
-
-    stage="管理者権限確認";
-
-    const {data:ok,error:e}=await sb.rpc("is_claw_admin");
-
-    if(e)throw e;
-
-    if(ok!==true){
-      loginMsg("このアカウントには管理者権限がありません。");
-      return;
-    }
-
+    const result=await api("login",{pin});
+    adminToken=result.token;
+    sessionStorage.setItem("clawAdminToken",adminToken);
+    $("adminPin").value="";
     $("login").style.display="none";
     $("dashboard").style.display="block";
-
-    $("adminInfo").textContent=
-      "認証済み："+session.user.id;
-
+    $("adminInfo").textContent="暗証番号認証済み · セッション有効期限："+new Date(result.expires_at).toLocaleTimeString("ja-JP");
     await loadAll();
     clearInterval(statusRefreshTimer);
     statusRefreshTimer=setInterval(loadServerStatus,10000);
-
-  }catch(e){
-    loginMsg(
-      "認証エラー\n"+
-      "段階："+stage+
-      "\n種類："+(e.name||"不明")+
-      "\n内容："+(e.message||String(e))
-    );
-  }finally{
-    button.disabled=false;
-  }
+  }catch(e){loginMsg(e.message||"ログインできませんでした。");}
+  finally{button.disabled=false;}
 }
-
 function openTab(id,button){
-  document.querySelectorAll(".page").forEach(p=>{
-    p.classList.remove("active");
-  });
-
-  document.querySelectorAll(".tabs button").forEach(b=>{
-    b.classList.remove("active");
-  });
-
-  $(id).classList.add("active");
-  button.classList.add("active");
-
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+  $(id).classList.add("active");button.classList.add("active");
   if(id==="status")loadServerStatus();
   if(id==="players")loadPlayers();
   if(id==="rates")loadRates();
@@ -407,412 +343,164 @@ function openTab(id,button){
   if(id==="reports")loadSupportReports();
   if(id==="maintenance")loadMaintenance();
 }
-
 async function loadStats(){
   try{
-    const {data,error}=await sb.rpc("admin_get_stats");
-
-    if(error)throw error;
-
+    const data=await api("stats");
     $("sPlayers").textContent=Number(data.players).toLocaleString();
     $("sCoins").textContent=Number(data.coins).toLocaleString();
     $("sGems").textContent=Number(data.gems).toLocaleString();
     $("sPlays").textContent=Number(data.plays).toLocaleString();
     $("sWins").textContent=Number(data.wins).toLocaleString();
-
     msg("統計を更新したよ。");
-
-  }catch(e){
-    msg("統計エラー："+e.message);
-  }
+  }catch(e){msg("統計エラー："+e.message);}
 }
-
 async function loadServerStatus(){
- const db=$("statusDatabase"),auth=$("statusAuth");
- db.textContent="確認中...";auth.textContent="確認中...";
- try{
-  const {data,error}=await sb.rpc("admin_get_stats");
-  if(error)throw error;
-  db.textContent="● 正常";
-  $("statusPlayers").textContent=Number(data.players||0).toLocaleString();
-  $("statusPlays").textContent=Number(data.plays||0).toLocaleString();
- }catch(e){
-  db.textContent="● 接続エラー";
-  $("statusPlayers").textContent="-";
-  $("statusPlays").textContent="-";
- }
- try{
-  const response=await fetch(SUPABASE_URL+"/auth/v1/health",{method:"GET",headers:{apikey:SUPABASE_PUBLISHABLE_KEY},cache:"no-store"});
-  auth.textContent=response.ok?"● 正常":"● 応答エラー";
- }catch(e){auth.textContent="● 接続エラー";}
- $("statusUpdated").textContent="最終確認："+new Date().toLocaleString("ja-JP");
+  const db=$("statusDatabase"),auth=$("statusAuth");
+  db.textContent="確認中...";auth.textContent="確認中...";
+  try{
+    const data=await api("stats");
+    db.textContent="● 正常";
+    $("statusPlayers").textContent=Number(data.players||0).toLocaleString();
+    $("statusPlays").textContent=Number(data.plays||0).toLocaleString();
+  }catch(e){db.textContent="● 接続エラー";$("statusPlayers").textContent="-";$("statusPlays").textContent="-";if(/期限|セッション/.test(e.message))forceLogout(e.message);}
+  try{
+    const response=await fetch(SUPABASE_URL+"/auth/v1/health",{method:"GET",headers:{apikey:SUPABASE_PUBLISHABLE_KEY},cache:"no-store"});
+    auth.textContent=response.ok?"● 正常":"● 応答エラー";
+  }catch(e){auth.textContent="● 接続エラー";}
+  $("statusUpdated").textContent="最終確認："+new Date().toLocaleString("ja-JP");
 }
-
 async function loadPlayers(){
   $("playerList").textContent="読み込み中...";
-
-  try{
-    const {data,error}=await sb.rpc("admin_list_players");
-
-    if(error)throw error;
-
-    players=data||[];
-    renderPlayers();
-
-  }catch(e){
-    $("playerList").textContent=
-      "プレイヤー取得エラー："+e.message;
-  }
+  try{players=await api("players")||[];renderPlayers();}
+  catch(e){$("playerList").textContent="プレイヤー取得エラー："+e.message;}
 }
-
 function renderPlayers(){
-  const q=$("search").value.trim().toLowerCase();
-  const root=$("playerList");
-
-  root.innerHTML="";
-
-  const filtered=players.filter(p=>
-    String(p.username||"").toLowerCase().includes(q)||
-    String(p.player_id||"").toLowerCase().includes(q)
-  );
-
-  if(!filtered.length){
-    root.textContent="該当するプレイヤーはいません。";
-    return;
-  }
-
+  const q=$("search").value.trim().toLowerCase(),root=$("playerList");root.innerHTML="";
+  const filtered=players.filter(p=>String(p.username||"").toLowerCase().includes(q)||String(p.player_id||"").toLowerCase().includes(q));
+  if(!filtered.length){root.textContent="該当するプレイヤーはいません。";return;}
   filtered.forEach(p=>{
-    const el=document.createElement("div");
-
-    el.className="player"+
-      (selected?.id===p.id?" selected":"");
-
-    const name=document.createElement("strong");
-    name.textContent=p.username||"名前未設定";
-
-    const detail=document.createElement("small");
-
-    detail.textContent=
-      "ID："+p.player_id+
-      " / コイン："+Number(p.coins).toLocaleString()+
-      " / ジェム："+Number(p.gems).toLocaleString();
-
-    el.append(name,detail);
-    el.onclick=()=>selectPlayer(p);
-
-    root.appendChild(el);
+    const el=document.createElement("div");el.className="player"+(selected?.id===p.id?" selected":"");
+    const name=document.createElement("strong");name.textContent=p.username||"名前未設定";
+    const detail=document.createElement("small");detail.textContent="ID："+p.player_id+" / コイン："+Number(p.coins).toLocaleString()+" / ジェム："+Number(p.gems).toLocaleString();
+    el.append(name,detail);el.onclick=()=>selectPlayer(p);root.appendChild(el);
   });
 }
-
 function selectPlayer(p){
-  selected=p;
-
-  $("selectedPlayer").textContent=
-    (p.username||"名前未設定")+" / "+p.player_id;
-
-  $("currentCoins").textContent=
-    Number(p.coins).toLocaleString();
-
-  $("currentGems").textContent=
-    Number(p.gems).toLocaleString();
-
-  renderPlayers();
+  selected=p;$("selectedPlayer").textContent=(p.username||"名前未設定")+" / "+p.player_id;
+  $("currentCoins").textContent=Number(p.coins).toLocaleString();
+  $("currentGems").textContent=Number(p.gems).toLocaleString();renderPlayers();
 }
-
 async function adjust(currency,direction){
-  if(!selected){
-    msg("先にプレイヤーを選択してね。");
-    return;
-  }
-
+  if(!selected){msg("先にプレイヤーを選択してね。");return;}
   const n=Number($("amount").value);
-
-  if(!Number.isSafeInteger(n)||n<1||n>1000000){
-    msg("1〜1,000,000の整数を入力してね。");
-    return;
-  }
-
-  const label=currency==="coins"?"コイン":"ジェム";
-  const action=direction>0?"付与":"減少";
-
-  if(!confirm(
-    selected.username+" に "+n+" "+label+"を"+action+"する？"
-  ))return;
-
+  if(!Number.isSafeInteger(n)||n<1||n>1000000){msg("1〜1,000,000の整数を入力してね。");return;}
+  const label=currency==="coins"?"コイン":"ジェム",action=direction>0?"付与":"減少";
+  if(!confirm(selected.username+" に "+n+" "+label+"を"+action+"する？"))return;
   try{
-    const {data,error}=await sb.rpc(
-      "admin_adjust_currency",
-      {
-        p_user_id:selected.id,
-        p_currency:currency,
-        p_amount:n*direction
-      }
-    );
-
-    if(error)throw error;
-
-    msg(
-      "成功！新しい"+label+"残高："+
-      Number(data.balance).toLocaleString()
-    );
-
-    $("amount").value="";
-
-    await loadPlayers();
-
-    const updated=players.find(p=>p.id===selected.id);
-
-    if(updated)selectPlayer(updated);
-
+    const data=await api("adjust",{user_id:selected.id,currency,amount:n*direction});
+    msg("成功！新しい"+label+"残高："+Number(data.balance).toLocaleString());
+    $("amount").value="";await loadPlayers();
+    const updated=players.find(p=>p.id===selected.id);if(updated)selectPlayer(updated);
     await loadStats();
-
-  }catch(e){
-    msg("通貨操作エラー："+e.message);
-  }
+  }catch(e){msg("通貨操作エラー："+e.message);}
 }
-
-
 function setCarryHomePreset(seconds){$("motionCarryHomeSeconds").value=seconds;}
-
 async function loadMotionSettingsAdmin(){
- const {data,error}=await sb.rpc("get_claw_motion_settings");
- if(error){msg("クレーン設定取得エラー："+error.message);return}
- const v=data||{};
- const fallback={minX:8,maxX:92,minY:8,maxY:92,initialX:50,initialY:50,step:0.8,interval:30,moveMs:55,clawWidth:72,cableLength:57,prongOpen:25,prongClosed:5,dropMs:650,carryHomeMs:4000};
- const fields={motionMinX:"minX",motionMaxX:"maxX",motionMinY:"minY",motionMaxY:"maxY",motionInitialX:"initialX",motionInitialY:"initialY",motionStep:"step",motionInterval:"interval",motionMoveMs:"moveMs",motionClawWidth:"clawWidth",motionCableLength:"cableLength",motionProngOpen:"prongOpen",motionProngClosed:"prongClosed",motionDropMs:"dropMs"};
- Object.entries(fields).forEach(([id,key])=>$(id).value=v[key]??fallback[key]);
- $("motionCarryHomeSeconds").value=((v.carryHomeMs??fallback.carryHomeMs)/1000);
+  try{
+    const v=await api("motion_get")||{};
+    const fallback={minX:8,maxX:92,minY:8,maxY:92,initialX:50,initialY:50,step:0.8,interval:30,moveMs:55,clawWidth:72,cableLength:57,prongOpen:25,prongClosed:5,dropMs:650,carryHomeMs:4000};
+    const fields={motionMinX:"minX",motionMaxX:"maxX",motionMinY:"minY",motionMaxY:"maxY",motionInitialX:"initialX",motionInitialY:"initialY",motionStep:"step",motionInterval:"interval",motionMoveMs:"moveMs",motionClawWidth:"clawWidth",motionCableLength:"cableLength",motionProngOpen:"prongOpen",motionProngClosed:"prongClosed",motionDropMs:"dropMs"};
+    Object.entries(fields).forEach(([id,key])=>$(id).value=v[key]??fallback[key]);
+    $("motionCarryHomeSeconds").value=((v.carryHomeMs??fallback.carryHomeMs)/1000);
+  }catch(e){msg("クレーン設定取得エラー："+e.message);}
 }
 async function saveMotionSettings(){
- const v={minX:Number($("motionMinX").value),maxX:Number($("motionMaxX").value),minY:Number($("motionMinY").value),maxY:Number($("motionMaxY").value),initialX:Number($("motionInitialX").value),initialY:Number($("motionInitialY").value),step:Number($("motionStep").value),interval:Number($("motionInterval").value),moveMs:Number($("motionMoveMs").value),clawWidth:Number($("motionClawWidth").value),cableLength:Number($("motionCableLength").value),prongOpen:Number($("motionProngOpen").value),prongClosed:Number($("motionProngClosed").value),dropMs:Number($("motionDropMs").value),carryHomeMs:Number($("motionCarryHomeSeconds").value)*1000};
- const ranges={minX:[0,100],maxX:[0,100],minY:[0,100],maxY:[0,100],initialX:[0,100],initialY:[0,100],step:[0.1,5],interval:[10,150],moveMs:[0,300],clawWidth:[40,120],cableLength:[25,110],prongOpen:[5,45],prongClosed:[0,20],dropMs:[200,2000],carryHomeMs:[3000,10000]};
- for(const [key,range] of Object.entries(ranges)){if(!Number.isFinite(v[key])||v[key]<range[0]||v[key]>range[1]){msg("入力値を確認してね："+key);return}}
- if(v.minX>=v.maxX||v.minY>=v.maxY||v.initialX<v.minX||v.initialX>v.maxX||v.initialY<v.minY||v.initialY>v.maxY){msg("移動範囲と初期位置の組み合わせを確認してね。");return}
- try{const {error}=await sb.rpc("admin_set_claw_motion_settings",{p_settings:v});if(error)throw error;msg("クレーン設定を保存したよ！全マシン共通で反映されるよ。")}
- catch(e){msg("クレーン設定保存エラー："+e.message)}
+  const v={minX:Number($("motionMinX").value),maxX:Number($("motionMaxX").value),minY:Number($("motionMinY").value),maxY:Number($("motionMaxY").value),initialX:Number($("motionInitialX").value),initialY:Number($("motionInitialY").value),step:Number($("motionStep").value),interval:Number($("motionInterval").value),moveMs:Number($("motionMoveMs").value),clawWidth:Number($("motionClawWidth").value),cableLength:Number($("motionCableLength").value),prongOpen:Number($("motionProngOpen").value),prongClosed:Number($("motionProngClosed").value),dropMs:Number($("motionDropMs").value),carryHomeMs:Number($("motionCarryHomeSeconds").value)*1000};
+  const ranges={minX:[0,100],maxX:[0,100],minY:[0,100],maxY:[0,100],initialX:[0,100],initialY:[0,100],step:[0.1,5],interval:[10,150],moveMs:[0,300],clawWidth:[40,120],cableLength:[25,110],prongOpen:[5,45],prongClosed:[0,20],dropMs:[200,2000],carryHomeMs:[3000,10000]};
+  for(const [key,range] of Object.entries(ranges)){if(!Number.isFinite(v[key])||v[key]<range[0]||v[key]>range[1]){msg("入力値を確認してね："+key);return;}}
+  if(v.minX>=v.maxX||v.minY>=v.maxY||v.initialX<v.minX||v.initialX>v.maxX||v.initialY<v.minY||v.initialY>v.maxY){msg("移動範囲と初期位置の組み合わせを確認してね。");return;}
+  try{await api("motion_save",{settings:v});msg("クレーン設定を保存したよ！全マシン共通で反映されるよ。");}
+  catch(e){msg("クレーン設定保存エラー："+e.message);}
 }
-
 async function loadRates(){
-  try{
-    const {data,error}=await sb
-      .from("claw_settings")
-      .select("basic_rate,candy_rate,night_rate")
-      .eq("id",1)
-      .single();
-
-    if(error)throw error;
-
-    $("basicRate").value=data.basic_rate;
-    $("candyRate").value=data.candy_rate;
-    $("nightRate").value=data.night_rate;
-
-  }catch(e){
-    msg("確率取得エラー："+e.message);
-  }
+  try{const data=await api("rates_get");$("basicRate").value=data.basic_rate;$("candyRate").value=data.candy_rate;$("nightRate").value=data.night_rate;}
+  catch(e){msg("確率取得エラー："+e.message);}
 }
-
 async function saveRates(){
-  const b=Number($("basicRate").value);
-  const c=Number($("candyRate").value);
-  const n=Number($("nightRate").value);
-
-  if([b,c,n].some(v=>
-    !Number.isInteger(v)||v<0||v>100
-  )){
-    msg("確率は0〜100の整数で入力してね。");
-    return;
-  }
-
-  try{
-    const {error}=await sb.rpc(
-      "admin_set_rates",
-      {
-        p_basic:b,
-        p_candy:c,
-        p_night:n
-      }
-    );
-
-    if(error)throw error;
-
-    msg("確率設定を保存したよ！");
-
-  }catch(e){
-    msg("確率保存エラー："+e.message);
-  }
+  const b=Number($("basicRate").value),c=Number($("candyRate").value),n=Number($("nightRate").value);
+  if([b,c,n].some(v=>!Number.isInteger(v)||v<0||v>100)){msg("確率は0〜100の整数で入力してね。");return;}
+  try{await api("rates_save",{basic:b,candy:c,night:n});msg("確率設定を保存したよ！");}
+  catch(e){msg("確率保存エラー："+e.message);}
 }
-
 async function publishNews(){
-  const title=$("newsTitle").value.trim();
-  const body=$("newsBody").value.trim();
-
-  if(!title||!body){
-    msg("タイトルと本文を入力してね。");
-    return;
-  }
-
-  try{
-    const {error}=await sb.rpc(
-      "admin_publish_news",
-      {
-        p_title:title,
-        p_body:body
-      }
-    );
-
-    if(error)throw error;
-
-    $("newsTitle").value="";
-    $("newsBody").value="";
-
-    msg("お知らせを投稿したよ！");
-
-    await loadNews();
-
-  }catch(e){
-    msg("投稿エラー："+e.message);
-  }
+  const title=$("newsTitle").value.trim(),body=$("newsBody").value.trim();
+  if(!title||!body){msg("タイトルと本文を入力してね。");return;}
+  try{await api("news_publish",{title,body});$("newsTitle").value="";$("newsBody").value="";msg("お知らせを投稿したよ！");await loadNews();}
+  catch(e){msg("投稿エラー："+e.message);}
 }
-
 async function loadNews(){
-  const root=$("newsList");
-
-  root.textContent="読み込み中...";
-
+  const root=$("newsList");root.textContent="読み込み中...";
   try{
-    const {data,error}=await sb
-      .from("game_news")
-      .select("id,title,body,created_at")
-      .order("created_at",{ascending:false});
-
-    if(error)throw error;
-
-    root.innerHTML="";
-
-    if(!data.length){
-      root.textContent="お知らせはありません。";
-      return;
-    }
-
+    const data=await api("news_list");root.innerHTML="";
+    if(!data?.length){root.textContent="お知らせはありません。";return;}
     data.forEach(item=>{
-      const box=document.createElement("div");
-      box.className="player";
-
-      const title=document.createElement("strong");
-      title.textContent=item.title;
-
-      const body=document.createElement("p");
-      body.textContent=item.body;
-
-      const date=document.createElement("small");
-      date.textContent=
-        new Date(item.created_at).toLocaleString("ja-JP");
-
-      const del=document.createElement("button");
-      del.className="danger";
-      del.textContent="削除";
-      del.onclick=()=>deleteNews(item.id);
-
-      box.append(title,body,date,del);
-      root.appendChild(box);
+      const box=document.createElement("div");box.className="player";
+      const title=document.createElement("strong");title.textContent=item.title;
+      const body=document.createElement("p");body.textContent=item.body;
+      const date=document.createElement("small");date.textContent=new Date(item.created_at).toLocaleString("ja-JP");
+      const del=document.createElement("button");del.className="danger";del.textContent="削除";del.onclick=()=>deleteNews(item.id);
+      box.append(title,body,date,del);root.appendChild(box);
     });
-
-  }catch(e){
-    root.textContent="お知らせ取得エラー："+e.message;
-  }
+  }catch(e){root.textContent="お知らせ取得エラー："+e.message;}
 }
-
 async function deleteNews(id){
   if(!confirm("このお知らせを削除する？"))return;
-
-  try{
-    const {error}=await sb.rpc(
-      "admin_delete_news",
-      {p_id:id}
-    );
-
-    if(error)throw error;
-
-    msg("お知らせを削除したよ。");
-
-    await loadNews();
-
-  }catch(e){
-    msg("削除エラー："+e.message);
-  }
+  try{await api("news_delete",{id});msg("お知らせを削除したよ。");await loadNews();}
+  catch(e){msg("削除エラー："+e.message);}
 }
-
-
-
 async function loadMaintenance(){
- try{
-  const {data,error}=await sb.from("game_runtime_settings").select("maintenance_mode,maintenance_message").eq("game_key","screw-flush").single();
-  if(error)throw error;
-  $("maintenanceEnabled").checked=!!data.maintenance_mode;
-  $("maintenanceMessage").value=data.maintenance_message||"";
-  msg("メンテナンス設定を読み込んだよ。");
- }catch(e){msg("設定取得エラー："+e.message)}
+  try{const data=await api("maintenance_get");$("maintenanceEnabled").checked=!!data.maintenance_mode;$("maintenanceMessage").value=data.maintenance_message||"";msg("メンテナンス設定を読み込んだよ。");}
+  catch(e){msg("設定取得エラー："+e.message);}
 }
 async function saveMaintenance(){
- const enabled=$("maintenanceEnabled").checked;
- const message=$("maintenanceMessage").value.trim()||"現在メンテナンス中です。しばらくお待ちください。";
- try{
-  const {error}=await sb.from("game_runtime_settings").upsert({game_key:"screw-flush",maintenance_mode:enabled,maintenance_message:message,updated_at:new Date().toISOString()},{onConflict:"game_key"});
-  if(error)throw error;
-  msg(enabled?"メンテナンスモードを有効にしたよ。":"ゲームを公開状態に戻したよ。");
- }catch(e){msg("保存エラー："+e.message)}
+  const enabled=$("maintenanceEnabled").checked,message=$("maintenanceMessage").value.trim()||"現在メンテナンス中です。しばらくお待ちください。";
+  try{await api("maintenance_save",{enabled,message});msg(enabled?"メンテナンスモードを有効にしたよ。":"ゲームを公開状態に戻したよ。");}
+  catch(e){msg("保存エラー："+e.message);}
 }
-
-let selectedSupportReport=null;
 async function loadSupportReports(){
- const root=$("supportReportsList");root.textContent="読み込み中...";
- try{
-  const {data,error}=await sb.from("support_reports").select("id,user_id,category,title,details,status,admin_reply,created_at").order("created_at",{ascending:false}).limit(100);
-  if(error)throw error;
-  root.innerHTML="";
-  if(!data?.length){root.textContent="まだ報告は届いていません。";return;}
-  data.forEach(item=>{
-   const card=document.createElement("div");card.className="player";
-   const title=document.createElement("strong");title.textContent=item.title;
-   const meta=document.createElement("small");meta.textContent=({bug:"不具合報告",inquiry:"お問い合わせ",feedback:"ご意見・ご要望"})[item.category]+" · "+({received:"受付済み",in_progress:"対応中",resolved:"解決済み"})[item.status]+" · "+new Date(item.created_at).toLocaleString("ja-JP");
-   const details=document.createElement("p");details.textContent=item.details;
-   const select=document.createElement("button");select.textContent="内容を確認・返信";select.onclick=()=>selectSupportReport(item);
-   card.append(title,meta,details,select);root.append(card);
-  });
- }catch(e){root.textContent="取得エラー："+(e.message||"");}
+  const root=$("supportReportsList");root.textContent="読み込み中...";
+  try{
+    const data=await api("reports_list");root.innerHTML="";
+    if(!data?.length){root.textContent="まだ報告は届いていません。";return;}
+    data.forEach(item=>{
+      const card=document.createElement("div");card.className="player";
+      const title=document.createElement("strong");title.textContent=item.title;
+      const meta=document.createElement("small");meta.textContent=({bug:"不具合報告",inquiry:"お問い合わせ",feedback:"ご意見・ご要望"})[item.category]+" · "+({received:"受付済み",in_progress:"対応中",resolved:"解決済み"})[item.status]+" · "+new Date(item.created_at).toLocaleString("ja-JP");
+      const details=document.createElement("p");details.textContent=item.details;
+      const select=document.createElement("button");select.textContent="内容を確認・返信";select.onclick=()=>selectSupportReport(item);
+      card.append(title,meta,details,select);root.append(card);
+    });
+  }catch(e){root.textContent="取得エラー："+e.message;}
 }
 function selectSupportReport(item){
- selectedSupportReport=item;
- $("supportReportSelected").textContent=item.title+" · Player IDではなく内部ユーザーID："+item.user_id;
- $("supportReportStatus").value=item.status;
- $("supportReportReply").value=item.admin_reply||"";
- $("supportReportSave").disabled=false;
+  selectedSupportReport=item;$("supportReportSelected").textContent=item.title+" · 内部ユーザーID："+item.user_id;
+  $("supportReportStatus").value=item.status;$("supportReportReply").value=item.admin_reply||"";$("supportReportSave").disabled=false;
 }
 async function saveSupportReport(){
- if(!selectedSupportReport)return;
- const btn=$("supportReportSave");btn.disabled=true;
- try{
-  const {error}=await sb.from("support_reports").update({status:$("supportReportStatus").value,admin_reply:$("supportReportReply").value.trim(),updated_at:new Date().toISOString()}).eq("id",selectedSupportReport.id);
-  if(error)throw error;
-  msg("報告への対応を保存したよ！");
-  await loadSupportReports();
- }catch(e){msg("保存エラー："+(e.message||""));}
- finally{btn.disabled=false;}
+  if(!selectedSupportReport)return;
+  const btn=$("supportReportSave");btn.disabled=true;
+  try{await api("report_save",{id:selectedSupportReport.id,status:$("supportReportStatus").value,reply:$("supportReportReply").value.trim()});msg("報告への対応を保存したよ！");await loadSupportReports();}
+  catch(e){msg("保存エラー："+e.message);}
+  finally{btn.disabled=false;}
 }
-async function loadAll(){
-  await Promise.all([
-    loadStats(),
-    loadServerStatus(),
-    loadPlayers(),
-    loadRates(),
-    loadMotionSettingsAdmin(),
-    loadNews()
-  ]);
+async function loadAll(){await Promise.all([loadStats(),loadServerStatus(),loadPlayers(),loadRates(),loadMotionSettingsAdmin(),loadNews()]);}
+async function forceLogout(reason){
+  clearInterval(statusRefreshTimer);adminToken="";sessionStorage.removeItem("clawAdminToken");
+  $("dashboard").style.display="none";$("login").style.display="block";loginMsg(reason||"再度ログインしてね。");
 }
-
 async function logout(){
-  await sb.auth.signOut();
-  location.reload();
+  try{await api("logout");}catch(e){}
+  clearInterval(statusRefreshTimer);adminToken="";sessionStorage.removeItem("clawAdminToken");location.reload();
 }
 </script>
 </body>
