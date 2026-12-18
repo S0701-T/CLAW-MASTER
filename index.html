@@ -158,6 +158,28 @@ const SUPABASE_KEY="sb_publishable_oP6-u9nRNSaORhtZMms5gg_9dApc2RE";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let maintenanceActive=false;
 const systemModal=$("system-modal");
+async function checkMaintenance(){
+ try{
+  const {data,error}=await sb.from("game_runtime_settings").select("maintenance_mode,maintenance_message").eq("game_key","screw-flush").maybeSingle();
+  if(error)throw error;
+  maintenanceActive=!!data?.maintenance_mode;
+  if(maintenanceActive){
+   $("maintenance-message").textContent=data.maintenance_message||"現在メンテナンス中です。";
+   $("maintenance-screen").style.display="flex";
+   $("tap-hint").style.display="none";
+   $("result-card").style.display="none";
+   $("system-open").style.display="none";
+   finalModal.style.display="none";
+   state="MAINTENANCE";
+  }else{
+   $("maintenance-screen").style.display="none";
+   $("tap-hint").style.display="";
+   $("result-card").style.display="";
+   $("system-open").style.display="";
+  }
+ }catch(e){console.error("Maintenance status could not be loaded:",e)}
+}
+
 async function loadPlayerNews(){
  const root=$("player-news");root.textContent="読み込み中...";
  try{const {data,error}=await sb.from("game_news").select("id,title,body,created_at").order("created_at",{ascending:false}).limit(20);if(error)throw error;
@@ -203,6 +225,7 @@ retryBtn.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation
 window.addEventListener("resize",()=>{if(state==="READY")setupPositions()});
 window.addEventListener("orientationchange",()=>{setTimeout(()=>{if(state==="READY")setupPositions()},150)});
 prepareStage(0);
+checkMaintenance();
 })();
 </script>
 </body>
