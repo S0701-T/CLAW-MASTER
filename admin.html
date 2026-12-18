@@ -121,6 +121,7 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
 </div>
 
 <nav class="tabs">
+<button onclick="openTab(&quot;feedback&quot;,this)">💡 感想・要望</button>
 <button class="active" onclick="openTab('stats',this)">📊 統計</button>
 <button onclick="openTab('status',this)">🟢 サーバー状況</button>
 <button onclick="openTab('players',this)">👥 プレイヤー</button>
@@ -267,6 +268,22 @@ input,select,textarea{background:#08101dcc;border:1px solid #d8efff30;border-rad
 </div>
 </section>
 
+<section id="feedback" class="page">
+<div class="panel">
+<h2>💡 ゲームの感想・要望・新作アイデア</h2>
+<p class="muted">ログインなしで送られたプレイヤーの声だよ。</p>
+<button class="primary" onclick="loadGameFeedback()">🔄 受信内容を更新</button>
+<div id="gameFeedbackList" class="muted" style="margin-top:12px">読み込み中...</div>
+</div>
+<div class="panel">
+<h2>選択したメッセージ</h2><div id="gameFeedbackSelected" class="muted">メッセージを選択してね。</div>
+<label for="gameFeedbackStatus">対応状況</label>
+<select id="gameFeedbackStatus"><option value="new">未確認</option><option value="reviewing">確認中</option><option value="done">対応済み</option></select>
+<label for="gameFeedbackReply">運営メモ・返信</label>
+<textarea id="gameFeedbackReply" rows="4" maxlength="3000" placeholder="確認内容など"></textarea>
+<button class="primary" id="gameFeedbackSave" onclick="saveGameFeedback()" disabled>保存する</button>
+</div>
+</section>
 <section id="reports" class="page">
  <div class="panel">
   <h2>🛟 プレイヤーからの報告・お問い合わせ</h2>
@@ -341,6 +358,7 @@ function openTab(id,button){
   if(id==="motion")loadMotionSettingsAdmin();
   if(id==="news")loadNews();
   if(id==="reports")loadSupportReports();
+  if(id==="feedback")loadGameFeedback();
   if(id==="maintenance")loadMaintenance();
 }
 async function loadStats(){
@@ -466,6 +484,39 @@ async function saveMaintenance(){
   const enabled=$("maintenanceEnabled").checked,message=$("maintenanceMessage").value.trim()||"現在メンテナンス中です。しばらくお待ちください。";
   try{await api("maintenance_save",{enabled,message});msg(enabled?"メンテナンスモードを有効にしたよ。":"ゲームを公開状態に戻したよ。");}
   catch(e){msg("保存エラー："+e.message);}
+}
+let selectedGameFeedback=null;
+async function loadGameFeedback(){
+ const root=$("gameFeedbackList");root.textContent="読み込み中...";
+ try{
+  const data=await api("feedback_list");root.innerHTML="";
+  if(!data?.length){root.textContent="まだメッセージは届いていません。";return;}
+  data.forEach(item=>{
+   const card=document.createElement("div");card.className="player";
+   const title=document.createElement("strong");title.textContent=item.title;
+   const meta=document.createElement("small");
+   meta.textContent=({impression:"ゲームの感想",request:"改善・機能の要望",new_game:"新しいゲームのアイデア",other:"その他"})[item.category]+" · "+({new:"未確認",reviewing:"確認中",done:"対応済み"})[item.status]+" · "+new Date(item.created_at).toLocaleString("ja-JP");
+   const details=document.createElement("p");details.textContent=item.details;
+   const select=document.createElement("button");select.textContent="確認・対応";select.onclick=()=>selectGameFeedback(item);
+   card.append(title,meta,details,select);root.append(card);
+  });
+ }catch(e){root.textContent="取得エラー："+e.message;}
+}
+function selectGameFeedback(item){
+ selectedGameFeedback=item;
+ $("gameFeedbackSelected").textContent="["+item.id+"] "+item.title+"\n"+item.details;
+ $("gameFeedbackStatus").value=item.status;
+ $("gameFeedbackReply").value=item.admin_reply||"";
+ $("gameFeedbackSave").disabled=false;
+}
+async function saveGameFeedback(){
+ if(!selectedGameFeedback)return;
+ const btn=$("gameFeedbackSave");btn.disabled=true;
+ try{
+  await api("feedback_save",{id:selectedGameFeedback.id,status:$("gameFeedbackStatus").value,reply:$("gameFeedbackReply").value.trim()});
+  msg("感想・要望の対応状況を保存したよ。");await loadGameFeedback();
+ }catch(e){msg("保存エラー："+e.message);}
+ finally{btn.disabled=false;}
 }
 async function loadSupportReports(){
   const root=$("supportReportsList");root.textContent="読み込み中...";
