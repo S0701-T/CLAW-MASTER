@@ -98,22 +98,20 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
   <div id="system-modal" class="system-ui">
     <div class="system-panel">
       <div class="system-actions"><button id="system-close" type="button">閉じる</button><button id="system-reload" type="button">更新</button><a id="admin-link" href="admin.html" style="display:none;color:#f6cf91;margin:auto 0">管理者ページ</a></div>
-      <h2>アカウント</h2>
-      <div id="account-state" class="system-muted">ログインしていません。お問い合わせにはログインが必要です。</div>
-      <input id="auth-email" type="email" autocomplete="email" placeholder="メールアドレス">
-      <input id="auth-password" type="password" autocomplete="current-password" placeholder="パスワード（6文字以上）">
-      <div class="system-actions"><button id="login-btn" class="primary" type="button">ログイン</button><button id="signup-btn" type="button">新規登録</button><button id="logout-btn" type="button" style="display:none">ログアウト</button></div>
-      <div id="system-message"></div>
+      <h2>ゲームへの感想・要望</h2>
+      <p class="system-muted">遊んでみた感想や改善してほしいこと、「こんなゲームを作ってほしい！」というアイデアを送ってね。ログイン不要・名前の入力も不要だよ。</p>
+      <select id="feedback-category">
+        <option value="impression">ゲームの感想</option>
+        <option value="request">改善・機能の要望</option>
+        <option value="new_game">新しいゲームのアイデア</option>
+        <option value="other">その他</option>
+      </select>
+      <input id="feedback-title" maxlength="100" placeholder="タイトル（例：〇〇機能がほしい！）">
+      <textarea id="feedback-details" maxlength="3000" placeholder="内容を書いてね（5〜3000文字）"></textarea>
+      <button id="feedback-send" class="primary" type="button">送信する</button>
+      <div id="feedback-message" class="system-muted" aria-live="polite"></div>
       <hr style="border:0;border-top:1px solid #ffffff20;margin:18px 0">
       <h2>お知らせ</h2><div id="player-news" class="system-muted">読み込み中...</div>
-      <hr style="border:0;border-top:1px solid #ffffff20;margin:18px 0">
-      <h2>お問い合わせ・不具合報告</h2>
-      <p class="system-muted">ログイン後に送信できます。運営からの返信もここで確認できます。</p>
-      <select id="support-category"><option value="bug">不具合報告</option><option value="inquiry">お問い合わせ</option><option value="feedback">ご意見・ご要望</option></select>
-      <input id="support-title" maxlength="100" placeholder="件名">
-      <textarea id="support-details" maxlength="3000" placeholder="内容（5〜3000文字）"></textarea>
-      <button id="support-send" class="primary" type="button">送信する</button>
-      <div id="my-reports" class="system-muted">ログインすると送信履歴を確認できます。</div>
     </div>
   </div>
 
@@ -158,20 +156,8 @@ let state="READY",currentIndex=0,results=[],bestAbsMs=null,startY=0,targetY=0,cu
 const SUPABASE_URL="https://mbeixibsorpgujehjgpq.supabase.co";
 const SUPABASE_KEY="sb_publishable_oP6-u9nRNSaORhtZMms5gg_9dApc2RE";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let activeSession=null,maintenanceActive=false;
+let maintenanceActive=false;
 const systemModal=$("system-modal");
-function systemMsg(t){$("system-message").textContent=t||""}
-function setAccountUI(session){
- activeSession=session||null;
- $("account-state").textContent=session?"ログイン中："+(session.user.email||"アカウント"):"ログインしていません。お問い合わせにはログインが必要です。";
- $("logout-btn").style.display=session?"inline-block":"none";
- $("login-btn").style.display=session?"none":"inline-block";
- $("signup-btn").style.display=session?"none":"inline-block";
- if(session){checkAdminLink();loadMyReports()}else{$("admin-link").style.display="none";$("my-reports").textContent="ログインすると送信履歴を確認できます。"}
-}
-async function checkAdminLink(){
- try{const {data,error}=await sb.rpc("is_claw_admin");$("admin-link").style.display=!error&&data===true?"inline":"none"}catch(e){$("admin-link").style.display="none"}
-}
 async function loadPlayerNews(){
  const root=$("player-news");root.textContent="読み込み中...";
  try{const {data,error}=await sb.from("game_news").select("id,title,body,created_at").order("created_at",{ascending:false}).limit(20);if(error)throw error;
@@ -179,30 +165,22 @@ async function loadPlayerNews(){
  data.forEach(item=>{const box=document.createElement("div");box.className="system-item";const title=document.createElement("strong");title.textContent=item.title;const body=document.createElement("p");body.textContent=item.body;const date=document.createElement("small");date.className="system-muted";date.textContent=new Date(item.created_at).toLocaleString("ja-JP");box.append(title,body,date);root.append(box)})
  }catch(e){root.textContent="お知らせを読み込めませんでした。"}
 }
-async function loadMyReports(){
- if(!activeSession)return;const root=$("my-reports");root.textContent="履歴を読み込み中...";
- try{const {data,error}=await sb.from("support_reports").select("id,category,title,details,status,admin_reply,created_at,updated_at").eq("user_id",activeSession.user.id).order("created_at",{ascending:false}).limit(30);if(error)throw error;
- root.innerHTML="";if(!data?.length){root.textContent="まだお問い合わせはありません。";return}
- data.forEach(item=>{const box=document.createElement("div");box.className="system-item";const title=document.createElement("strong");title.textContent=item.title;const status=document.createElement("div");status.className="system-muted";status.textContent=({received:"受付済み",in_progress:"対応中",resolved:"解決済み"})[item.status]||item.status;const detail=document.createElement("p");detail.textContent=item.details;box.append(title,status,detail);if(item.admin_reply){const reply=document.createElement("p");reply.textContent="運営からの返信：\n"+item.admin_reply;reply.style.color="#f4c47a";box.append(reply)}root.append(box)})
- }catch(e){root.textContent="履歴を読み込めませんでした。"}
-}
-$("system-open").addEventListener("click",e=>{e.stopPropagation();systemModal.style.display="block";loadPlayerNews();if(activeSession)loadMyReports()});
+$("system-open").addEventListener("click",e=>{e.stopPropagation();systemModal.style.display="block";loadPlayerNews()});
 $("system-close").addEventListener("click",()=>systemModal.style.display="none");
-$("system-reload").addEventListener("click",()=>{loadPlayerNews();loadMyReports();checkAdminLink()});
-$("login-btn").addEventListener("click",async()=>{systemMsg("ログイン中...");const {data,error}=await sb.auth.signInWithPassword({email:$("auth-email").value.trim(),password:$("auth-password").value});if(error){systemMsg("ログインできません："+error.message);return}setAccountUI(data.session);systemMsg("ログインしました。")});
-$("signup-btn").addEventListener("click",async()=>{const email=$("auth-email").value.trim(),password=$("auth-password").value;if(password.length<6){systemMsg("パスワードは6文字以上にしてね。");return}systemMsg("アカウント作成中...");const {data,error}=await sb.auth.signUp({email,password});if(error){systemMsg("登録できません："+error.message);return}if(data.session){setAccountUI(data.session);systemMsg("登録しました。")}else{systemMsg("確認メールを送信しました。メール内のリンクから登録を完了してね。") }});
-$("logout-btn").addEventListener("click",async()=>{const {error}=await sb.auth.signOut();if(error){systemMsg(error.message);return}setAccountUI(null);systemMsg("ログアウトしました。")});
-$("support-send").addEventListener("click",async()=>{if(!activeSession){systemMsg("先にログインしてね。");return}const title=$("support-title").value.trim(),details=$("support-details").value.trim();if(!title||details.length<5){systemMsg("件名と5文字以上の内容を入力してね。");return}
- const btn=$("support-send");btn.disabled=true;try{const {error}=await sb.from("support_reports").insert({user_id:activeSession.user.id,category:$("support-category").value,title,details});if(error)throw error;$("support-title").value="";$("support-details").value="";systemMsg("送信しました。運営からの返信をここで確認できます。");await loadMyReports()}catch(e){systemMsg("送信できませんでした："+e.message)}finally{btn.disabled=false}
+$("system-reload").addEventListener("click",loadPlayerNews);
+$("feedback-send").addEventListener("click",async()=>{
+ const title=$("feedback-title").value.trim(),details=$("feedback-details").value.trim(),category=$("feedback-category").value;
+ const message=$("feedback-message"),button=$("feedback-send");
+ if(!title||details.length<5){message.textContent="タイトルと5文字以上の内容を入力してね。";return}
+ button.disabled=true;message.textContent="送信中...";
+ try{
+  const {error}=await sb.from("game_feedback").insert({category,title,details});
+  if(error)throw error;
+  $("feedback-title").value="";$("feedback-details").value="";
+  message.textContent="送信ありがとう！運営に届いたよ。";
+ }catch(e){message.textContent="送信できなかったよ。少し時間をおいて試してね。";console.error(e)}
+ finally{button.disabled=false}
 });
-async function checkMaintenance(){
- try{const {data,error}=await sb.from("game_runtime_settings").select("maintenance_mode,maintenance_message").eq("game_key","screw-flush").maybeSingle();if(error)throw error;if(data?.maintenance_mode){maintenanceActive=true;$("maintenance-message").textContent=data.maintenance_message||"現在メンテナンス中です。";$("maintenance-screen").style.display="flex";state="MAINTENANCE"}}
- catch(e){console.warn("メンテナンス状態を確認できませんでした",e)}
-}
-sb.auth.getSession().then(({data})=>setAccountUI(data.session));
-sb.auth.onAuthStateChange((_event,session)=>setAccountUI(session));
-loadPlayerNews();checkMaintenance();
-
 function loadBest(){try{const v=localStorage.getItem(STORAGE_KEY);if(v===null)return null;const n=Number(v);return Number.isFinite(n)&&n>=0?n:null}catch(e){return null}}
 function saveBest(n){try{localStorage.setItem(STORAGE_KEY,String(n))}catch(e){}}
 function updateBest(){bestRecordEl.textContent=bestAbsMs===null?"BEST: -- ms":"BEST: "+bestAbsMs+" ms"}
